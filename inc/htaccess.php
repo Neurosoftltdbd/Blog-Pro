@@ -14,16 +14,20 @@ if ( ! defined( 'ABSPATH' ) ) exit;
 define( 'BLOGPRO_HTACCESS_MARKER', 'Blog Pro Performance' );
 
 function blogpro_htaccess_rules() {
-	return array(
-		// Force HTTPS: redirect all http:// requests to https://. Covers both
-		// direct SSL and setups behind a proxy/load balancer.
-		'<IfModule mod_rewrite.c>',
-		"\tRewriteEngine On",
-		"\tRewriteCond %{HTTPS} !=on",
-		"\tRewriteCond %{HTTP:X-Forwarded-Proto} !https",
-		"\tRewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]",
-		'</IfModule>',
-		'',
+	$rules = array();
+
+	// Force HTTPS only if site is configured with HTTPS (prevents breaking localhost / HTTP staging)
+	if ( is_ssl() || 0 === strpos( home_url(), 'https://' ) ) {
+		$rules[] = '<IfModule mod_rewrite.c>';
+		$rules[] = "\tRewriteEngine On";
+		$rules[] = "\tRewriteCond %{HTTPS} !=on";
+		$rules[] = "\tRewriteCond %{HTTP:X-Forwarded-Proto} !https";
+		$rules[] = "\tRewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]";
+		$rules[] = '</IfModule>';
+		$rules[] = '';
+	}
+
+	$rules = array_merge( $rules, array(
 		'<IfModule mod_deflate.c>',
 		"\tAddOutputFilterByType DEFLATE text/html text/plain text/xml text/css text/javascript",
 		"\tAddOutputFilterByType DEFLATE application/javascript application/x-javascript application/json",
@@ -64,7 +68,7 @@ function blogpro_htaccess_rules() {
 		"	AddType image/webp .webp",
 		"	AddType font/woff2 .woff2",
 		'</IfModule>',
-	);
+	) );
 
 	/**
 	 * Filter the rules block so feature modules (e.g. inc/video-optimize.php)

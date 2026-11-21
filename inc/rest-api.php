@@ -34,7 +34,7 @@ function blogpro_format_post_for_api( $post ) {
 			'url' => get_author_posts_url( $post->post_author ),
 			'avatar' => get_avatar_url( $post->post_author ),
 		),
-		'featured_image'=> get_the_post_thumbnail_url( $post, 'blogpro-card' ) ?: null,
+		'featured_image'=> get_the_post_thumbnail_url( $post, 'full' ) ?: null,
 		'categories'    => $categories,
 		'tags' 			=> $tags,	
 		'reading_time'  => max( 1, (int) ceil( $word_count / 200 ) ),

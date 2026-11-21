@@ -12,7 +12,7 @@
  */
 if ( ! defined( 'ABSPATH' ) ) exit;
 
-define( 'BLOGPRO_VERSION', '1.1.0' );
+define( 'BLOGPRO_VERSION', wp_get_theme()->get( 'Version' ) ?: '1.1.0' );
 define( 'BLOGPRO_DIR', get_template_directory() );
 define( 'BLOGPRO_URI', get_template_directory_uri() );
 
@@ -43,18 +43,6 @@ function blogpro_setup() {
     ) );
 }
 add_action( 'after_setup_theme', 'blogpro_setup' );
-
-function blogpro_widgets_init() {
-    register_sidebar( array(
-        'name'          => __( 'Footer', 'blog-pro' ),
-        'id'            => 'footer-1',
-        'before_widget' => '<div class="footer-widget">',
-        'after_widget'  => '</div>',
-        'before_title'  => '<h4>',
-        'after_title'   => '</h4>',
-    ) );
-}
-add_action( 'widgets_init', 'blogpro_widgets_init' );
 
 /* ---------------------------------------------------------------------
  * 2. Load feature modules
@@ -154,5 +142,3 @@ add_action( 'switch_theme', 'blogpro_deactivate' );
 
 // Disable block-based widget editor
 add_filter( 'use_widgets_block_editor', '__return_false' );
-
-?>

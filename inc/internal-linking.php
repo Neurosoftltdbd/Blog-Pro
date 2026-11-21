@@ -110,7 +110,7 @@ function blogpro_il_auto_rules( $post_id ) {
 			);
 		}
 		usort( $titles, function ( $a, $b ) {
-			return mb_strlen( $a['phrase'] ) <=> mb_strlen( $b['phrase'] );
+			return mb_strlen( $b['phrase'] ) <=> mb_strlen( $a['phrase'] );
 		} );
 
 		set_transient( 'blogpro_il_auto_titles', $titles, 12 * HOUR_IN_SECONDS );
@@ -129,9 +129,10 @@ function blogpro_il_auto_rules( $post_id ) {
 	return blogpro_il_expand_title_phrases( $rules );
 }
 
-// Invalidate auto internal link cache whenever a post is published, saved, or deleted.
+// Invalidate auto internal link cache whenever a post is published, saved, deleted, or status changes.
 add_action( 'save_post', function () { delete_transient( 'blogpro_il_auto_titles' ); } );
 add_action( 'delete_post', function () { delete_transient( 'blogpro_il_auto_titles' ); } );
+add_action( 'transition_post_status', function () { delete_transient( 'blogpro_il_auto_titles' ); } );
 
 /**
  * A full title rarely appears verbatim in body text. Generate 2-3 word
@@ -306,33 +307,37 @@ add_filter( 'the_content', 'blogpro_internal_links', 15 );
 	$seed = (string) get_queried_object_id() . '#' . count( $rules );
 
 	// ---- Pass 1: collect EVERY legal occurrence ----
-	// Legal = inside <p>…</p>, outside existing <a>. All occurrences are
-	// collected (not just the first), so a phrase can anchor deep in the
+	// Legal = inside <p>…</p>, outside existing <a>, <code>, <pre>, <button>, <script>, <style>.
+	// All occurrences are collected (not just the first), so a phrase can anchor deep in the
 	// post rather than always at its first mention.
-	$p_depth = 0;
-	$a_depth = 0;
-	$para    = -1;
-	$raw     = array();
-	$offset  = 0;
+	$p_depth    = 0;
+	$a_depth    = 0;
+	$skip_depth = 0;
+	$para       = -1;
+	$raw        = array();
+	$offset     = 0;
 	foreach ( $segments as $i => $seg ) {
 		if ( 0 === ( $i % 2 ) ) {
-			if ( $p_depth > 0 && 0 === $a_depth && '' !== $seg ) {
+			if ( $p_depth > 0 && 0 === $a_depth && 0 === $skip_depth && '' !== $seg ) {
 				foreach ( $rules as $r_idx => $rule ) {
 					$ph = blogpro_il_normalize_phrase( $rule['phrase'] );
 					if ( '' === $ph ) {
 						continue;
 					}
-					$pat = '/' . preg_quote( $ph, '/' ) . '/iu';
+					// Exact Unicode-aware word boundary: ensures words like 'table' never match inside 'comfortable'
+					$pat = '/(?<![\p{L}\p{N}_])' . preg_quote( $ph, '/' ) . '(?![\p{L}\p{N}_])/iu';
 					if ( preg_match_all( $pat, $seg, $mm, PREG_SET_ORDER | PREG_OFFSET_CAPTURE ) ) {
 						foreach ( $mm as $hit ) {
 							$raw[] = array(
-								'para'   => $para,
-								'r_idx'  => $r_idx,
-								'phrase' => $ph,
-								'url'    => $rule['url'],
-								'at'     => $offset + (int) $hit[0][1],
-								'len'    => strlen( $hit[0][0] ),
-								'text'   => $hit[0][0],
+								'para'      => $para,
+								'r_idx'     => $r_idx,
+								'phrase'    => $ph,
+								'url'       => $rule['url'],
+								'manual'    => ! empty( $rule['manual'] ),
+								'len_score' => mb_strlen( $ph ),
+								'at'        => $offset + (int) $hit[0][1],
+								'len'       => strlen( $hit[0][0] ),
+								'text'      => $hit[0][0],
 							);
 						}
 					}
@@ -350,6 +355,10 @@ add_filter( 'the_content', 'blogpro_internal_links', 15 );
 			$a_depth++;
 		} elseif ( preg_match( '/^<\/a>/i', $seg ) ) {
 			$a_depth = max( 0, $a_depth - 1 );
+		} elseif ( preg_match( '/^<(code|pre|kbd|button|script|style|h[1-6])\b/i', $seg ) ) {
+			$skip_depth++;
+		} elseif ( preg_match( '/^<\/(code|pre|kbd|button|script|style|h[1-6])>/i', $seg ) ) {
+			$skip_depth = max( 0, $skip_depth - 1 );
 		}
 		$offset += strlen( $seg );
 	}
@@ -358,15 +367,21 @@ add_filter( 'the_content', 'blogpro_internal_links', 15 );
 		return $content;
 	}
 
-	// ---- Pass 2: deterministic random order, then greedy caps ----
-	// Hash-sort gives each occurrence a stable pseudo-random key
-	// (md5 → crc32). Shuffling BEFORE caps means which occurrences win is
-	// spread over the entire post, not biased to the top.
+	// ---- Pass 2: Rank occurrences for best relevance & accuracy ----
+	// 1. Manual rules first.
+	// 2. Longer, more specific multi-word phrases take precedence over single words.
+	// 3. Natural paragraph spreading via stable deterministic pseudo-random jitter.
 	foreach ( $raw as $n => $c ) {
-		$raw[ $n ]['key'] = crc32( $seed . '|' . $c['r_idx'] . '|' . $c['at'] );
+		$raw[ $n ]['jitter'] = ( crc32( $seed . '|' . $c['r_idx'] . '|' . $c['at'] ) % 1000 );
 	}
 	usort( $raw, function ( $a, $b ) {
-		return $a['key'] <=> $b['key'];
+		if ( $a['manual'] !== $b['manual'] ) {
+			return $b['manual'] ? 1 : -1;
+		}
+		if ( $a['len_score'] !== $b['len_score'] ) {
+			return $b['len_score'] <=> $a['len_score'];
+		}
+		return $a['jitter'] <=> $b['jitter'];
 	} );
 
 	$used_phrase = array();
@@ -452,15 +467,13 @@ function blogpro_il_scan_content( $content, $rules, $max ) {
 	$used_rules = array();
 	$segments  = preg_split( '/(<[^>]+>)/', $content, -1, PREG_SPLIT_DELIM_CAPTURE );
 	$a_depth   = 0;
-	$offset    = 0;
-
-	// Mirrors blogpro_il_apply_links(): candidates only come from inside
-	// <p>…</p> blocks and never from existing anchors.
-	$p_depth = 0;
+	$offset     = 0;
+	$p_depth    = 0;
+	$skip_depth = 0;
 
 	foreach ( $segments as $i => $segment ) {
 		if ( 0 === ( $i % 2 ) ) {
-			if ( $p_depth > 0 && 0 === $a_depth ) {
+			if ( $p_depth > 0 && 0 === $a_depth && 0 === $skip_depth ) {
 				foreach ( $rules as $rule ) {
 					$url = esc_url( $rule['url'] );
 					if ( isset( $used_rules[ $rule['phrase'] ] ) || isset( $linked_urls[ $url ] ) ) {
@@ -469,7 +482,8 @@ function blogpro_il_scan_content( $content, $rules, $max ) {
 					if ( $max > 0 && count( $found ) >= $max ) {
 						break 2;
 					}
-					if ( preg_match( '/' . preg_quote( $rule['phrase'], '/' ) . '/iu', $segment, $mm, PREG_OFFSET_CAPTURE ) ) {
+					$pat = '/(?<![\p{L}\p{N}_])' . preg_quote( $rule['phrase'], '/' ) . '(?![\p{L}\p{N}_])/iu';
+					if ( preg_match( $pat, $segment, $mm, PREG_OFFSET_CAPTURE ) ) {
 						// Case-insensitive: a title "Best Time to Buy" must
 						// match body text "best time to buy".
 						$after = $offset + (int) $mm[0][1] + strlen( $mm[0][0] );
@@ -499,6 +513,10 @@ function blogpro_il_scan_content( $content, $rules, $max ) {
 			$a_depth++;
 		} elseif ( preg_match( '/^<\/a>/i', $segment ) ) {
 			$a_depth = max( 0, $a_depth - 1 );
+		} elseif ( preg_match( '/^<(code|pre|kbd|button|script|style|h[1-6])\b/i', $segment ) ) {
+			$skip_depth++;
+		} elseif ( preg_match( '/^<\/(code|pre|kbd|button|script|style|h[1-6])>/i', $segment ) ) {
+			$skip_depth = max( 0, $skip_depth - 1 );
 		}
 		$offset += strlen( $segment );
 	}

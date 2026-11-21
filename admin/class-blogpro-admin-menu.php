@@ -356,21 +356,52 @@ function blogpro_render_contact_view( $id ) {
 	$name    = get_post_meta( $id, '_blogpro_contact_name', true );
 	$email   = get_post_meta( $id, '_blogpro_contact_email', true );
 	$message = get_post_meta( $id, '_blogpro_contact_message', true );
+	$phone   = get_post_meta( $id, '_blogpro_contact_phone', true );
+	$service = get_post_meta( $id, '_blogpro_contact_service', true );
+	$company = get_post_meta( $id, '_blogpro_contact_company', true );
+	$budget  = get_post_meta( $id, '_blogpro_contact_budget', true );
 	?>
 	<div class="wrap">
-		<h1><?php esc_html_e( 'Contact Message', 'blog-pro' ); ?></h1>
+		<h1><?php esc_html_e( 'Contact Message / Quotation', 'blog-pro' ); ?></h1>
 		<a href="<?php echo esc_url( admin_url( 'admin.php?page=blogpro-contact' ) ); ?>" class="button">&larr; <?php esc_html_e( 'Back to list', 'blog-pro' ); ?></a>
-		<table class="widefat striped mt-4" style="max-width: 720px;">
+		<table class="widefat striped mt-4" style="max-width: 780px;">
 			<tbody>
-				<tr><th style="width: 120px;"><?php esc_html_e( 'Name', 'blog-pro' ); ?></th><td><?php echo esc_html( $name ); ?></td></tr>
+				<tr><th style="width: 160px;"><?php esc_html_e( 'Name', 'blog-pro' ); ?></th><td><strong><?php echo esc_html( $name ); ?></strong></td></tr>
 				<tr><th><?php esc_html_e( 'Email', 'blog-pro' ); ?></th><td><a href="mailto:<?php echo esc_attr( $email ); ?>"><?php echo esc_html( $email ); ?></a></td></tr>
-				<tr><th><?php esc_html_e( 'Date', 'blog-pro' ); ?></th><td><?php echo esc_html( get_the_date( '', $post ) ); ?></td></tr>
-				<tr><th><?php esc_html_e( 'Message', 'blog-pro' ); ?></th><td><?php echo nl2br( esc_html( $message ) ); ?></td></tr>
+				<?php if ( $phone ) : ?>
+					<tr>
+						<th><?php esc_html_e( 'Phone / WhatsApp', 'blog-pro' ); ?></th>
+						<td>
+							<a href="tel:<?php echo esc_attr( $phone ); ?>"><?php echo esc_html( $phone ); ?></a>
+							<?php
+							$clean_wa = preg_replace( '/[^0-9]/', '', $phone );
+							if ( strpos( $clean_wa, '880' ) !== 0 && strlen( $clean_wa ) === 11 && strpos( $clean_wa, '01' ) === 0 ) {
+								$clean_wa = '88' . $clean_wa;
+							}
+							?>
+							&nbsp;|&nbsp; <a href="https://wa.me/<?php echo esc_attr( $clean_wa ); ?>" target="_blank" rel="noopener noreferrer" style="color: #128c7e; font-weight: bold; text-decoration: none;">💬 <?php esc_html_e( 'Reply on WhatsApp', 'blog-pro' ); ?></a>
+						</td>
+					</tr>
+				<?php endif; ?>
+				<?php if ( $company ) : ?>
+					<tr><th><?php esc_html_e( 'Company / Organization', 'blog-pro' ); ?></th><td><?php echo esc_html( $company ); ?></td></tr>
+				<?php endif; ?>
+				<?php if ( $service ) : ?>
+					<tr><th><?php esc_html_e( 'Requested Service', 'blog-pro' ); ?></th><td><span class="badge" style="background:#e0e7ff;color:#3730a3;padding:3px 8px;border-radius:4px;font-weight:600;"><?php echo esc_html( $service ); ?></span></td></tr>
+				<?php endif; ?>
+				<?php if ( $budget ) : ?>
+					<tr><th><?php esc_html_e( 'Package / Budget', 'blog-pro' ); ?></th><td><?php echo esc_html( $budget ); ?></td></tr>
+				<?php endif; ?>
+				<tr><th><?php esc_html_e( 'Date', 'blog-pro' ); ?></th><td><?php echo esc_html( get_the_date( '', $post ) . ' ' . get_the_time( '', $post ) ); ?></td></tr>
+				<tr><th><?php esc_html_e( 'Full Message / Notes', 'blog-pro' ); ?></th><td><div style="background:#f8fafc;padding:12px;border:1px solid #e2e8f0;border-radius:6px;"><?php echo nl2br( esc_html( $message ) ); ?></div></td></tr>
 			</tbody>
 		</table>
-		<p>
+		<p style="margin-top: 16px;">
 			<a href="<?php echo esc_url( admin_url( 'admin.php?page=blogpro-contact&action=edit&contact_id=' . $id ) ); ?>" class="button button-primary"><?php esc_html_e( 'Edit', 'blog-pro' ); ?></a>
 			<a href="mailto:<?php echo esc_attr( $email ) . '?subject=' . rawurlencode( sprintf( 'Re: %s', $name ) ); ?>" class="button"><?php esc_html_e( 'Reply by Email', 'blog-pro' ); ?></a>
+			<?php if ( $phone && ! empty( $clean_wa ) ) : ?>
+				<a href="https://wa.me/<?php echo esc_attr( $clean_wa ); ?>" target="_blank" rel="noopener noreferrer" class="button" style="border-color:#25d366;color:#128c7e;font-weight:bold;">💬 <?php esc_html_e( 'WhatsApp Customer', 'blog-pro' ); ?></a>
+			<?php endif; ?>
 		</p>
 	</div>
 	<?php

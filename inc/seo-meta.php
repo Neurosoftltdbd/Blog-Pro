@@ -206,7 +206,8 @@ function blogpro_social_image_data() {
 		$att_id = get_post_thumbnail_id();
 		$key    = 'thumb-' . $att_id;
 		if ( ! isset( $cache[ $key ] ) ) {
-			$src = wp_get_attachment_image_src( $att_id, 'thumbnail' );
+			// Request large or full size to satisfy social platform image requirements (>= 1200x630px)
+			$src = wp_get_attachment_image_src( $att_id, 'large' ) ?: wp_get_attachment_image_src( $att_id, 'full' );
 			$cache[ $key ] = $src
 				? array( 'url' => $src[0], 'w' => (int) $src[1], 'h' => (int) $src[2] )
 				: array( 'url' => '', 'w' => null, 'h' => null );

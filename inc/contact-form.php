@@ -19,25 +19,80 @@ function blogpro_handle_contact_form() {
 		return;
 	}
 
-	$name    = isset( $_POST['contact_name'] ) ? sanitize_text_field( wp_unslash( $_POST['contact_name'] ) ) : '';
-	$email   = isset( $_POST['contact_email'] ) ? sanitize_email( wp_unslash( $_POST['contact_email'] ) ) : '';
-	$message = isset( $_POST['contact_message'] ) ? sanitize_textarea_field( wp_unslash( $_POST['contact_message'] ) ) : '';
+	// Support contact_name, name, or first_name + last_name
+	$name = '';
+	if ( ! empty( $_POST['contact_name'] ) ) {
+		$name = sanitize_text_field( wp_unslash( $_POST['contact_name'] ) );
+	} elseif ( ! empty( $_POST['name'] ) ) {
+		$name = sanitize_text_field( wp_unslash( $_POST['name'] ) );
+	} elseif ( ! empty( $_POST['first_name'] ) || ! empty( $_POST['last_name'] ) ) {
+		$name = trim( sanitize_text_field( wp_unslash( $_POST['first_name'] ?? '' ) ) . ' ' . sanitize_text_field( wp_unslash( $_POST['last_name'] ?? '' ) ) );
+	}
 
-	if ( ! $name || ! is_email( $email ) || ! $message ) {
+	// Support contact_email or email
+	$email = '';
+	if ( ! empty( $_POST['contact_email'] ) ) {
+		$email = sanitize_email( wp_unslash( $_POST['contact_email'] ) );
+	} elseif ( ! empty( $_POST['email'] ) ) {
+		$email = sanitize_email( wp_unslash( $_POST['email'] ) );
+	}
+
+	// Quotation & business fields (essential for Bangladesh business inquiries)
+	$phone   = ! empty( $_POST['contact_phone'] ) ? sanitize_text_field( wp_unslash( $_POST['contact_phone'] ) ) : ( ! empty( $_POST['phone'] ) ? sanitize_text_field( wp_unslash( $_POST['phone'] ) ) : '' );
+	$service = ! empty( $_POST['service'] ) ? sanitize_text_field( wp_unslash( $_POST['service'] ) ) : ( ! empty( $_POST['service_needed'] ) ? sanitize_text_field( wp_unslash( $_POST['service_needed'] ) ) : '' );
+	$company = ! empty( $_POST['company'] ) ? sanitize_text_field( wp_unslash( $_POST['company'] ) ) : '';
+	$budget  = ! empty( $_POST['budget'] ) ? sanitize_text_field( wp_unslash( $_POST['budget'] ) ) : ( ! empty( $_POST['package'] ) ? sanitize_text_field( wp_unslash( $_POST['package'] ) ) : '' );
+
+	$user_message = '';
+	if ( ! empty( $_POST['contact_message'] ) ) {
+		$user_message = sanitize_textarea_field( wp_unslash( $_POST['contact_message'] ) );
+	} elseif ( ! empty( $_POST['message'] ) ) {
+		$user_message = sanitize_textarea_field( wp_unslash( $_POST['message'] ) );
+	}
+
+	// For quick quotation forms, message might be brief
+	if ( empty( $user_message ) && ( $service || $budget ) ) {
+		$user_message = sprintf( 'Quotation requested for service: %s', $service ?: 'General inquiry' );
+	}
+
+	if ( ! $name || ! is_email( $email ) || ! $user_message ) {
 		set_transient( 'blogpro_contact_status_' . blogpro_visitor_key(), 'error', 60 );
 		return;
 	}
 
+	$is_quote   = ( ! empty( $service ) || ! empty( $budget ) || ! empty( $_POST['is_quotation'] ) );
+	$lead_type  = $is_quote ? 'Quotation Request' : 'Contact Message';
+
+	// Build human-friendly formatted message block
+	$meta_details = array();
+	if ( $phone )   $meta_details[] = 'Phone / WhatsApp: ' . $phone;
+	if ( $company ) $meta_details[] = 'Company: ' . $company;
+	if ( $service ) $meta_details[] = 'Service: ' . $service;
+	if ( $budget )  $meta_details[] = 'Package / Budget: ' . $budget;
+
+	$formatted_message = '';
+	if ( ! empty( $meta_details ) ) {
+		$formatted_message .= "[" . $lead_type . "]\n" . implode( "\n", $meta_details ) . "\n\nDetails / Requirements:\n";
+	}
+	$formatted_message .= $user_message;
+
+	$meta_input = array(
+		'_blogpro_contact_name'    => $name,
+		'_blogpro_contact_email'   => $email,
+		'_blogpro_contact_message' => $formatted_message,
+		'_blogpro_contact_type'    => $is_quote ? 'quotation' : 'general',
+	);
+	if ( $phone )   $meta_input['_blogpro_contact_phone']   = $phone;
+	if ( $service ) $meta_input['_blogpro_contact_service'] = $service;
+	if ( $company ) $meta_input['_blogpro_contact_company'] = $company;
+	if ( $budget )  $meta_input['_blogpro_contact_budget']  = $budget;
+
 	$post_id = wp_insert_post( array(
 		'post_type'    => 'blogpro_contact',
 		'post_status'  => 'private',
-		'post_title'   => sprintf( '%s — %s', $name, $email ),
-		'post_content' => $message,
-		'meta_input'   => array(
-			'_blogpro_contact_name'    => $name,
-			'_blogpro_contact_email'   => $email,
-			'_blogpro_contact_message' => $message,
-		),
+		'post_title'   => sprintf( '[%s] %s — %s', $is_quote ? 'Quotation' : 'Message', $name, $email ),
+		'post_content' => $formatted_message,
+		'meta_input'   => $meta_input,
 	) );
 
 	if ( ! $post_id || is_wp_error( $post_id ) ) {
@@ -46,13 +101,16 @@ function blogpro_handle_contact_form() {
 	}
 
 	$to      = get_option( 'admin_email' );
-	$subject = sprintf( '[%s] New contact form message from %s', get_bloginfo( 'name' ), $name );
-	$body    = "Name: $name\nEmail: $email\n\nMessage:\n$message";
+	$subject = sprintf( '[%s] New %s from %s', get_bloginfo( 'name' ), $lead_type, $name );
+	$body    = "Type: $lead_type\nName: $name\nEmail: $email\n";
+	if ( $phone )   $body .= "Phone / WhatsApp: $phone\n";
+	if ( $company ) $body .= "Company: $company\n";
+	if ( $service ) $body .= "Service: $service\n";
+	if ( $budget )  $body .= "Package / Budget: $budget\n";
+	$body   .= "\nMessage / Requirements:\n$user_message";
 	$headers = array( 'Reply-To: ' . $name . ' <' . $email . '>' );
 
-	// Best-effort email. The DB record is the source of truth (visible under
-	// Dashboard → Blog Pro → Contact), so a mail failure (e.g. no sendmail
-	// configured on localhost) must not surface as "something went wrong".
+	// Best-effort email notification
 	wp_mail( $to, $subject, $body, $headers );
 
 	set_transient( 'blogpro_contact_status_' . blogpro_visitor_key(), 'success', 60 );

@@ -30,7 +30,14 @@ function blogpro_page_cache_file() {
 /** True when this request may be read from or written to the cache. */
 function blogpro_page_cache_allowed() {
 	if ( 'GET' !== ( $_SERVER['REQUEST_METHOD'] ?? '' ) ) return false;
-	if ( ! empty( $_GET ) ) return false; // search, filters, tracking params
+
+	// Check if there are non-marketing query parameters.
+	// Common marketing/analytics params (UTM, fbclid, gclid, ref) should still receive cached pages.
+	if ( ! empty( $_GET ) ) {
+		$marketing_params = array( 'utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'fbclid', 'gclid', 'ref' );
+		$real_params      = array_diff( array_keys( $_GET ), $marketing_params );
+		if ( ! empty( $real_params ) ) return false;
+	}
 
 	// Runs on init, before the user is loaded, so check the auth cookie directly.
 	foreach ( array_keys( $_COOKIE ) as $name ) {
@@ -64,6 +71,7 @@ function blogpro_page_cache_start() {
 	if ( ! blogpro_page_cache_allowed() ) return;
 	if ( ! ( is_singular() || is_front_page() || is_home() ) ) return;
 	if ( 200 !== http_response_code() ) return;
+	if ( is_page_template( 'page-contact.php' ) || is_page( 'contact' ) ) return;
 	if ( function_exists( 'is_cart' ) && ( is_cart() || is_checkout() || is_account_page() ) ) return;
 
 	ob_start( 'blogpro_page_cache_store' );
@@ -75,7 +83,7 @@ function blogpro_page_cache_store( $buffer ) {
 	// Only full HTML documents, and never a response with a nonce or a
 	// per-visitor form. Those pages would leak one visitor's token to the next.
 	if ( false === stripos( $buffer, '</html>' ) ) return $buffer;
-	if ( false !== strpos( $buffer, 'name="_wpnonce"' ) ) return $buffer;
+	if ( false !== strpos( $buffer, 'name="_wpnonce"' ) || preg_match( '/name="[^"]*nonce[^"]*"/i', $buffer ) ) return $buffer;
 
 	$dir = blogpro_page_cache_dir();
 	if ( ! is_dir( $dir ) && ! wp_mkdir_p( $dir ) ) return $buffer;

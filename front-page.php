@@ -94,6 +94,7 @@ echo blogpro_responsive_img( get_post_thumbnail_id(), $img_attrs );
 			$list_query = new WP_Query( array(
 				'post_type'      => 'post',
 				'posts_per_page' => 5,
+				'offset'         => 5,
 				'orderby'        => 'date',
 				'no_found_rows'  => true
 			) );

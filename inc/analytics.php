@@ -425,7 +425,7 @@ function blogpro_analytics_geo( $ip ) {
 	}
 
 	$response = wp_remote_get(
-		'http://ip-api.com/json/' . rawurlencode( $ip ) . '?fields=status,countryCode,city',
+		'https://ip-api.com/json/' . rawurlencode( $ip ) . '?fields=status,countryCode,city',
 		array( 'timeout' => 2, 'redirection' => 1, 'user-agent' => 'BlogPro-Analytics/1.0' )
 	);
 
