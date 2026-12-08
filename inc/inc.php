@@ -35,6 +35,7 @@ require BLOGPRO_DIR . '/admin/seo-checker.php';    // automated on-page SEO audi
 require BLOGPRO_DIR . '/admin/analytics.php';     // Blog Pro → Analytics dashboard
 require BLOGPRO_DIR . '/admin/class-blogpro-admin-menu.php'; // branded dashboard sidebar
 require BLOGPRO_DIR . '/inc/adsterra.php'; // Adsterra ads management & section placements
+require BLOGPRO_DIR . '/inc/link-checker.php'; // internal & external link checker + dashboard page
 
 
 // WooCommerce integration if active
