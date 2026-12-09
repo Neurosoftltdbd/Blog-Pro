@@ -41,33 +41,129 @@ if ( ! defined( 'ABSPATH' ) ) exit;
  * ------------------------------------------------------------------- */
 
 /**
+ * Strip shortcodes, script/style/nav blocks, HTML tags, and decode entities
+ * into normalized plain text for accurate word, keyword, and readability checks.
+ *
+ * @param string $html
+ * @param bool   $drop_nav Strip <nav> blocks (e.g. rendered TOC) before counting.
+ * @return string
+ */
+function blogpro_seo_clean_text( $html, $drop_nav = false ) {
+	$text = (string) $html;
+	$text = preg_replace( '/<(script|style)\b[^>]*>.*?<\/\1>/is', ' ', $text );
+	if ( $drop_nav ) {
+		$text = preg_replace( '/<nav\b[^>]*>.*?<\/nav>/is', ' ', $text );
+	}
+	$text = strip_shortcodes( $text );
+	$text = wp_strip_all_tags( $text );
+	$text = html_entity_decode( $text, ENT_QUOTES, 'UTF-8' );
+	$text = str_replace( "\xC2\xA0", ' ', $text );
+	return trim( (string) preg_replace( '/\s+/u', ' ', $text ) );
+}
+
+/**
  * Count words the way a crawler-facing parser would: strip all markup,
- * collapse whitespace, count whitespace-separated tokens.
+ * decode entities, collapse whitespace, count whitespace-separated tokens.
  *
  * @param string $text
  * @return int
  */
 function blogpro_seo_word_count( $text ) {
-	$text = wp_strip_all_tags( (string) $text );
-	$text = preg_replace( '/\s+/u', ' ', trim( $text ) );
-	if ( '' === $text ) {
+	$clean = blogpro_seo_clean_text( $text, true );
+	if ( '' === $clean ) {
 		return 0;
 	}
-	return count( preg_split( '/\s+/u', $text, -1, PREG_SPLIT_NO_EMPTY ) );
+	return count( preg_split( '/\s+/u', $clean, -1, PREG_SPLIT_NO_EMPTY ) );
 }
 
 /**
- * Text-only paragraphs (tags stripped) for fragment analysis.
+ * Build a Unicode word-boundary regex for a keyword phrase.
  *
- * @param string $content
+ * @param string $keyword
+ * @return string|null
+ */
+function blogpro_seo_keyword_regex( $keyword ) {
+	$needle = trim( (string) preg_replace( '/\s+/u', ' ', blogpro_seo_clean_text( $keyword ) ) );
+	if ( '' === $needle ) {
+		return null;
+	}
+	$quoted = preg_quote( $needle, '/' );
+	$quoted = preg_replace( '/\s+/u', '\s+', $quoted );
+	return '/(?<![\p{L}\p{N}_])' . $quoted . '(?![\p{L}\p{N}_])/iu';
+}
+
+/**
+ * Check whether text contains the keyword (exact phrase at word boundaries,
+ * or all significant non-stopword terms for 3+ word phrases).
+ *
+ * @param string $text
+ * @param string $keyword
+ * @param bool   $exact_only
+ * @return bool
+ */
+function blogpro_seo_contains_keyword( $text, $keyword, $exact_only = false ) {
+	$clean = blogpro_seo_clean_text( $text );
+	$regex = blogpro_seo_keyword_regex( $keyword );
+	if ( '' === $clean || null === $regex ) {
+		return false;
+	}
+	if ( preg_match( $regex, $clean ) ) {
+		return true;
+	}
+	if ( $exact_only ) {
+		return false;
+	}
+
+	// For multi-word keywords (3+ words), allow flexible word order when every
+	// significant word appears (e.g. "Best Helmets for Skateboarding").
+	$stopwords = array_flip( explode( ' ', 'the a an and or but in on at to of for with this that it its is are was were be been as by from' ) );
+	$tokens    = preg_split( '/\s+/u', mb_strtolower( blogpro_seo_clean_text( $keyword ) ), -1, PREG_SPLIT_NO_EMPTY );
+	$sig       = array();
+	foreach ( $tokens as $t ) {
+		$t = trim( $t, ".,;:!?\"'()[]-" );
+		if ( '' !== $t && ! isset( $stopwords[ $t ] ) ) {
+			$sig[] = $t;
+		}
+	}
+	if ( count( $sig ) < 2 ) {
+		return false;
+	}
+	foreach ( $sig as $word ) {
+		$wr = '/(?<![\p{L}\p{N}_])' . preg_quote( $word, '/' ) . '(?![\p{L}\p{N}_])/iu';
+		if ( ! preg_match( $wr, $clean ) ) {
+			return false;
+		}
+	}
+	return true;
+}
+
+/**
+ * Text-only paragraphs for fragment & length analysis.
+ * Extracts actual <p>...</p> elements so headings/lists/block comments
+ * aren't merged into giant or tiny false fragments.
+ *
+ * @param string $html Rendered or block-expanded HTML.
  * @return array<int, string>
  */
-function blogpro_seo_text_blocks( $content ) {
+function blogpro_seo_text_blocks( $html ) {
 	$blocks = array();
-	foreach ( preg_split( '/<\/p>/i', (string) $content ) as $fragment ) {
-		$fragment = trim( wp_strip_all_tags( $fragment ) );
-		if ( '' !== $fragment ) {
-			$blocks[] = preg_replace( '/\s+/u', ' ', $fragment );
+	$html   = preg_replace( '/<nav\b[^>]*>.*?<\/nav>/is', '', (string) $html );
+	$html   = preg_replace( '/<aside\b[^>]*>.*?<\/aside>/is', '', $html );
+
+	if ( preg_match_all( '/<p\b[^>]*>(.*?)<\/p>/is', $html, $m ) ) {
+		foreach ( $m[1] as $inner ) {
+			$clean = blogpro_seo_clean_text( $inner );
+			if ( '' !== $clean ) {
+				$blocks[] = $clean;
+			}
+		}
+		return $blocks;
+	}
+
+	foreach ( preg_split( '/\R{2,}/', (string) $html ) as $fragment ) {
+		$clean = blogpro_seo_clean_text( $fragment );
+		if ( '' !== $clean ) {
+			$blocks[] = $clean;
 		}
 	}
 	return $blocks;
@@ -81,16 +177,19 @@ function blogpro_seo_text_blocks( $content ) {
  * @return int
  */
 function blogpro_seo_keyword_pos( $text, $keyword ) {
-	if ( '' === $text || '' === $keyword ) {
+	$clean = blogpro_seo_clean_text( $text, true );
+	$regex = blogpro_seo_keyword_regex( $keyword );
+	if ( '' === $clean || null === $regex ) {
 		return 0;
 	}
-	$norm   = mb_strtolower( preg_replace( '/\s+/u', ' ', $text ) );
-	$needle = mb_strtolower( preg_replace( '/\s+/u', ' ', trim( $keyword ) ) );
-	$pos    = mb_strpos( $norm, $needle );
-	if ( false === $pos ) {
+	if ( ! preg_match( $regex, $clean, $m, PREG_OFFSET_CAPTURE ) ) {
 		return 0;
 	}
-	return 1 + substr_count( mb_substr( $norm, 0, $pos ), ' ' );
+	$before = substr( $clean, 0, (int) $m[0][1] );
+	if ( '' === trim( $before ) ) {
+		return 1;
+	}
+	return 1 + count( preg_split( '/\s+/u', trim( $before ), -1, PREG_SPLIT_NO_EMPTY ) );
 }
 
 /**
@@ -101,38 +200,76 @@ function blogpro_seo_keyword_pos( $text, $keyword ) {
  * @return float
  */
 function blogpro_seo_keyword_density( $text, $keyword ) {
-	$words = blogpro_seo_word_count( $text );
+	$clean = blogpro_seo_clean_text( $text, true );
+	$words = blogpro_seo_word_count( $clean );
 	if ( $words < 10 ) {
 		return 0.0;
 	}
-	$needle = mb_strtolower( preg_replace( '/\s+/u', ' ', trim( $keyword ) ) );
-	if ( '' === $needle ) {
+	$regex = blogpro_seo_keyword_regex( $keyword );
+	if ( null === $regex ) {
 		return 0.0;
 	}
-	$count = preg_match_all( '/' . preg_quote( $needle, '/' ) . '/iu', mb_strtolower( wp_strip_all_tags( $text ) ) );
-	return (float) round( 100 * $count / $words, 2 );
+	$count    = (int) preg_match_all( $regex, $clean );
+	$kw_words = max( 1, blogpro_seo_word_count( $keyword ) );
+	return (float) round( 100 * ( $count * $kw_words ) / $words, 2 );
 }
 
 /**
- * Flesch Reading Ease + Flesch-Kincaid grade level.
+ * Estimate English syllables in a single word.
+ *
+ * @param string $word
+ * @return int
+ */
+function blogpro_seo_count_word_syllables( $word ) {
+	$w = strtolower( preg_replace( '/[^a-z]/i', '', $word ) );
+	$len = strlen( $w );
+	if ( 0 === $len ) {
+		return 0;
+	}
+	if ( $len <= 3 ) {
+		return 1;
+	}
+	$w = preg_replace( '/(?:[^laeiouy]es|ed|[^laeiouy]e)$/', '', $w );
+	$w = preg_replace( '/^y/', '', $w );
+	$n = preg_match_all( '/[aeiouy]{1,2}/', $w );
+	return max( 1, (int) $n );
+}
+
+/**
+ * Flesch Reading Ease + Flesch-Kincaid grade level (English / Latin text).
  *
  * @param string $text
- * @return array{score: int, grade: float, sentences: int, words: int, wps: float}
+ * @return array{score: int, grade: float, sentences: int, words: int, wps: float, supported: bool}
  */
 function blogpro_seo_flesch( $text ) {
-	$text = wp_strip_all_tags( (string) $text );
-	$text = preg_replace( '/\s+/u', ' ', trim( $text ) );
-
-	$sentences = max( 1, preg_match_all( '/[.!?]+(?=\s|$)/u', $text ) );
-	$words     = max( 1, blogpro_seo_word_count( $text ) );
-	$syllables = preg_match_all( '/[aeiouy]+/iu', $text );
-	if ( 0 === $syllables ) {
-		$syllables = 1;
+	$clean = blogpro_seo_clean_text( $text, true );
+	$words = blogpro_seo_word_count( $clean );
+	if ( 0 === $words ) {
+		return array( 'score' => 0, 'grade' => 0.0, 'sentences' => 0, 'words' => 0, 'wps' => 0.0, 'supported' => false );
 	}
-	$wps   = $words / $sentences;
-	$spw   = $syllables / $words;
-	$score = 206.835 - ( 1.015 * $wps ) - ( 84.6 * $spw );
-	$grade = max( 0, ( 0.39 * $wps ) + ( 11.8 * $spw ) - 15.59 );
+
+	$tokens      = preg_split( '/\s+/u', $clean, -1, PREG_SPLIT_NO_EMPTY );
+	$latin_words = 0;
+	$syllables   = 0;
+	foreach ( $tokens as $tok ) {
+		if ( preg_match( '/[a-z]/i', $tok ) ) {
+			$latin_words++;
+			$syllables += blogpro_seo_count_word_syllables( $tok );
+		}
+	}
+
+	// Non-Latin scripts (e.g. Bangla/Arabic/CJK) cannot be scored by English Flesch rules.
+	if ( $words >= 10 && ( $latin_words / $words ) < 0.3 ) {
+		return array( 'score' => 70, 'grade' => 7.0, 'sentences' => 1, 'words' => $words, 'wps' => (float) $words, 'supported' => false );
+	}
+
+	$sentences = max( 1, (int) preg_match_all( '/(?<!\d)[.!?]+(?=\s|$)/u', $clean ) );
+	$eff_words = max( 1, $latin_words ?: $words );
+	$syllables = max( $eff_words, $syllables );
+	$wps       = $eff_words / $sentences;
+	$spw       = $syllables / $eff_words;
+	$score     = 206.835 - ( 1.015 * $wps ) - ( 84.6 * $spw );
+	$grade     = max( 0, ( 0.39 * $wps ) + ( 11.8 * $spw ) - 15.59 );
 
 	return array(
 		'score'     => (int) round( $score ),
@@ -140,22 +277,24 @@ function blogpro_seo_flesch( $text ) {
 		'sentences' => $sentences,
 		'words'     => $words,
 		'wps'       => (float) round( $wps, 1 ),
+		'supported' => true,
 	);
 }
 
 /**
- * Ordered heading list (tag + text).
+ * Ordered heading list (tag + text), skipping TOC nav and FAQ accordion internals.
  *
  * @param string $content
  * @return array<int, array{tag: string, text: string}>
  */
 function blogpro_seo_headings( $content ) {
-	$out = array();
-	if ( ! preg_match_all( '/<(h[1-6])\b[^>]*>(.*?)<\/\1>/is', (string) $content, $m, PREG_SET_ORDER ) ) {
+	$html = preg_replace( '/<nav\b[^>]*>.*?<\/nav>/is', '', (string) $content );
+	$out  = array();
+	if ( ! preg_match_all( '/<(h[1-6])\b[^>]*>(.*?)<\/\1>/is', $html, $m, PREG_SET_ORDER ) ) {
 		return $out;
 	}
 	foreach ( $m as $set ) {
-		$text = trim( wp_strip_all_tags( $set[2] ) );
+		$text = blogpro_seo_clean_text( $set[2] );
 		if ( '' !== $text ) {
 			$out[] = array( 'tag' => strtolower( $set[1] ), 'text' => $text );
 		}
@@ -164,30 +303,52 @@ function blogpro_seo_headings( $content ) {
 }
 
 /**
- * Links with href/text/internal/nofollow flags.
+ * Normalize a host string (strip port and leading www.).
+ *
+ * @param string $host
+ * @return string
+ */
+function blogpro_seo_norm_host( $host ) {
+	$host = strtolower( trim( (string) $host ) );
+	if ( 0 === strpos( $host, 'www.' ) ) {
+		$host = substr( $host, 4 );
+	}
+	return $host;
+}
+
+/**
+ * Links with href/text/internal/nofollow flags (ignores TOC nav, mailto/tel/fragments).
  *
  * @param string $content
  * @return array<int, array{href: string, text: string, internal: bool, nofollow: bool}>
  */
 function blogpro_seo_links( $content ) {
+	$html  = preg_replace( '/<nav\b[^>]*>.*?<\/nav>/is', '', (string) $content );
 	$links = array();
-	if ( ! preg_match_all( '/<a\b([^>]*)>(.*?)<\/a>/is', (string) $content, $m, PREG_SET_ORDER ) ) {
+	if ( ! preg_match_all( '/<a\b([^>]*)>(.*?)<\/a>/is', $html, $m, PREG_SET_ORDER ) ) {
 		return $links;
 	}
-	$host = wp_parse_url( home_url( '/' ), PHP_URL_HOST );
+	$site_host = blogpro_seo_norm_host( wp_parse_url( home_url( '/' ), PHP_URL_HOST ) );
 	foreach ( $m as $set ) {
 		if ( ! preg_match( '/\bhref\s*=\s*(["\'])(.*?)\1/i', $set[1], $h ) ) {
 			continue;
 		}
-		$href = $h[2];
-		if ( '' === $href || '#' === $href ) {
+		$href = trim( html_entity_decode( $h[2], ENT_QUOTES, 'UTF-8' ) );
+		if ( '' === $href || '#' === $href[0] || preg_match( '/^(mailto:|tel:|sms:|javascript:)/i', $href ) ) {
 			continue;
 		}
-		$href_host = wp_parse_url( $href, PHP_URL_HOST );
+		$href_host = blogpro_seo_norm_host( wp_parse_url( $href, PHP_URL_HOST ) );
+		$text      = blogpro_seo_clean_text( $set[2] );
+		if ( '' === $text && preg_match( '/\balt\s*=\s*(["\'])([^"\']+)\1/i', $set[2], $am ) ) {
+			$text = trim( $am[2] );
+		}
+		if ( '' === $text && preg_match( '/\baria-label\s*=\s*(["\'])([^"\']+)\1/i', $set[1], $al ) ) {
+			$text = trim( $al[2] );
+		}
 		$links[] = array(
 			'href'     => $href,
-			'text'     => trim( wp_strip_all_tags( $set[2] ) ),
-			'internal' => ( null === $href_host || $href_host === $host ),
+			'text'     => $text,
+			'internal' => ( '' === $href_host || $href_host === $site_host ),
 			'nofollow' => (bool) preg_match( '/\brel\s*=\s*["\'][^"\']*nofollow/i', $set[1] ),
 		);
 	}
@@ -210,18 +371,20 @@ function blogpro_seo_images( $content ) {
 		preg_match( '/\bsrc\s*=\s*(["\'])(.*?)\1/i', $img, $s ) && ( $src = $s[2] );
 		$alt = '';
 		preg_match( '/\balt\s*=\s*(["\'])(.*?)\1/i', $img, $a ) && ( $alt = $a[2] );
+		$has_w = (bool) preg_match( '/\bwidth\s*=\s*["\']?\d+/i', $img );
+		$has_h = (bool) preg_match( '/\bheight\s*=\s*["\']?\d+/i', $img );
 		$images[] = array(
-			'src'      => $src,
-			'alt'      => $alt,
-			'has_dim'  => (bool) preg_match( '/\b(?:width|height)\s*=/i', $img ),
-			'lazy'     => (bool) preg_match( '/\bloading\s*=\s*["\']lazy["\']/i', $img ),
+			'src'     => $src,
+			'alt'     => trim( html_entity_decode( $alt, ENT_QUOTES, 'UTF-8' ) ),
+			'has_dim' => ( $has_w && $has_h ),
+			'lazy'    => (bool) preg_match( '/\bloading\s*=\s*["\']lazy["\']/i', $img ),
 		);
 	}
 	return $images;
 }
 
 /**
- * Schema @type values found in JSON-LD in the content.
+ * Schema @type values found in JSON-LD in the rendered content.
  *
  * @param string $content
  * @return array<int, string>
@@ -231,7 +394,7 @@ function blogpro_seo_schema_types( $content ) {
 	if ( preg_match_all( '/<script[^>]*application\/ld\+json[^>]*>(.*?)<\/script>/is', (string) $content, $m ) ) {
 		foreach ( $m[1] as $json ) {
 			$data = json_decode( trim( $json ), true );
-			if ( null === $data ) {
+			if ( ! is_array( $data ) ) {
 				continue;
 			}
 			$nodes = isset( $data['@graph'] ) ? $data['@graph'] : array( $data );
@@ -246,28 +409,95 @@ function blogpro_seo_schema_types( $content ) {
 }
 
 /**
+ * Expand blocks, WP content image tags, auto-FAQ, and auto internal links
+ * so the auditor inspects what a crawler/visitor actually receives.
+ *
+ * @param WP_Post $target_post
+ * @return string
+ */
+function blogpro_seo_rendered_content( $target_post ) {
+	global $post;
+	$prev = $post;
+	$post = $target_post; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited
+	setup_postdata( $target_post );
+
+	$html = (string) $target_post->post_content;
+	if ( function_exists( 'do_blocks' ) ) {
+		$html = do_blocks( $html );
+	}
+	if ( function_exists( 'wp_filter_content_tags' ) ) {
+		$html = wp_filter_content_tags( $html );
+	}
+
+	// Auto-FAQ appended at render time by inc/faq-optimisation.php.
+	if ( function_exists( 'blogpro_faq_for_post' ) && function_exists( 'blogpro_faq_block_in_content' ) ) {
+		if ( ! blogpro_faq_block_in_content( $target_post->ID, $target_post->post_content ) ) {
+			$faq_items = blogpro_faq_for_post( $target_post->ID );
+			if ( $faq_items && function_exists( 'do_blocks' ) ) {
+				$faq_block = '<!-- wp:blog-pro/faq {"title":"' . esc_attr__( 'Frequently Asked Questions', 'blog-pro' ) . '","items":' . wp_json_encode( $faq_items ) . '} /-->';
+				$html     .= "\n" . do_blocks( $faq_block );
+			}
+		}
+	}
+
+	// Auto & manual internal links applied at render time by inc/internal-linking.php.
+	if ( function_exists( 'blogpro_il_settings' ) && function_exists( 'blogpro_il_apply_links' ) && function_exists( 'blogpro_internal_links_max' ) ) {
+		$settings = blogpro_il_settings( $target_post->ID );
+		$rules    = array();
+		foreach ( $settings['rules'] as $rule ) {
+			$rule['manual'] = true;
+			$rules[]        = $rule;
+		}
+		if ( $settings['auto'] && function_exists( 'blogpro_il_auto_rules' ) ) {
+			foreach ( blogpro_il_auto_rules( $target_post->ID ) as $rule ) {
+				$rule['manual'] = false;
+				$rules[]        = $rule;
+			}
+		}
+		if ( $rules ) {
+			usort( $rules, function ( $a, $b ) {
+				$len = mb_strlen( $b['phrase'] ) <=> mb_strlen( $a['phrase'] );
+				return 0 !== $len ? $len : ( (int) $b['manual'] <=> (int) $a['manual'] );
+			} );
+			$html = blogpro_il_apply_links( $html, $rules, blogpro_internal_links_max( $target_post->ID ) );
+		}
+	}
+
+	$post = $prev; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited
+	if ( $prev instanceof WP_Post ) {
+		setup_postdata( $prev );
+	} else {
+		wp_reset_postdata();
+	}
+
+	return $html;
+}
+
+/**
  * One finding.
  *
- * @param string $severity error|warning|info
- * @param string $section  section key
+ * @param string $severity  error|warning|info
+ * @param string $section   section key
  * @param string $message
- * @param string $why      why a search engine cares
- * @param string $suggest  improvement suggestion
+ * @param string $why       why a search engine cares
+ * @param string $suggest   improvement suggestion
  * @param string $measured
  * @param string $target
- * @param string $fix_key  optional "fix it for me" action key
+ * @param string $fix_key   optional "fix it for me" action key
+ * @param string $fix_value optional suggested value for fix_key
  * @return array
  */
-function blogpro_seo_finding( $severity, $section, $message, $why, $suggest, $measured = '', $target = '', $fix_key = '' ) {
+function blogpro_seo_finding( $severity, $section, $message, $why, $suggest, $measured = '', $target = '', $fix_key = '', $fix_value = '' ) {
 	return array(
-		'severity' => $severity,
-		'section'  => $section,
-		'message'  => $message,
-		'why'      => $why,
-		'suggest'  => $suggest,
-		'measured' => $measured,
-		'target'   => $target,
-		'fix_key'  => $fix_key,
+		'severity'  => $severity,
+		'section'   => $section,
+		'message'   => $message,
+		'why'       => $why,
+		'suggest'   => $suggest,
+		'measured'  => $measured,
+		'target'    => $target,
+		'fix_key'   => $fix_key,
+		'fix_value' => $fix_value,
 	);
 }
 
@@ -300,7 +530,7 @@ function blogpro_seo_focus_keyword( $post_id ) {
  * @return string
  */
 function blogpro_seo_auto_keyword( $post_id ) {
-	$title = get_the_title( $post_id );
+	$title = blogpro_seo_clean_text( get_the_title( $post_id ) );
 	// Cut any trailing " | Site Name" / " — Site Name" segment.
 	$parts = preg_split( '/\s*[|]\s*|\s+[–—]\s+|\s+-\s+/u', $title );
 	$head  = trim( $parts[0] ?? '' );
@@ -316,10 +546,10 @@ function blogpro_seo_auto_keyword( $post_id ) {
 	}
 
 	// Last resort: most frequent 2-word phrase in the content.
-	$text = mb_strtolower( wp_strip_all_tags( $content ) );
+	$text = mb_strtolower( blogpro_seo_clean_text( $content ) );
 	$text = preg_replace( '/[^\p{L}\p{N}\s]/u', ' ', $text );
 	$text = preg_replace( '/\s+/u', ' ', trim( $text ) );
-	$words = array_filter( explode( ' ', $text ) );
+	$words = array_values( array_filter( explode( ' ', $text ) ) );
 	$stopwords = array_flip( explode( ' ', 'the a an and or but in on at to of for with this that it its is are was were be been as by from not so if than too very can just have has had do does did will would should could may might must into over under again further then once here there when where why how all any both each few more most other some such no nor only own same now also about which what who whom whose while during before after up down out off above below between among through' ) );
 	$phrases = array();
 	for ( $i = 0; $i < count( $words ) - 1; $i++ ) {
@@ -340,20 +570,37 @@ function blogpro_seo_auto_keyword( $post_id ) {
  * ------------------------------------------------------------------- */
 
 function blogpro_seo_check_post( $post_id ) {
-	$post      = get_post( $post_id );
-	$content   = (string) $post->post_content;
-	$keyword   = blogpro_seo_focus_keyword( $post_id );
-	$findings  = array();
+	$post = get_post( $post_id );
+	if ( ! $post instanceof WP_Post ) {
+		return array(
+			'score'    => 0,
+			'findings' => array(),
+			'stats'    => array(
+				'keyword' => '', 'title_len' => 0, 'title_px' => 0, 'desc_len' => 0, 'desc_px' => 0,
+				'word_count' => 0, 'density' => 0.0, 'kw_pos' => 0, 'headings' => 0, 'h1' => 0,
+				'links' => 0, 'internal' => 0, 'external' => 0, 'images' => 0, 'no_alt' => 0,
+				'flesch' => array( 'score' => 0, 'grade' => 0.0, 'sentences' => 0, 'words' => 0, 'wps' => 0.0, 'supported' => false ),
+			),
+		);
+	}
+
+	$raw_content = (string) $post->post_content;
+	$content     = blogpro_seo_rendered_content( $post );
+	$keyword     = blogpro_seo_focus_keyword( $post_id );
+	$findings    = array();
 
 	/* -- Meta & title ---------------------------------------------------- */
 
-	$title = (string) get_post_meta( $post_id, '_blogpro_meta_title', true );
-	if ( '' === $title ) {
-		$title = get_the_title( $post_id );
-	}
-	$title_len   = mb_strlen( $title );
-	$title_px    = (int) round( $title_len * 9.5 );
-	$title_words = blogpro_seo_word_count( $title );
+	$custom_title = trim( (string) get_post_meta( $post_id, '_blogpro_meta_title', true ) );
+	$post_title   = blogpro_seo_clean_text( get_the_title( $post_id ) );
+	$site_name    = blogpro_seo_clean_text( get_bloginfo( 'name' ) );
+	// Reflect the exact <title> inc/seo-meta.php outputs when no override is set.
+	$title        = '' !== $custom_title
+		? blogpro_seo_clean_text( $custom_title )
+		: ( '' !== $site_name ? $post_title . ' | ' . $site_name : $post_title );
+	$title_len    = mb_strlen( $title );
+	$title_px     = (int) round( $title_len * 9.5 );
+	$title_words  = blogpro_seo_word_count( $post_title );
 
 	if ( $title_px > 580 ) {
 		$findings[] = blogpro_seo_finding( 'warning', 'meta',
@@ -371,18 +618,25 @@ function blogpro_seo_check_post( $post_id ) {
 			sprintf( _n( '%d word', '%d words', $title_words, 'blog-pro' ), $title_words ),
 			__( '4-8 words', 'blog-pro' ) );
 	}
-	if ( '' !== $keyword && false === stripos( $title, $keyword ) ) {
+	if ( '' !== $keyword && ! blogpro_seo_contains_keyword( $title, $keyword ) ) {
+		$raw_sug         = $keyword . ' — ' . $post_title;
+		$suggested_title = function_exists( 'blogpro_trim_title' ) ? blogpro_trim_title( $raw_sug, 60 ) : mb_substr( $raw_sug, 0, 60 );
 		$findings[] = blogpro_seo_finding( 'warning', 'meta',
 			__( 'Focus keyword not present in the page title.', 'blog-pro' ),
 			__( 'The title is the strongest on-page relevance signal; keyword presence there helps matching.', 'blog-pro' ),
 			sprintf( __( 'Work "%s" (or a close variant) into the title naturally.', 'blog-pro' ), $keyword ),
 			__( 'Missing', 'blog-pro' ), __( 'Present in title', 'blog-pro' ),
-			'fix-title' );
+			'fix-title', $suggested_title );
 	}
 
-	$desc = (string) get_post_meta( $post_id, '_blogpro_meta_description', true );
-	if ( '' === $desc ) {
-		$desc = has_excerpt( $post_id ) ? get_the_excerpt( $post ) : wp_trim_words( wp_strip_all_tags( $content ), 32, '…' );
+	$custom_desc = trim( (string) get_post_meta( $post_id, '_blogpro_meta_description', true ) );
+	$plain_body  = blogpro_seo_clean_text( $content, true );
+	if ( '' !== $custom_desc ) {
+		$desc = blogpro_seo_clean_text( $custom_desc );
+	} elseif ( has_excerpt( $post_id ) ) {
+		$desc = blogpro_seo_clean_text( get_the_excerpt( $post ) );
+	} else {
+		$desc = blogpro_seo_clean_text( wp_trim_words( $plain_body, 28, '…' ) );
 	}
 	$desc_len = mb_strlen( $desc );
 	$desc_px  = (int) round( $desc_len * 4.7 );
@@ -402,25 +656,50 @@ function blogpro_seo_check_post( $post_id ) {
 			sprintf( __( '%d chars (≈ %d px)', 'blog-pro' ), $desc_len, $desc_px ),
 			__( '120-160 chars', 'blog-pro' ) );
 	}
-	if ( '' !== $keyword && false === stripos( $desc, $keyword ) ) {
+	if ( '' !== $keyword && ! blogpro_seo_contains_keyword( $desc, $keyword ) ) {
+		$raw_desc_sug   = $keyword . ': ' . ( $desc ?: $post_title );
+		$suggested_desc = function_exists( 'blogpro_trim_description' ) ? blogpro_trim_description( $raw_desc_sug, 25, 155 ) : mb_substr( $raw_desc_sug, 0, 155 );
 		$findings[] = blogpro_seo_finding( 'warning', 'meta',
 			__( 'Focus keyword missing from the meta description.', 'blog-pro' ),
 			__( 'SERP snippets highlight keyword matches; a match helps relevance and click-through.', 'blog-pro' ),
 			sprintf( __( 'Include "%s" in the description, ideally in the first 20 characters.', 'blog-pro' ), $keyword ),
 			__( 'Missing', 'blog-pro' ), __( 'Present in description', 'blog-pro' ),
-			'fix-desc' );
+			'fix-desc', $suggested_desc );
 	}
-	if ( '' === (string) get_post_meta( $post_id, '_blogpro_meta_description', true ) ) {
+	if ( '' === $custom_desc ) {
 		$findings[] = blogpro_seo_finding( 'info', 'meta',
 			__( 'No hand-written meta description — using an auto-derived one.', 'blog-pro' ),
 			__( 'Auto descriptions work; hand-written ones usually earn better CTR.', 'blog-pro' ),
 			__( 'Write a custom description in the post editor (Blog Pro SEO box).', 'blog-pro' ),
 			__( 'Auto-generated', 'blog-pro' ), __( 'Hand-written', 'blog-pro' ) );
 	}
+	if ( '' !== $keyword && '' !== $post->post_name ) {
+		$slug_text = str_replace( array( '-', '_' ), ' ', rawurldecode( $post->post_name ) );
+		if ( ! blogpro_seo_contains_keyword( $slug_text, $keyword ) ) {
+			$findings[] = blogpro_seo_finding( 'info', 'meta',
+				__( 'Focus keyword words are missing from the URL slug.', 'blog-pro' ),
+				__( 'Descriptive URL slugs reinforce topical relevance and earn higher CTR in search results.', 'blog-pro' ),
+				__( 'Include the main keyword words in the permalink slug (avoid changing old published URLs without a 301 redirect).', 'blog-pro' ),
+				'/' . $post->post_name . '/', __( 'Contains keyword terms', 'blog-pro' ) );
+		}
+	}
+	if ( '1' === get_post_meta( $post_id, '_blogpro_noindex', true ) ) {
+		$findings[] = blogpro_seo_finding( 'info', 'meta',
+			__( 'Post is excluded from the XML sitemap (_blogpro_noindex).', 'blog-pro' ),
+			__( 'Excluded URLs are omitted from sitemap.xml so crawlers discover them less readily.', 'blog-pro' ),
+			__( 'Uncheck "Exclude from sitemap" in SEO Override if this post should be indexed.', 'blog-pro' ),
+			__( 'Excluded', 'blog-pro' ), __( 'Included in sitemap', 'blog-pro' ) );
+	}
 
 	/* -- Content size & keyword placement -------------------------------- */
 
-	$text       = wp_strip_all_tags( $content );
+	$text       = $plain_body;
+	if ( function_exists( 'blogpro_takeaways_for_post' ) ) {
+		$takeaways = blogpro_takeaways_for_post( $post_id );
+		if ( $takeaways ) {
+			$text .= ' ' . implode( ' ', $takeaways );
+		}
+	}
 	$word_count = blogpro_seo_word_count( $text );
 	if ( $word_count < 300 ) {
 		$findings[] = blogpro_seo_finding( 'warning', 'content',
@@ -431,9 +710,18 @@ function blogpro_seo_check_post( $post_id ) {
 			__( '600+ words (300 minimum)', 'blog-pro' ) );
 	}
 
+	$density = 0.0;
+	$kw_pos  = 0;
 	if ( '' !== $keyword ) {
 		$density = blogpro_seo_keyword_density( $text, $keyword );
-		if ( $density > 0 && $density < 0.5 ) {
+		$kw_pos  = blogpro_seo_keyword_pos( $text, $keyword );
+		if ( 0.0 === $density && $word_count >= 50 ) {
+			$findings[] = blogpro_seo_finding( 'warning', 'density',
+				__( 'Focus keyword does not appear verbatim in the post body.', 'blog-pro' ),
+				__( 'If the exact topic phrase is absent from the body, search engines may treat the page as off-topic for that query.', 'blog-pro' ),
+				sprintf( __( 'Use "%s" naturally in the intro and at least once in a section.', 'blog-pro' ), $keyword ),
+				'0%', __( '0.5%-2.5%', 'blog-pro' ) );
+		} elseif ( $density > 0 && $density < 0.5 ) {
 			$findings[] = blogpro_seo_finding( 'warning', 'density',
 				__( 'Keyword density is very low.', 'blog-pro' ),
 				__( 'Keyword presence is a relevance cue; a page that never states its topic clearly is hard to match.', 'blog-pro' ),
@@ -446,7 +734,6 @@ function blogpro_seo_check_post( $post_id ) {
 				__( 'Rewrite 2-3 occurrences with synonyms or pronouns.', 'blog-pro' ),
 				sprintf( '%.1f%%', $density ), __( '0.5%-2.5%', 'blog-pro' ) );
 		}
-		$kw_pos = blogpro_seo_keyword_pos( $text, $keyword );
 		if ( $kw_pos > 120 ) {
 			$findings[] = blogpro_seo_finding( 'warning', 'density',
 				__( 'The keyword first appears very late in the post.', 'blog-pro' ),
@@ -457,7 +744,8 @@ function blogpro_seo_check_post( $post_id ) {
 		}
 	}
 
-	$first_block = blogpro_seo_text_blocks( $content )[0] ?? '';
+	$text_blocks = blogpro_seo_text_blocks( $content );
+	$first_block = $text_blocks[0] ?? '';
 	$first_len   = blogpro_seo_word_count( $first_block );
 	if ( $first_len < 15 && $first_len > 0 ) {
 		$findings[] = blogpro_seo_finding( 'info', 'content',
@@ -477,32 +765,34 @@ function blogpro_seo_check_post( $post_id ) {
 			$h1s[] = $h;
 		}
 	}
-	if ( count( $h1s ) > 1 ) {
+	// single.php already outputs the post title as the page's single <h1>.
+	if ( count( $h1s ) > 0 ) {
 		$findings[] = blogpro_seo_finding( 'error', 'headings',
-			__( 'Multiple H1 headings found.', 'blog-pro' ),
-			__( 'A single H1 per page is the primary topic signal; extra H1s dilute it.', 'blog-pro' ),
-			__( 'Keep one H1 and downgrade the rest to H2.', 'blog-pro' ),
-			sprintf( _n( '%d H1', '%d H1s', count( $h1s ), 'blog-pro' ), count( $h1s ) ),
-			__( 'Exactly 1', 'blog-pro' ), 'fix-h1' );
+			__( 'H1 heading found inside post content (duplicate H1 on live page).', 'blog-pro' ),
+			__( 'The theme already renders the post title as <h1>; extra <h1> tags inside content create multiple H1s.', 'blog-pro' ),
+			__( 'Downgrade all in-content H1 headings to H2.', 'blog-pro' ),
+			sprintf( _n( '%d content H1', '%d content H1s', count( $h1s ), 'blog-pro' ), count( $h1s ) ),
+			__( '0 in content (1 total on page)', 'blog-pro' ), 'fix-h1', 'downgrade' );
 	}
 
-	$expected = 1;
+	$prev_level = 1;
 	foreach ( $headings as $h ) {
 		$level = (int) substr( $h['tag'], 1 );
-		if ( $level > $expected + 1 ) {
+		if ( $level > $prev_level + 1 ) {
 			$findings[] = blogpro_seo_finding( 'info', 'headings',
-				__( 'Heading level skipped (h%d followed by h%d).', 'blog-pro' ),
+				sprintf( __( 'Heading level skipped (h%d followed by h%d).', 'blog-pro' ), $prev_level, $level ),
 				__( 'Skipped levels make the reading hierarchy harder to parse for engines and screen readers.', 'blog-pro' ),
 				__( 'Nest each level only one deeper than its parent.', 'blog-pro' ),
-				sprintf( __( 'Skipped to h%d', 'blog-pro' ), $level ),
-				__( 'h2→h3→h4 only', 'blog-pro' ) );
+				sprintf( __( 'h%d → h%d', 'blog-pro' ), $prev_level, $level ),
+				__( 'h2 → h3 → h4 only', 'blog-pro' ) );
+			break;
 		}
-		$expected = max( $expected, $level );
+		$prev_level = $level;
 	}
 
 	$keyword_in_heading = false;
 	foreach ( $headings as $h ) {
-		if ( '' !== $keyword && in_array( $h['tag'], array( 'h2', 'h3' ), true ) && false !== stripos( $h['text'], $keyword ) ) {
+		if ( '' !== $keyword && in_array( $h['tag'], array( 'h2', 'h3' ), true ) && blogpro_seo_contains_keyword( $h['text'], $keyword ) ) {
 			$keyword_in_heading = true;
 			break;
 		}
@@ -517,27 +807,56 @@ function blogpro_seo_check_post( $post_id ) {
 
 	/* -- Links ------------------------------------------------------------ */
 
-	$links     = blogpro_seo_links( $content );
-	$intern = $extern = $nofollow = $bare = 0;
+	$links          = blogpro_seo_links( $content );
+	$intern         = 0;
+	$extern         = 0;
+	$nofollow       = 0;
+	$intern_nofol   = 0;
+	$bare           = 0;
 	foreach ( $links as $l ) {
-		$l['internal'] ? $intern++ : $extern++;
-		$l['nofollow'] && $nofollow++;
-		'' === $l['text'] && $bare++;
+		if ( $l['internal'] ) {
+			$intern++;
+			if ( $l['nofollow'] ) {
+				$intern_nofol++;
+			}
+		} else {
+			$extern++;
+		}
+		if ( $l['nofollow'] ) {
+			$nofollow++;
+		}
+		if ( '' === $l['text'] ) {
+			$bare++;
+		}
 	}
+	// Count external citations from the theme's Sources & References metabox.
+	if ( function_exists( 'blogpro_sources_for_post' ) ) {
+		$extern += count( blogpro_sources_for_post( $post_id ) );
+	}
+	$total_links = $intern + $extern;
+
 	if ( $intern < 3 ) {
 		$findings[] = blogpro_seo_finding( 'warning', 'links',
 			__( 'Few internal links in the post.', 'blog-pro' ),
 			__( 'Internal links spread authority and help engines discover related content.', 'blog-pro' ),
-			__( 'Link 3-5 related posts naturally within the body text.', 'blog-pro' ),
+			__( 'Link 3-5 related posts naturally within the body text (or add rules in Internal Linking).', 'blog-pro' ),
 			sprintf( _n( '%d internal link', '%d internal links', $intern, 'blog-pro' ), $intern ),
 			__( '3+ internal links', 'blog-pro' ) );
 	}
-	if ( 0 === $extern && $links ) {
+	if ( 0 === $extern && $total_links > 0 ) {
 		$findings[] = blogpro_seo_finding( 'info', 'links',
 			__( 'No external links found.', 'blog-pro' ),
 			__( 'Linking out to authoritative sources is a trust signal and grounds your topic in context.', 'blog-pro' ),
-			__( 'Add 1-2 external links to authoritative, relevant sources.', 'blog-pro' ),
+			__( 'Add 1-2 external links to authoritative, relevant sources (or in Sources & References).', 'blog-pro' ),
 			__( '0 external', 'blog-pro' ), __( '1-3 external', 'blog-pro' ) );
+	}
+	if ( $intern_nofol > 0 ) {
+		$findings[] = blogpro_seo_finding( 'warning', 'links',
+			__( 'Internal links marked rel="nofollow".', 'blog-pro' ),
+			__( 'Nofollowing your own internal links wastes PageRank flow across your site.', 'blog-pro' ),
+			__( 'Remove rel="nofollow" from internal links.', 'blog-pro' ),
+			sprintf( _n( '%d internal nofollow', '%d internal nofollows', $intern_nofol, 'blog-pro' ), $intern_nofol ),
+			__( '0 internal nofollow', 'blog-pro' ) );
 	}
 	if ( $bare > 0 ) {
 		$findings[] = blogpro_seo_finding( 'info', 'links',
@@ -550,12 +869,40 @@ function blogpro_seo_check_post( $post_id ) {
 
 	/* -- Images ----------------------------------------------------------- */
 
-	$images = blogpro_seo_images( $content );
-	$no_alt = $no_dim = $no_lazy = 0;
-	foreach ( $images as $im ) {
-		'' === trim( $im['alt'] ) && $no_alt++;
-		! $im['has_dim'] && $no_dim++;
-		! $im['lazy'] && $no_lazy++;
+	$has_thumb = has_post_thumbnail( $post_id );
+	if ( ! $has_thumb ) {
+		$findings[] = blogpro_seo_finding( 'warning', 'images',
+			__( 'No featured image set.', 'blog-pro' ),
+			__( 'Open Graph, Twitter Cards, BlogPosting schema, and archive cards all depend on a featured image.', 'blog-pro' ),
+			__( 'Set a high-resolution featured image (1200×675 or wider) with descriptive alt text.', 'blog-pro' ),
+			__( 'Missing', 'blog-pro' ), __( 'Featured image set', 'blog-pro' ) );
+	} else {
+		$thumb_alt = trim( (string) get_post_meta( get_post_thumbnail_id( $post_id ), '_wp_attachment_image_alt', true ) );
+		if ( '' === $thumb_alt ) {
+			$findings[] = blogpro_seo_finding( 'info', 'images',
+				__( 'Featured image is missing alt text in the Media Library.', 'blog-pro' ),
+				__( 'Setting explicit alt text on the attachment ensures accurate image-search indexing and accessibility.', 'blog-pro' ),
+				__( 'Edit the featured image and fill in the Alternative Text field.', 'blog-pro' ),
+				__( 'Empty alt', 'blog-pro' ), __( 'Descriptive alt text', 'blog-pro' ) );
+		}
+	}
+
+	$images  = blogpro_seo_images( $content );
+	$no_alt  = 0;
+	$no_dim  = 0;
+	$no_lazy = 0;
+	foreach ( $images as $idx => $im ) {
+		if ( '' === $im['alt'] ) {
+			$no_alt++;
+		}
+		if ( ! $im['has_dim'] ) {
+			$no_dim++;
+		}
+		// If no featured image is set, the 1st content image is the LCP candidate (must NOT be lazy-loaded).
+		$is_lcp_candidate = ( ! $has_thumb && 0 === $idx );
+		if ( ! $is_lcp_candidate && ! $im['lazy'] ) {
+			$no_lazy++;
+		}
 	}
 	if ( $no_alt > 0 ) {
 		$findings[] = blogpro_seo_finding( 'warning', 'images',
@@ -569,9 +916,9 @@ function blogpro_seo_check_post( $post_id ) {
 		$findings[] = blogpro_seo_finding( 'info', 'images',
 			__( 'Images missing width/height attributes.', 'blog-pro' ),
 			__( 'Without dimensions the browser reserves no space — layout shift (CLS) hurts Core Web Vitals.', 'blog-pro' ),
-			__( 'Add width + height (or set them in CSS) for each image.', 'blog-pro' ),
+			__( 'Add width + height attributes (or re-insert via the Media Library block) for each image.', 'blog-pro' ),
 			sprintf( _n( '%d image', '%d images', $no_dim, 'blog-pro' ), $no_dim ),
-			__( 'All have dimensions', 'blog-pro' ) );
+			__( 'All have width & height', 'blog-pro' ) );
 	}
 	if ( $no_lazy > 0 && count( $images ) > 2 ) {
 		$findings[] = blogpro_seo_finding( 'info', 'images',
@@ -584,17 +931,19 @@ function blogpro_seo_check_post( $post_id ) {
 
 	/* -- Schema & structure ----------------------------------------------- */
 
-	$schema  = blogpro_seo_schema_types( $content );
-	$has_faq = (bool) preg_match( '/<!--\s*wp:blog-pro\/faq/i', $content );
-	if ( $has_faq && ! in_array( 'FAQPage', $schema, true ) ) {
+	$schema        = blogpro_seo_schema_types( $content );
+	$has_legacy_faq = (bool) preg_match( '/class\s*=\s*["\'][^"\']*\bfaq-group\b/i', $raw_content )
+		|| ( false !== stripos( $raw_content, '<details' ) && false !== stripos( $raw_content, '<summary' ) );
+	$has_faq_block = (bool) preg_match( '/<!--\s*wp:blog-pro\/faq/i', $raw_content );
+	if ( $has_legacy_faq && ! $has_faq_block && ! in_array( 'FAQPage', $schema, true ) ) {
 		$findings[] = blogpro_seo_finding( 'warning', 'schema',
-			__( 'FAQ content present but no FAQPage structured data.', 'blog-pro' ),
+			__( 'FAQ content present without FAQPage structured data.', 'blog-pro' ),
 			__( 'FAQ schema can win rich results and more SERP real estate.', 'blog-pro' ),
-			__( 'The theme FAQ block emits FAQPage JSON-LD automatically — replace hand-written FAQ with it.', 'blog-pro' ),
-			__( 'FAQ present, no FAQPage', 'blog-pro' ), __( 'FAQPage JSON-LD', 'blog-pro' ) );
+			__( 'Convert hand-written FAQ markup to the theme blog-pro/faq block (or run FAQ Migration).', 'blog-pro' ),
+			__( 'Legacy FAQ HTML, no FAQPage', 'blog-pro' ), __( 'FAQPage JSON-LD', 'blog-pro' ) );
 	}
 
-	$comments = preg_match_all( '/<!--(?!\s*wp:|{\s*wp:|\/wp:)/i', $content );
+	$comments = (int) preg_match_all( '/<!--(?!\s*\/?wp:)/i', $raw_content );
 	if ( $comments > 0 ) {
 		$findings[] = blogpro_seo_finding( 'info', 'structure',
 			__( 'Non-block HTML comments left in the content.', 'blog-pro' ),
@@ -604,12 +953,13 @@ function blogpro_seo_check_post( $post_id ) {
 			__( 'None', 'blog-pro' ) );
 	}
 
-	$has_toc = (bool) preg_match( '/<!--\s*wp:blog-pro\/toc/i', $content );
+	$has_toc = (bool) preg_match( '/<!--\s*wp:blog-pro\/toc/i', $raw_content )
+		|| ( function_exists( 'blogpro_toc_auto_enabled' ) && blogpro_toc_auto_enabled( $post_id ) );
 	if ( $word_count > 800 && ! $has_toc ) {
 		$findings[] = blogpro_seo_finding( 'info', 'structure',
 			__( 'Long post without a table of contents.', 'blog-pro' ),
 			__( 'A TOC helps users navigate long reads and adds crawlable anchor structure.', 'blog-pro' ),
-			__( 'Add the blog-pro/toc block near the top.', 'blog-pro' ),
+			__( 'Add at least 3 H2/H3 sections for the automatic TOC, or insert the blog-pro/toc block.', 'blog-pro' ),
 			sprintf( _n( '%d word', '%d words', $word_count, 'blog-pro' ), $word_count ),
 			__( 'TOC aids 800+ word posts', 'blog-pro' ) );
 	}
@@ -617,9 +967,9 @@ function blogpro_seo_check_post( $post_id ) {
 	/* -- Readability ------------------------------------------------------ */
 
 	$flesch = blogpro_seo_flesch( $text );
-	if ( $flesch['score'] < 40 ) {
+	if ( ! empty( $flesch['supported'] ) && $flesch['score'] < 40 && $word_count >= 50 ) {
 		$findings[] = blogpro_seo_finding( 'warning', 'readability',
-			__( 'Readability is hard (Flesch below 40, grade %s).', 'blog-pro' ),
+			sprintf( __( 'Readability is hard (Flesch %d, grade %s).', 'blog-pro' ), $flesch['score'], $flesch['grade'] ),
 			__( 'Hard-to-read text raises bounce and lowers dwell time — engagement matters.', 'blog-pro' ),
 			__( 'Shorten sentences (avg 15-20 words), replace jargon, use simpler wording.', 'blog-pro' ),
 			sprintf( __( 'Flesch %d / grade %s', 'blog-pro' ), $flesch['score'], $flesch['grade'] ),
@@ -627,8 +977,14 @@ function blogpro_seo_check_post( $post_id ) {
 	}
 
 	$long_paragraphs = 0;
-	foreach ( blogpro_seo_text_blocks( $content ) as $block ) {
-		blogpro_seo_word_count( $block ) > 200 && $long_paragraphs++;
+	$thin            = 0;
+	foreach ( $text_blocks as $block ) {
+		$bw = blogpro_seo_word_count( $block );
+		if ( $bw > 200 ) {
+			$long_paragraphs++;
+		} elseif ( $bw > 0 && $bw <= 2 ) {
+			$thin++;
+		}
 	}
 	if ( $long_paragraphs > 0 ) {
 		$findings[] = blogpro_seo_finding( 'info', 'readability',
@@ -637,11 +993,6 @@ function blogpro_seo_check_post( $post_id ) {
 			sprintf( _n( 'Split %d paragraph into 2-3 shorter ones.', 'Split %d paragraphs into 2-3 shorter ones.', $long_paragraphs, 'blog-pro' ), $long_paragraphs ),
 			sprintf( _n( '%d paragraph', '%d paragraphs', $long_paragraphs, 'blog-pro' ), $long_paragraphs ),
 			__( 'Max ~150 words each', 'blog-pro' ) );
-	}
-
-	$thin = 0;
-	foreach ( blogpro_seo_text_blocks( $content ) as $block ) {
-		blogpro_seo_word_count( $block ) <= 2 && $thin++;
 	}
 	if ( $thin > 0 ) {
 		$findings[] = blogpro_seo_finding( 'info', 'readability',
@@ -696,7 +1047,7 @@ function blogpro_seo_check_post( $post_id ) {
 			'kw_pos'      => isset( $kw_pos ) ? $kw_pos : 0,
 			'headings'    => count( $headings ),
 			'h1'          => count( $h1s ),
-			'links'       => count( $links ),
+			'links'       => $total_links,
 			'internal'    => $intern,
 			'external'    => $extern,
 			'images'      => count( $images ),
@@ -732,6 +1083,9 @@ function blogpro_seo_store_result( $post_id ) {
  * @return void
  */
 function blogpro_seo_refresh_on_save( $post_id ) {
+	if ( defined( 'DOING_AUTOSAVE' ) && DOING_AUTOSAVE ) {
+		return;
+	}
 	if ( wp_is_post_revision( $post_id ) || 'publish' !== get_post_status( $post_id ) ) {
 		return;
 	}
@@ -951,13 +1305,17 @@ function blogpro_seo_checker_page() {
 	.bpseo-table th{ background:#f6f7f7; font-weight:600; }
 	.bpseo-table tr:hover td{ background:#f6f7f7; }
 	.bpseo-table .sc{ font-size:15px; font-weight:700; }
+	.bpseo-row{ display:inline-block; min-width:26px; text-align:center; font-weight:700; font-size:12px; padding:1px 7px; border-radius:10px; }
+	.bpseo-ok{ background:#edfaef; color:#008a20; }
+	.bpseo-mid{ background:#fcf9e8; color:#c77700; }
+	.bpseo-bad{ background:#fcf0f1; color:#d63638; }
 	.bpseo-fixbtn{ margin-top:8px; }
 	.bpseo-note{ font-size:12px; color:#646970; }
 	</style>
 
 	<div class="wrap bpseo-wrap">
 		<h1><?php esc_html_e( 'SEO Checker', 'blog-pro' ); ?></h1>
-		<p><?php esc_html_e( 'Automated on-page audit of all published posts, ranked worst-first. Scores refresh on every post save; use the rescan button to audit new/changed posts.' ); ?></p>
+		<p><?php esc_html_e( 'Automated on-page audit of all published posts, ranked worst-first. Scores refresh on every post save; use the rescan button to audit new/changed posts.', 'blog-pro' ); ?></p>
 		<?php
 		$blogpro_sum = blogpro_seo_summary();
 		?>
@@ -1118,8 +1476,8 @@ function blogpro_seo_checker_page() {
 function blogpro_seo_rest_check( $request ) {
 	$post_id = (int) $request['id'];
 	$post    = get_post( $post_id );
-	if ( ! $post || 'publish' !== $post->post_status ) {
-		return new WP_Error( 'blogpro_post_not_found', __( 'Post not found or not published.', 'blog-pro' ), array( 'status' => 404 ) );
+	if ( ! $post instanceof WP_Post || 'trash' === $post->post_status ) {
+		return new WP_Error( 'blogpro_post_not_found', __( 'Post not found.', 'blog-pro' ), array( 'status' => 404 ) );
 	}
 	if ( ! current_user_can( 'edit_post', $post_id ) ) {
 		return new WP_Error( 'blogpro_forbidden', __( 'Not allowed.', 'blog-pro' ), array( 'status' => 403 ) );
@@ -1329,18 +1687,15 @@ function blogpro_seo_fix() {
 		$content = (string) get_post_field( 'post_content', $post_id );
 		$count   = 0;
 		$content = preg_replace_callback(
-			'/<h1\b[^>]*>(.*?)<\/h1>/is',
+			'/<h1\b([^>]*)>(.*?)<\/h1>/is',
 			function ( $m ) use ( &$count ) {
 				$count++;
-				if ( 1 === $count ) {
-					return $m[0];
-				}
-				// Downgrade the whole element: opening AND closing tag.
-				return '<h2' . substr( $m[0], 3, -5 ) . '</h2>';
+				// single.php renders the post title as <h1>, so all in-content H1s become H2.
+				return '<h2' . $m[1] . '>' . $m[2] . '</h2>';
 			},
 			$content
 		);
-		if ( $count > 1 ) {
+		if ( $count > 0 ) {
 			wp_update_post( array( 'ID' => $post_id, 'post_content' => $content ) );
 		}
 	} else {

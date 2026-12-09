@@ -31,8 +31,10 @@ require BLOGPRO_DIR . '/inc/content-blocks.php'; // Key Takeaways + Sources meta
 require BLOGPRO_DIR . '/inc/entity-links.php'; // social profile URLs (sameAs) + author identity fields
 require BLOGPRO_DIR . '/inc/faq-optimisation.php'; // avoids duplicate FAQ output
 require BLOGPRO_DIR . '/inc/analytics.php';    // visitor analytics engine (storage, REST beacon, geo)
-require BLOGPRO_DIR . '/admin/seo-checker.php';    // automated on-page SEO auditor (Tools → SEO Checker)
-require BLOGPRO_DIR . '/admin/analytics.php';     // Blog Pro → Analytics dashboard
+require BLOGPRO_DIR . '/inc/seo-checker.php';    // automated on-page SEO auditor (Blog Pro → SEO Checker)
+require BLOGPRO_DIR . '/inc/index-tracker.php';  // Search, GEO, AI & Citation indexing tracker
+require BLOGPRO_DIR . '/inc/indexing-request.php'; // Search, GE & AI indexing notifications
+require BLOGPRO_DIR . '/inc/analytics-dashboard.php'; // Blog Pro → Analytics dashboard
 require BLOGPRO_DIR . '/admin/class-blogpro-admin-menu.php'; // branded dashboard sidebar
 require BLOGPRO_DIR . '/inc/adsterra.php'; // Adsterra ads management & section placements
 require BLOGPRO_DIR . '/inc/link-checker.php'; // internal & external link checker + dashboard page
