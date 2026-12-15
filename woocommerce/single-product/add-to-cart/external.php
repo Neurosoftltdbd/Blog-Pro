@@ -1,7 +1,8 @@
 <?php
 /**
  * External / affiliate product add to cart — Tailwind styling.
- */
+  * @version 0.0.0-dev (unaudited against a specific WooCommerce release; bump after checking)
+*/
 if ( ! defined( 'ABSPATH' ) ) exit;
 
 do_action( 'woocommerce_before_add_to_cart_form' ); ?>

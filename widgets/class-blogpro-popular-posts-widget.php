@@ -37,11 +37,12 @@ class BlogPro_Popular_Posts_Widget extends WP_Widget {
 		<ol class="space-y-3 list-none p-0 m-0">
 			<?php $i = 1; while ( $q->have_posts() ) : $q->the_post(); ?>
 				<li class="flex items-start gap-3">
+					<span class="shrink-0 flex items-center justify-center w-7 h-7 rounded-full bg-indigo-600 text-white text-xs font-bold" aria-hidden="true"><?php echo (int) $i; ?></span>
 					<div class="min-w-0 flex-1">
-						<div class="text-sm text-gray-100 leading-snug mb-1 line-clamp-2">
-							<a href="<?php the_permalink(); ?>" class="text-gray-100 hover:text-indigo-200 transition-colors no-underline"><?php the_title(); ?></a>
+						<div class="text-sm leading-snug mb-1 line-clamp-2">
+							<a href="<?php the_permalink(); ?>" class="hover:text-indigo-400 transition-colors no-underline"><?php the_title(); ?></a>
 						</div>
-						<span class="text-xs text-gray-200"><?php echo esc_html( get_the_date() ); ?> &middot; <?php echo esc_html( number_format_i18n( get_comments_number() ) ); ?> <?php esc_html_e( 'comments', 'blog-pro' ); ?></span>
+						<span class="text-xs opacity-70"><?php echo esc_html( get_the_date() ); ?> &middot; <?php echo esc_html( number_format_i18n( get_comments_number() ) ); ?> <?php esc_html_e( 'comments', 'blog-pro' ); ?></span>
 					</div>
 				</li>
 			<?php $i++; endwhile; wp_reset_postdata(); ?>

@@ -41,10 +41,10 @@ class BlogPro_Related_Posts_Widget extends WP_Widget {
 						<?php endif; ?>
 					</a>
 					<div class="min-w-0 flex-1">
-						<h4 class="text-sm font-semibold text-gray-900 leading-snug mb-1 line-clamp-2">
-							<a href="<?php the_permalink(); ?>" class="text-gray-900 hover:text-indigo-600 transition-colors no-underline"><?php the_title(); ?></a>
-						</h4>
-						<span class="text-xs text-gray-500"><?php echo esc_html( get_the_date() ); ?></span>
+						<h3 class="text-sm font-semibold leading-snug mb-1 line-clamp-2">
+							<a href="<?php the_permalink(); ?>" class="hover:text-indigo-400 transition-colors no-underline"><?php the_title(); ?></a>
+						</h3>
+						<span class="text-xs opacity-70"><?php echo esc_html( get_the_date() ); ?></span>
 					</div>
 				</li>
 			<?php endwhile; wp_reset_postdata(); ?>

@@ -3,24 +3,26 @@ if ( ! defined( 'ABSPATH' ) ) exit;
 get_header();
 while ( have_posts() ) : the_post();
 ?>
-<article <?php post_class( 'w-full flex flex-col items-center px-4 md:px-0 py-8' ); ?>>
+<article <?php post_class( 'w-full flex flex-col items-center px-4 md:px-0 pt-2 pb-8 overflow-hidden' ); ?>>
 	<div class="w-full max-w-7xl">
 		<?php blogpro_breadcrumbs(); ?>
 	</div>
 	<?php $blogpro_toc_on = function_exists( 'blogpro_toc_auto_enabled' ) && blogpro_toc_auto_enabled( get_the_ID() ); ?>
-	<div class="w-full <?php echo $blogpro_toc_on ? 'max-w-5xl xl:max-w-6xl' : 'max-w-4xl'; ?> mx-auto py-4 md:py-6">
-		<h1 class="entry-title text-2xl md:text-5xl text-center font-extrabold tracking-tight text-gray-900 py-4 leading-tight"><?php the_title(); ?></h1>
+	<?php // Password posts: no TOC outline, tags, share, author box or related chrome around the form. ?>
+	<?php $blogpro_toc_on = $blogpro_toc_on && ! post_password_required(); ?>
+	<div class="w-full <?php echo $blogpro_toc_on ? 'max-w-5xl xl:max-w-6xl' : 'max-w-4xl'; ?> mx-auto py-2">
+		<h1 class="entry-title text-2xl md:text-5xl text-center font-extrabold tracking-tight text-gray-900 py-2 leading-tight"><?php the_title(); ?></h1>
 		
 		<?php if ( has_post_thumbnail() ) : ?>
 			<div class="w-full rounded-lg overflow-hidden my-8 bg-gray-100">
-				<?php echo blogpro_responsive_img( get_post_thumbnail_id(), array( 'alt' => esc_attr( get_the_title() ), 'class' => 'w-full h-full object-cover aspect-video rounded-lg', 'sizes' => '(max-width: 820px) calc(100vw - 2rem), 665px', 'loading' => 'eager' ) ); ?>
+				<?php echo blogpro_responsive_img( get_post_thumbnail_id(), array( 'class' => 'w-full h-full object-cover aspect-video rounded-lg', 'sizes' => '(max-width: 820px) calc(100vw - 2rem), 665px', 'loading' => 'eager' ) ); ?>
 			</div>
 		<?php endif; ?>
 		<div class="text-sm font-semibold text-indigo-600 tracking-widest py-4"><?php blogpro_posted_on(); ?></div>
 
 		<div class="<?php echo $blogpro_toc_on ? 'lg:grid lg:grid-cols-[minmax(0,1fr)_260px] xl:grid-cols-[minmax(0,1fr)_300px] lg:gap-10 items-start' : ''; ?> [&_h2]:scroll-mt-24 [&_h3]:scroll-mt-24">
 			<div class="entry-content prose prose-lg md:prose-xl prose-indigo prose-a:no-underline prose-a:hover:underline prose-table:m-0 max-w-none mx-auto mb-16 text-gray-800 leading-relaxed">
-			<?php the_content(); ?>
+			<?php the_content(); wp_link_pages( array( 'before' => '<nav class="wp-link-pages my-6 flex flex-wrap gap-2" aria-label="' . esc_attr__( 'Page navigation', 'blog-pro' ) . '">', 'after' => '</nav>', 'link_before' => '<span class="px-3 py-1.5 rounded-lg border border-gray-200 text-indigo-600 font-semibold">', 'link_after' => '</span>' ) ); ?>
 		</div>
 		<?php if ( $blogpro_toc_on ) : ?>
 			<aside class="hidden lg:block sticky top-20 max-h-[calc(100vh-6rem)] overflow-y-auto pb-2 scrollbar-none z-30" aria-label="<?php esc_attr_e( 'Table of contents', 'blog-pro' ); ?>">
@@ -29,6 +31,7 @@ while ( have_posts() ) : the_post();
 			</aside>
 		<?php endif; ?>
 		</div>
+		<?php if ( ! post_password_required() ) : ?>
 		<?php
 		$tags = get_the_tags();
 		if ( $tags ) :
@@ -48,8 +51,8 @@ while ( have_posts() ) : the_post();
 			if ( $share ) :
 				$settings = blogpro_social_share_settings();
 			?>
-			<p class="text-gray-900 font-bold shrink-0" aria-hidden="true"><?php esc_html_e( 'Share:', 'blog-pro' ); ?></p>
-			<div class="flex flex-wrap items-center gap-2">
+			<p class="text-gray-900 font-bold shrink-0"><?php esc_html_e( 'Share:', 'blog-pro' ); ?></p>
+			<div class="flex flex-wrap items-center gap-2" role="group" aria-label="<?php esc_attr_e( 'Share', 'blog-pro' ); ?>">
 				<?php foreach ( $share as $platform => $data ) : ?>
 					<a href="<?php echo esc_url( $data['url'] ); ?>" target="_blank" rel="noopener noreferrer" data-share-popup class="share-button flex items-center justify-center w-11 h-11 rounded-full text-white shadow-sm hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-indigo-500 transition-transform duration-200 <?php echo esc_attr( $data['class'] ); ?>" aria-label="<?php echo esc_attr( sprintf( __( 'Share on %s', 'blog-pro' ), $data['label'] ) ); ?>" title="<?php echo esc_attr( $data['label'] ); ?>">
 						<svg viewBox="0 0 24 24" class="w-5 h-5 fill-current" aria-hidden="true" focusable="false"><?php echo $data['svg']; // phpcs:ignore WordPress.Security.EscapeOutput -- static SVG path data from registered networks. ?></svg>
@@ -106,6 +109,8 @@ while ( have_posts() ) : the_post();
 			</div>
 		</div>
 		<?php endif; ?>
+
+		<?php endif; // ! post_password_required() ?>
 
 		<div class="mt-10">
 			<?php if ( comments_open() || get_comments_number() ) : comments_template(); endif; ?>

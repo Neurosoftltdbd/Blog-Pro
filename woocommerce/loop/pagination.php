@@ -4,7 +4,8 @@
  *
  * Same markup contract as stock (paginate_links with type=list) so
  * plugins expecting .woocommerce-pagination keep working.
- */
+  * @version 0.0.0-dev (unaudited against a specific WooCommerce release; bump after checking)
+*/
 if ( ! defined( 'ABSPATH' ) ) exit;
 
 $total   = isset( $total ) ? $total : wc_get_loop_prop( 'total_pages' );

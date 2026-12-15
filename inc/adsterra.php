@@ -66,6 +66,7 @@ function blogpro_adsterra_register_settings() {
 		array(
 			'type'              => 'array',
 			'sanitize_callback' => 'blogpro_adsterra_sanitize_settings',
+			'autoload'          => false,
 		)
 	);
 }
@@ -102,18 +103,10 @@ function blogpro_adsterra_sanitize_settings( $input ) {
 			if ( current_user_can( 'unfiltered_html' ) ) {
 				$output[ $field ] = trim( (string) $input[ $field ] );
 			} else {
-				// Fallback sanitization that allows script and iframe tags for ad networks.
-				$output[ $field ] = wp_kses(
-					(string) $input[ $field ],
-					array(
-						'script'   => array( 'type' => true, 'src' => true, 'async' => true, 'defer' => true, 'crossorigin' => true ),
-						'iframe'   => array( 'src' => true, 'width' => true, 'height' => true, 'frameborder' => true, 'scrolling' => true, 'style' => true, 'id' => true, 'name' => true ),
-						'ins'      => array( 'class' => true, 'style' => true, 'data-ad-client' => true, 'data-ad-slot' => true ),
-						'div'      => array( 'class' => true, 'id' => true, 'style' => true ),
-						'a'        => array( 'href' => true, 'target' => true, 'rel' => true, 'class' => true ),
-						'img'      => array( 'src' => true, 'alt' => true, 'width' => true, 'height' => true, 'class' => true, 'border' => true ),
-					)
-				);
+				// No unfiltered_html (e.g. multisite site admins): ad code
+				// is script by nature, and storing it for them would be a
+				// stored-XSS privilege escalation. Fail closed.
+				$output[ $field ] = '';
 			}
 		}
 	}

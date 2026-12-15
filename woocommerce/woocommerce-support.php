@@ -235,16 +235,16 @@ function blogpro_wcom_product_query( $query ) {
      * price params before WC's own handling (this filter runs at the
      * default priority 10; WC's price clause reads $_GET in the same
      * pass, so sanitising here is early enough). */
-    if ( isset( $_GET['min_price'] ) && '' === trim( (string) $_GET['min_price'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+    if ( isset( $_GET['min_price'] ) && is_scalar( $_GET['min_price'] ) && '' === trim( (string) $_GET['min_price'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
         unset( $_GET['min_price'], $_REQUEST['min_price'] );
     }
-    if ( isset( $_GET['max_price'] ) && '' === trim( (string) $_GET['max_price'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+    if ( isset( $_GET['max_price'] ) && is_scalar( $_GET['max_price'] ) && '' === trim( (string) $_GET['max_price'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
         unset( $_GET['max_price'], $_REQUEST['max_price'] );
     }
 
     // Per page — clamp to sane bounds so a crafted URL can't ask for 9999.
     if ( isset( $_GET['per_page'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-        $per_page = absint( wp_unslash( $_GET['per_page'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+        $per_page = is_scalar( $_GET['per_page'] ) ? absint( wp_unslash( $_GET['per_page'] ) ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
         if ( $per_page >= 1 && $per_page <= 60 ) {
             $query->set( 'posts_per_page', $per_page );
         }
@@ -527,10 +527,13 @@ function blogpro_wcom_inline_css() {
 		box-shadow: 0 0 0 2px #fff, 0 0 0 4px #a5b4fc;
 	}
 	';
-	// wp_add_inline_style nests the CSS before the </style> tag of the handle.
-	if ( wp_style_is( 'blogpro-tailwind', 'enqueued' ) || wp_style_is( 'blogpro-tailwind', 'registered' ) ) {
-		wp_add_inline_style( 'blogpro-tailwind', $css );
+	// Attach to the enqueued blogpro-tailwind handle (registered
+	// defensively in case this runs before the theme enqueue).
+	if ( ! wp_style_is( 'blogpro-tailwind', 'registered' ) ) {
+		wp_register_style( 'blogpro-tailwind', false, array(), defined( 'BLOGPRO_VERSION' ) ? BLOGPRO_VERSION : '1.0' );
 	}
+	wp_enqueue_style( 'blogpro-tailwind' );
+	wp_add_inline_style( 'blogpro-tailwind', $css );
 }
 add_action( 'wp_enqueue_scripts', 'blogpro_wcom_inline_css', 20 );
 

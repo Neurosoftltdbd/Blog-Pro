@@ -92,7 +92,7 @@ function blogpro_seo_override_metabox_render( $post ) {
 	<p>
 		<label>
 			<input type="checkbox" name="blogpro_noindex" value="1" <?php checked( '1', $excluded ); ?>>
-			<?php esc_html_e( 'Exclude from sitemap', 'blog-pro' ); ?>
+			<?php esc_html_e( 'Exclude from sitemap & noindex', 'blog-pro' ); ?>
 		</label>
 	</p>
 

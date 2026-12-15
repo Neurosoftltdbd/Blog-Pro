@@ -257,7 +257,7 @@ function blogpro_analytics_export_csv() {
 	fputcsv( $out, array( 'Date', 'URL', 'Page title', 'Post ID', 'Country', 'City', 'Device', 'Browser', 'OS', 'Referrer host', 'Full referrer', 'User ID', 'Bot' ) );
 
 	foreach ( $rows as $row ) {
-		fputcsv( $out, array(
+		fputcsv( $out, array_map( 'blogpro_csv_safe', array(
 			$row->created_at,
 			$row->url,
 			$row->page_title,
@@ -271,7 +271,7 @@ function blogpro_analytics_export_csv() {
 			$row->referrer,
 			$row->user_id,
 			$row->is_bot ? 'yes' : 'no',
-		) );
+		) ) );
 	}
 
 	fclose( $out );

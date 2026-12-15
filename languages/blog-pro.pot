@@ -1,0 +1,4977 @@
+# Blog Pro language template.
+# This file is distributed under the terms of the GNU General Public License v2 or later.
+msgid ""
+msgstr ""
+"Project-Id-Version: Blog Pro 1.1.34\n"
+"Report-Msgid-Bugs-To: https://nhrepon.com/wordpress/blog-pro\n"
+"POT-Creation-Date: 2026-12-15T00:00:00+00:00\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZZZZ\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: blogpro make-pot (node extractor)\n"
+
+#: 404.php:6 inc/seo-meta.php:159 inc/template-tags.php:255
+msgid "Page not found"
+msgstr ""
+
+#: 404.php:7
+msgid "Sorry, the page you're looking for doesn't exist. Try searching below."
+msgstr ""
+
+#: 404.php:9
+msgid "Back to homepage"
+msgstr ""
+
+#: admin/class-blogpro-admin-menu.php:34 admin/class-blogpro-admin-menu.php:35
+msgid "Dashboard"
+msgstr ""
+
+#: admin/class-blogpro-admin-menu.php:45 admin/class-blogpro-admin-menu.php:482 admin/class-blogpro-admin-menu.php:642
+msgid "Contact Messages"
+msgstr ""
+
+#: admin/class-blogpro-admin-menu.php:46 header.php:53 header.php:80 templates/service-page.php:465
+msgid "Contact"
+msgstr ""
+
+#: admin/class-blogpro-admin-menu.php:54 admin/class-blogpro-admin-menu.php:55
+msgid "Optimize Images"
+msgstr ""
+
+#: admin/class-blogpro-admin-menu.php:63 admin/class-blogpro-admin-menu.php:64 admin/class-blogpro-admin-menu.php:600 inc/seo-checker.php:1330
+msgid "SEO Checker"
+msgstr ""
+
+#: admin/class-blogpro-admin-menu.php:72 admin/class-blogpro-admin-menu.php:73 inc/faq-optimisation.php:841
+msgid "FAQ Migration"
+msgstr ""
+
+#: admin/class-blogpro-admin-menu.php:81 inc/verification.php:193
+msgid "Site Verification"
+msgstr ""
+
+#: admin/class-blogpro-admin-menu.php:82
+msgid "Verification"
+msgstr ""
+
+#: admin/class-blogpro-admin-menu.php:90
+msgid "About Blog Pro"
+msgstr ""
+
+#: admin/class-blogpro-admin-menu.php:91 header.php:52 header.php:79
+msgid "About"
+msgstr ""
+
+#: admin/class-blogpro-admin-menu.php:109
+msgid "Blog Pro Dashboard"
+msgstr ""
+
+#: admin/class-blogpro-admin-menu.php:110
+msgid "Your site health at a glance. Everything the theme manages, in one place."
+msgstr ""
+
+#: admin/class-blogpro-admin-menu.php:165
+msgid "Published posts"
+msgstr ""
+
+#: admin/class-blogpro-admin-menu.php:169
+msgid "Draft / pending"
+msgstr ""
+
+#: admin/class-blogpro-admin-menu.php:173 inc/widgets.php:50 widgets/class-blogpro-categories-widget.php:19 woocommerce/archive-product.php:300
+msgid "Categories"
+msgstr ""
+
+#: admin/class-blogpro-admin-menu.php:176
+msgid "/"
+msgstr ""
+
+#: admin/class-blogpro-admin-menu.php:177
+msgid "Images unoptimized / total"
+msgstr ""
+
+#: admin/class-blogpro-admin-menu.php:181
+msgid "Contact messages"
+msgstr ""
+
+#: admin/class-blogpro-admin-menu.php:186
+msgid "Performance status"
+msgstr ""
+
+#: admin/class-blogpro-admin-menu.php:192
+msgid "LCP (approx)"
+msgstr ""
+
+#: admin/class-blogpro-admin-menu.php:199
+msgid "Images awaiting optimization"
+msgstr ""
+
+#: admin/class-blogpro-admin-menu.php:200
+msgid "%d image is"
+msgid_plural "%d images are"
+msgstr[0] ""
+msgstr[1] ""
+
+#: admin/class-blogpro-admin-menu.php:201
+msgid "still using the original format."
+msgstr ""
+
+#: admin/class-blogpro-admin-menu.php:202
+msgid "Optimize now"
+msgstr ""
+
+#: admin/class-blogpro-admin-menu.php:206
+msgid "Quick actions"
+msgstr ""
+
+#: admin/class-blogpro-admin-menu.php:208
+msgid "New post"
+msgstr ""
+
+#: admin/class-blogpro-admin-menu.php:209
+msgid "Optimize images"
+msgstr ""
+
+#: admin/class-blogpro-admin-menu.php:210
+msgid "SEO check"
+msgstr ""
+
+#: admin/class-blogpro-admin-menu.php:211 inc/analytics-dashboard.php:27 inc/analytics-dashboard.php:28 inc/analytics-dashboard.php:303
+msgid "Analytics"
+msgstr ""
+
+#: admin/class-blogpro-admin-menu.php:212
+msgid "Contact inbox"
+msgstr ""
+
+#: admin/class-blogpro-admin-menu.php:213
+msgid "About theme"
+msgstr ""
+
+#: admin/class-blogpro-admin-menu.php:291 admin/class-blogpro-admin-menu.php:427
+msgid "You are not allowed to edit this message."
+msgstr ""
+
+#: admin/class-blogpro-admin-menu.php:326
+msgid "You are not allowed to delete this message."
+msgstr ""
+
+#: admin/class-blogpro-admin-menu.php:341
+msgid "Message updated."
+msgstr ""
+
+#: admin/class-blogpro-admin-menu.php:343
+msgid "Message deleted."
+msgstr ""
+
+#: admin/class-blogpro-admin-menu.php:355 admin/class-blogpro-admin-menu.php:424
+msgid "Message not found."
+msgstr ""
+
+#: admin/class-blogpro-admin-menu.php:358
+msgid "You are not allowed to read this message."
+msgstr ""
+
+#: admin/class-blogpro-admin-menu.php:370
+msgid "Contact Message / Quotation"
+msgstr ""
+
+#: admin/class-blogpro-admin-menu.php:371 admin/class-blogpro-admin-menu.php:436
+msgid "Back to list"
+msgstr ""
+
+#: admin/class-blogpro-admin-menu.php:374 admin/class-blogpro-admin-menu.php:444 admin/class-blogpro-admin-menu.php:488 comments.php:47 page-contact.php:26 templates/service-page.php:492
+msgid "Name"
+msgstr ""
+
+#: admin/class-blogpro-admin-menu.php:375 admin/class-blogpro-admin-menu.php:448 admin/class-blogpro-admin-menu.php:489 comments.php:53 inc/social-share.php:99 page-contact.php:30 templates/service-page.php:325 templates/service-page.php:496
+msgid "Email"
+msgstr ""
+
+#: admin/class-blogpro-admin-menu.php:378
+msgid "Phone / WhatsApp"
+msgstr ""
+
+#: admin/class-blogpro-admin-menu.php:387
+msgid "Reply on WhatsApp"
+msgstr ""
+
+#: admin/class-blogpro-admin-menu.php:392
+msgid "Company / Organization"
+msgstr ""
+
+#: admin/class-blogpro-admin-menu.php:395
+msgid "Requested Service"
+msgstr ""
+
+#: admin/class-blogpro-admin-menu.php:398
+msgid "Package / Budget"
+msgstr ""
+
+#: admin/class-blogpro-admin-menu.php:400 admin/class-blogpro-admin-menu.php:491
+msgid "Date"
+msgstr ""
+
+#: admin/class-blogpro-admin-menu.php:401
+msgid "Full Message / Notes"
+msgstr ""
+
+#: admin/class-blogpro-admin-menu.php:405 admin/class-blogpro-admin-menu.php:508 inc/analytics-dashboard.php:450 inc/index-tracker.php:1035 inc/link-checker.php:1103 inc/template-tags.php:196
+msgid "Edit"
+msgstr ""
+
+#: admin/class-blogpro-admin-menu.php:406
+msgid "Reply by Email"
+msgstr ""
+
+#: admin/class-blogpro-admin-menu.php:408
+msgid "WhatsApp Customer"
+msgstr ""
+
+#: admin/class-blogpro-admin-menu.php:435
+msgid "Edit Contact Message"
+msgstr ""
+
+#: admin/class-blogpro-admin-menu.php:438
+msgid "Please fill in a valid name, email and message."
+msgstr ""
+
+#: admin/class-blogpro-admin-menu.php:452 admin/class-blogpro-admin-menu.php:490 blocks/contact-form/render.php:39 page-contact.php:35 templates/service-page.php:341 templates/service-page.php:507
+msgid "Message"
+msgstr ""
+
+#: admin/class-blogpro-admin-menu.php:456
+msgid "Save Message"
+msgstr ""
+
+#: admin/class-blogpro-admin-menu.php:483
+msgid "Messages submitted through the theme's contact form."
+msgstr ""
+
+#: admin/class-blogpro-admin-menu.php:492
+msgid "Actions"
+msgstr ""
+
+#: admin/class-blogpro-admin-menu.php:507 inc/index-tracker.php:1037 inc/link-checker.php:1104
+msgid "View"
+msgstr ""
+
+#: admin/class-blogpro-admin-menu.php:509
+msgid "Delete this message permanently?"
+msgstr ""
+
+#: admin/class-blogpro-admin-menu.php:509
+msgid "Delete"
+msgstr ""
+
+#: admin/class-blogpro-admin-menu.php:513
+msgid "No messages yet."
+msgstr ""
+
+#: admin/class-blogpro-admin-menu.php:547
+msgid "About %s"
+msgstr ""
+
+#: admin/class-blogpro-admin-menu.php:549
+msgid "An ultra-lightweight, dependency-free blogging theme built for sub-second load times — SEO, schema, sitemap, REST API and speed tuning baked in. No plugins required."
+msgstr ""
+
+#: admin/class-blogpro-admin-menu.php:554
+msgid "Version"
+msgstr ""
+
+#: admin/class-blogpro-admin-menu.php:558
+msgid "Requires WordPress %1$s+ and PHP %2$s+"
+msgstr ""
+
+#: admin/class-blogpro-admin-menu.php:565 inc/index-tracker.php:1054
+msgid "Author"
+msgstr ""
+
+#: admin/class-blogpro-admin-menu.php:571
+msgid "License"
+msgstr ""
+
+#: admin/class-blogpro-admin-menu.php:572
+msgid "GPL v2+"
+msgstr ""
+
+#: admin/class-blogpro-admin-menu.php:575
+msgid "GNU General Public License"
+msgstr ""
+
+#: admin/class-blogpro-admin-menu.php:577
+msgid "GNU General Public License v2 or later"
+msgstr ""
+
+#: admin/class-blogpro-admin-menu.php:583
+msgid "Server"
+msgstr ""
+
+#: admin/class-blogpro-admin-menu.php:584
+msgid "Unknown"
+msgstr ""
+
+#: admin/class-blogpro-admin-menu.php:587
+msgid "WordPress %s"
+msgstr ""
+
+#: admin/class-blogpro-admin-menu.php:593
+msgid "What is built in"
+msgstr ""
+
+#: admin/class-blogpro-admin-menu.php:596
+msgid "Speed"
+msgstr ""
+
+#: admin/class-blogpro-admin-menu.php:597
+msgid "Zero front-end dependencies, deferred scripts, WebP-ready image pipeline, lazy loading, caching rules in .htaccess — built for sub-second loads and green Core Web Vitals."
+msgstr ""
+
+#: admin/class-blogpro-admin-menu.php:598
+msgid "SEO (no plugin)"
+msgstr ""
+
+#: admin/class-blogpro-admin-menu.php:599
+msgid "Dynamic meta title/description, canonical URL, Open Graph + Twitter Cards, robots directives, XML sitemap, robots.txt, and JSON-LD schema (Article, FAQPage, Breadcrumbs)."
+msgstr ""
+
+#: admin/class-blogpro-admin-menu.php:601
+msgid "Automated on-page audit of every post — title, description, keyword density, headings, links, images, schema, readability — with a live score in the post editor and one-click fixes. Under Blog Pro → SEO Checker."
+msgstr ""
+
+#: admin/class-blogpro-admin-menu.php:602
+msgid "FAQ system"
+msgstr ""
+
+#: admin/class-blogpro-admin-menu.php:603
+msgid "One FAQ block per post, styled accordion, FAQPage structured data, and one-click migration of old hand-written / Rank Math FAQ markup. Under Blog Pro → FAQ Migration."
+msgstr ""
+
+#: admin/class-blogpro-admin-menu.php:604
+msgid "Internal linking"
+msgstr ""
+
+#: admin/class-blogpro-admin-menu.php:605
+msgid "Automatic keyword → related-post links at render time (no content rewrite), plus per-post manual rules: keyword => URL. Maximum 3 links per post by default."
+msgstr ""
+
+#: admin/class-blogpro-admin-menu.php:606 inc/toc.php:106 inc/toc.php:109 single.php:28
+msgid "Table of contents"
+msgstr ""
+
+#: admin/class-blogpro-admin-menu.php:607
+msgid "Auto-generated TOC block from H2/H3 headings with anchor links and sticky-header offset."
+msgstr ""
+
+#: admin/class-blogpro-admin-menu.php:608
+msgid "Media optimization"
+msgstr ""
+
+#: admin/class-blogpro-admin-menu.php:609
+msgid "Bulk image optimizer (WebP/AVIF/E-WebP, quality + max-width control), force-WebP serving, and alt/title auto-fill for accessibility."
+msgstr ""
+
+#: admin/class-blogpro-admin-menu.php:610
+msgid "REST API"
+msgstr ""
+
+#: admin/class-blogpro-admin-menu.php:611
+msgid "Custom endpoint serving posts as clean JSON with featured images and categories — headless-ready."
+msgstr ""
+
+#: admin/class-blogpro-admin-menu.php:612
+msgid "Content tools"
+msgstr ""
+
+#: admin/class-blogpro-admin-menu.php:613
+msgid "Contact form + submissions inbox (no plugin), social share buttons, reading-progress bar, related posts, breadcrumbs, widgets (categories, recent posts, etc.), and WebMCP/llms.txt integration."
+msgstr ""
+
+#: admin/class-blogpro-admin-menu.php:617
+msgid "Support & attribution"
+msgstr ""
+
+#: admin/class-blogpro-admin-menu.php:618
+msgid "This theme is distributed under the terms of the GNU General Public License v2 or later. You are free to use, modify, and redistribute it. Developed and maintained by"
+msgstr ""
+
+#: admin/class-blogpro-admin-menu.php:619
+msgid "Blog Pro"
+msgstr ""
+
+#: admin/class-blogpro-admin-menu.php:643
+msgid "Contact Message"
+msgstr ""
+
+#: admin/js/seo-sidebar.js:63
+msgid "Failed to load SEO report."
+msgstr ""
+
+#: admin/js/seo-sidebar.js:85
+msgid "Keyword: "
+msgstr ""
+
+#: admin/js/seo-sidebar.js:85
+msgid "(auto)"
+msgstr ""
+
+#: admin/js/seo-sidebar.js:89 inc/seo-checker.php:1149
+msgid "No issues found — well optimised."
+msgstr ""
+
+#: admin/js/seo-sidebar.js:108 inc/seo-checker.php:1153
+msgid "Full report"
+msgstr ""
+
+#: admin/js/seo-sidebar.js:128
+msgid "SEO Check"
+msgstr ""
+
+#: archive.php:46 author.php:47 category.php:44 index.php:51 search.php:37 tag.php:46
+msgid "Read more"
+msgstr ""
+
+#: archive.php:46 author.php:47 category.php:44 front-page.php:216 index.php:51 search.php:37 tag.php:46
+msgid "about “%s”"
+msgstr ""
+
+#: archive.php:64 author.php:62 category.php:62 index.php:69 search.php:55 tag.php:64
+msgid "Nothing Found"
+msgstr ""
+
+#: archive.php:65
+msgid "No posts were found. Try a search instead?"
+msgstr ""
+
+#: author.php:23
+msgid "%s post published"
+msgid_plural "%s posts published"
+msgstr[0] ""
+msgstr[1] ""
+
+#: author.php:63
+msgid "This author has not published any posts yet."
+msgstr ""
+
+#: blocks/class-blogpro-block.php:263 blocks/class-blogpro-block.php:308 blocks/faq/index.js:81 blocks/faq/render.php:11 inc/faq-optimisation.php:71 inc/faq-optimisation.php:299 inc/faq-optimisation.php:531 inc/faq-optimisation.php:566 inc/seo-checker.php:437
+msgid "Frequently Asked Questions"
+msgstr ""
+
+#: blocks/class-blogpro-block.php:269 templates/service-page.php:440
+msgid "FAQ"
+msgstr ""
+
+#: blocks/class-blogpro-block.php:281
+msgid "Legacy field: one item per line, Question => Answer. Rendered as a blog-pro/faq block at the end of this post. Prefer adding the FAQ block directly in the content."
+msgstr ""
+
+#: blocks/class-blogpro-block.php:282
+msgid "How do I get started? => Read the guide below."
+msgstr ""
+
+#: blocks/contact-form/index.js:18
+msgid "Contact form will render on frontend."
+msgstr ""
+
+#: blocks/contact-form/index.js:19
+msgid "Edit in the block settings panel."
+msgstr ""
+
+#: blocks/contact-form/render.php:13 templates/service-page.php:475
+msgid "Thank you! Your message has been sent."
+msgstr ""
+
+#: blocks/contact-form/render.php:15 templates/service-page.php:479
+msgid "Please fill in all fields correctly."
+msgstr ""
+
+#: blocks/contact-form/render.php:29
+msgid "Your Name"
+msgstr ""
+
+#: blocks/contact-form/render.php:34
+msgid "Email Address"
+msgstr ""
+
+#: blocks/contact-form/render.php:44 page-contact.php:42
+msgid "Send Message"
+msgstr ""
+
+#: blocks/faq/index.js:58
+msgid "FAQ Settings"
+msgstr ""
+
+#: blocks/faq/index.js:60 blocks/howto/index.js:64 blocks/toc/index.js:31
+msgid "Block title"
+msgstr ""
+
+#: blocks/faq/index.js:65
+msgid "Open first item"
+msgstr ""
+
+#: blocks/faq/index.js:89 blocks/faq/index.js:92
+msgid "Question"
+msgstr ""
+
+#: blocks/faq/index.js:96 blocks/faq/index.js:99
+msgid "Answer"
+msgstr ""
+
+#: blocks/faq/index.js:109
+msgid "Remove item"
+msgstr ""
+
+#: blocks/faq/index.js:113
+msgid "Add item"
+msgstr ""
+
+#: blocks/howto/index.js:62
+msgid "How-To Settings"
+msgstr ""
+
+#: blocks/howto/index.js:69
+msgid "Total time (ISO 8601, e.g. PT15M or PT1H30M)"
+msgstr ""
+
+#: blocks/howto/index.js:86
+msgid "How To"
+msgstr ""
+
+#: blocks/howto/index.js:96 blocks/howto/index.js:99
+msgid "Step name"
+msgstr ""
+
+#: blocks/howto/index.js:102
+msgid "Details"
+msgstr ""
+
+#: blocks/howto/index.js:105
+msgid "What to do in this step"
+msgstr ""
+
+#: blocks/howto/index.js:110
+msgid "Move up"
+msgstr ""
+
+#: blocks/howto/index.js:111
+msgid "Move down"
+msgstr ""
+
+#: blocks/howto/index.js:112
+msgid "Remove"
+msgstr ""
+
+#: blocks/howto/index.js:116
+msgid "Add step"
+msgstr ""
+
+#: blocks/toc/index.js:29
+msgid "TOC Settings"
+msgstr ""
+
+#: blocks/toc/index.js:47 blocks/toc/render.php:10 inc/toc.php:79
+msgid "Table of Contents"
+msgstr ""
+
+#: blocks/toc/index.js:53
+msgid "Automatically lists this post's H2/H3 headings with anchor links."
+msgstr ""
+
+#: blocks/toc/index.js:58
+msgid "Scrollspy highlights the section you're reading; click to scroll smoothly."
+msgstr ""
+
+#: category.php:63
+msgid "No posts are in this category yet."
+msgstr ""
+
+#: comments.php:13
+msgid "%s Comment"
+msgid_plural "%s Comments"
+msgstr[0] ""
+msgstr[1] ""
+
+#: comments.php:47 comments.php:53
+msgid "(required)"
+msgstr ""
+
+#: comments.php:48
+msgid "Your name"
+msgstr ""
+
+#: comments.php:54 templates/service-page.php:326
+msgid "you@example.com"
+msgstr ""
+
+#: comments.php:60
+msgid "Website"
+msgstr ""
+
+#: comments.php:61
+msgid "https://yourwebsite.com"
+msgstr ""
+
+#: comments.php:69
+msgid "Leave a Comment"
+msgstr ""
+
+#: comments.php:70
+msgid "Your email address will not be published."
+msgstr ""
+
+#: comments.php:75
+msgid "Comment"
+msgstr ""
+
+#: comments.php:76
+msgid "Share your thoughts…"
+msgstr ""
+
+#: comments.php:78
+msgid "Post Comment"
+msgstr ""
+
+#: comments.php:80
+msgid "Cancel reply"
+msgstr ""
+
+#: comments.php:87
+msgid "Comments are closed."
+msgstr ""
+
+#: footer.php:4 footer.php:6
+msgid "Back to top"
+msgstr ""
+
+#: footer.php:30
+msgid "All rights reserved."
+msgstr ""
+
+#: front-page.php:90
+msgid "Previous Slide"
+msgstr ""
+
+#: front-page.php:91
+msgid "Pause"
+msgstr ""
+
+#: front-page.php:91
+msgid "Play"
+msgstr ""
+
+#: front-page.php:92
+msgid "Next Slide"
+msgstr ""
+
+#: front-page.php:99
+msgid "Must Read"
+msgstr ""
+
+#: front-page.php:139
+msgid "Featured Posts"
+msgstr ""
+
+#: front-page.php:198
+msgid "View All"
+msgstr ""
+
+#: front-page.php:198
+msgid "in %s"
+msgstr ""
+
+#: front-page.php:216
+msgid "Read More"
+msgstr ""
+
+#: front-page.php:236
+msgid "Read All Posts"
+msgstr ""
+
+#: functions.php:41
+msgid "Primary Menu"
+msgstr ""
+
+#: functions.php:42
+msgid "Footer Menu"
+msgstr ""
+
+#: header.php:13
+msgid "Skip to content"
+msgstr ""
+
+#: header.php:36 header.php:63
+msgid "Primary"
+msgstr ""
+
+#: header.php:50 header.php:77 inc/template-tags.php:230
+msgid "Home"
+msgstr ""
+
+#: header.php:51 header.php:78 inc/seo-meta.php:153 inc/template-tags.php:249 index.php:19
+msgid "Blog"
+msgstr ""
+
+#: header.php:58
+msgid "Toggle menu"
+msgstr ""
+
+#: inc/admin-tools.php:35
+msgid "Optimizing…"
+msgstr ""
+
+#: inc/admin-tools.php:36
+msgid "Done — all images are optimized. Empty alt/title/caption/description fields were filled from file names."
+msgstr ""
+
+#: inc/admin-tools.php:37
+msgid "Optimized %1$d of %2$d images (%3$d new WebP files created, %4$d updated)…"
+msgstr ""
+
+#: inc/admin-tools.php:38
+msgid "Something went wrong. You can click Start again to resume — already-optimized images are skipped automatically."
+msgstr ""
+
+#: inc/admin-tools.php:49
+msgid "Optimize Existing Images"
+msgstr ""
+
+#: inc/admin-tools.php:50
+msgid "New uploads are optimized automatically. Use this once to catch up any images that were added before Blog Pro was activated — it regenerates the theme's thumbnail sizes and creates WebP copies. Safe to re-run anytime; finished images are skipped."
+msgstr ""
+
+#: inc/admin-tools.php:53
+msgid "Your server's GD library does not support WebP output, so thumbnail sizes will still be regenerated, but WebP copies cannot be created here."
+msgstr ""
+
+#: inc/admin-tools.php:57
+msgid "Start Optimizing"
+msgstr ""
+
+#: inc/admin-tools.php:67
+msgid "Convert Original Images to WebP"
+msgstr ""
+
+#: inc/admin-tools.php:68
+msgid "Converts every JPEG, PNG and GIF in the Media Library to WebP at best quality, then deletes the original file and its sizes. Attachments and post links are updated to the WebP files. This cannot be undone. Back up uploads first. Animated GIFs lose their animation."
+msgstr ""
+
+#: inc/admin-tools.php:69
+msgid "Convert Originals"
+msgstr ""
+
+#: inc/admin-tools.php:75
+msgid "Cleanup Orphaned Files"
+msgstr ""
+
+#: inc/admin-tools.php:76 inc/admin-tools.php:436
+msgid "Scans the uploads folder and removes any image file (JPEG, PNG, GIF, WebP, AVIF) that no Media Library item still uses, including old sizes and responsive variants. Files used by a live attachment are kept."
+msgstr ""
+
+#: inc/admin-tools.php:78 inc/admin-tools.php:438
+msgid "Cleanup Orphans"
+msgstr ""
+
+#: inc/admin-tools.php:319
+msgid "Preview: %1$d orphaned file(s), %2$s would be removed."
+msgstr ""
+
+#: inc/admin-tools.php:320
+msgid "Cleanup complete: removed %1$d orphaned file(s), freed %2$s."
+msgstr ""
+
+#: inc/admin-tools.php:378 inc/admin-tools.php:379 inc/admin-tools.php:406
+msgid "Cleanup"
+msgstr ""
+
+#: inc/admin-tools.php:407
+msgid "Deletes stale post revisions and orphaned intermediate image sizes (and their WebP twins) that this theme does not use. Also removes orphaned .webp / .avif files whose source no longer exists."
+msgstr ""
+
+#: inc/admin-tools.php:412
+msgid "Done — %1$d revisions, %2$d files removed (%3$s)."
+msgstr ""
+
+#: inc/admin-tools.php:421
+msgid "Page cache cleared."
+msgstr ""
+
+#: inc/admin-tools.php:424
+msgid "Last run: %s"
+msgstr ""
+
+#: inc/admin-tools.php:428
+msgid "Run cleanup now"
+msgstr ""
+
+#: inc/admin-tools.php:431
+msgid "Clear page cache"
+msgstr ""
+
+#: inc/admin-tools.php:435
+msgid "Orphaned .webp / .avif Files"
+msgstr ""
+
+#: inc/adsterra.php:50 inc/adsterra.php:51
+msgid "Adsterra Ads"
+msgstr ""
+
+#: inc/adsterra.php:183
+msgid "Advertisement"
+msgstr ""
+
+#: inc/adsterra.php:385
+msgid "Adsterra Ad Units & Placements"
+msgstr ""
+
+#: inc/adsterra.php:388
+msgid "Configure your section-wise Adsterra ad codes for single posts, sidebars, and sitewide scripts."
+msgstr ""
+
+#: inc/adsterra.php:392
+msgid "PageSpeed Optimized:"
+msgstr ""
+
+#: inc/adsterra.php:400
+msgid "Adsterra settings saved successfully!"
+msgstr ""
+
+#: inc/adsterra.php:410
+msgid "1. Global Ad & Core Web Vitals Controls"
+msgstr ""
+
+#: inc/adsterra.php:416
+msgid "Master Ad Switch"
+msgstr ""
+
+#: inc/adsterra.php:421
+msgid "Enable ad rendering on this site"
+msgstr ""
+
+#: inc/adsterra.php:423
+msgid "Uncheck this box to immediately pause all ad units sitewide."
+msgstr ""
+
+#: inc/adsterra.php:428
+msgid "Core Web Vitals Protections"
+msgstr ""
+
+#: inc/adsterra.php:434
+msgid "Prevent CLS (Reserve minimum ad height)"
+msgstr ""
+
+#: inc/adsterra.php:436
+msgid "Holds the exact dimensions of ad units in advance so content never jumps when ads load (guarantees 0 layout shift)."
+msgstr ""
+
+#: inc/adsterra.php:441
+msgid "Lazy-load below-the-fold ads on scroll"
+msgstr ""
+
+#: inc/adsterra.php:443
+msgid "Uses native IntersectionObserver to delay in-content and bottom ad scripts until the reader scrolls near them, eliminating Total Blocking Time (TBT)."
+msgstr ""
+
+#: inc/adsterra.php:449
+msgid "Admin View Mode"
+msgstr ""
+
+#: inc/adsterra.php:454
+msgid "Hide ads for logged-in administrators"
+msgstr ""
+
+#: inc/adsterra.php:456
+msgid "Recommended: prevents false impressions and keeps your editing experience clean."
+msgstr ""
+
+#: inc/adsterra.php:461
+msgid "Ad Label & Alignment"
+msgstr ""
+
+#: inc/adsterra.php:466
+msgid "Show \"Advertisement\" disclosure tag"
+msgstr ""
+
+#: inc/adsterra.php:470
+msgid "Center ad banners horizontally"
+msgstr ""
+
+#: inc/adsterra.php:476
+msgid "In-Content Ad Paragraph Position"
+msgstr ""
+
+#: inc/adsterra.php:480
+msgid "Insert in-content ad after paragraph #"
+msgstr ""
+
+#: inc/adsterra.php:483
+msgid "Paragraph 3 or 4 is recommended for maximum viewability and engagement."
+msgstr ""
+
+#: inc/adsterra.php:492
+msgid "2. Single Post Ad Units (Section-Wise)"
+msgstr ""
+
+#: inc/adsterra.php:495
+msgid "Paste your Adsterra script codes into each respective slot below. Leave blank any slot you do not wish to use."
+msgstr ""
+
+#: inc/adsterra.php:501
+msgid "Unit 1: Above Article Content (Top Banner)"
+msgstr ""
+
+#: inc/adsterra.php:504
+msgid "Recommended Format: 728×90 (Desktop) / 320×50 or 468×60 (Mobile) / Responsive Banner"
+msgstr ""
+
+#: inc/adsterra.php:512
+msgid "Unit 2: In-Content (Inside Article Flow)"
+msgstr ""
+
+#: inc/adsterra.php:515
+msgid "Recommended Format: Native Banner (1×1 or 2×1 widget) or 300×250 Rectangle Banner (Highest CTR slot)"
+msgstr ""
+
+#: inc/adsterra.php:523
+msgid "Unit 3: Below Article Content (Bottom Banner)"
+msgstr ""
+
+#: inc/adsterra.php:526
+msgid "Recommended Format: Native Banner (4×1 or 4×2 grid) or 728×90 / 300×250 Banner"
+msgstr ""
+
+#: inc/adsterra.php:534
+msgid "Unit 4: Sidebar Ad Slot"
+msgstr ""
+
+#: inc/adsterra.php:537
+msgid "Recommended Format: 160×600 Skyscraper, 300×250, or 300×600 Half-Page Banner. Also callable via shortcode [blogpro_ad slot=\"sidebar\"]."
+msgstr ""
+
+#: inc/adsterra.php:546
+msgid "3. Sitewide High-CPM Units (Social Bar / Popunder / Scripts)"
+msgstr ""
+
+#: inc/adsterra.php:549
+msgid "Adsterra Social Bar and Popunder scripts are injected sitewide into the head or footer tags."
+msgstr ""
+
+#: inc/adsterra.php:554
+msgid "Header Script Code (<head>)"
+msgstr ""
+
+#: inc/adsterra.php:557
+msgid "Injected right before </head>. Suitable for Adsterra Anti-Adblock script or header tags."
+msgstr ""
+
+#: inc/adsterra.php:564
+msgid "Footer / Body Script Code (Social Bar / Popunder)"
+msgstr ""
+
+#: inc/adsterra.php:567
+msgid "Injected right before </body>. Ideal for Adsterra Social Bar (chat, push notification simulation) or Popunder tags."
+msgstr ""
+
+#: inc/adsterra.php:574
+msgid "Save Adsterra Settings"
+msgstr ""
+
+#: inc/analytics-dashboard.php:304
+msgid "First-party visitor analytics — stored in your own database, no third-party script and no tracking cookies. Bot traffic is recorded separately and excluded from every number below."
+msgstr ""
+
+#: inc/analytics-dashboard.php:307
+msgid "All analytics data cleared."
+msgstr ""
+
+#: inc/analytics-dashboard.php:309
+msgid "Retention cleanup removed %d row."
+msgid_plural "Retention cleanup removed %d rows."
+msgstr[0] ""
+msgstr[1] ""
+
+#: inc/analytics-dashboard.php:311
+msgid "Analytics storage table is ready."
+msgstr ""
+
+#: inc/analytics-dashboard.php:315 inc/verification.php:197
+msgid "Settings saved."
+msgstr ""
+
+#: inc/analytics-dashboard.php:320
+msgid "Tracking is off."
+msgstr ""
+
+#: inc/analytics-dashboard.php:321
+msgid "No new pageviews are being recorded. Turn it back on in the settings below."
+msgstr ""
+
+#: inc/analytics-dashboard.php:325
+msgid "The analytics table could not be created, so nothing can be recorded yet."
+msgstr ""
+
+#: inc/analytics-dashboard.php:333
+msgid "Today"
+msgstr ""
+
+#: inc/analytics-dashboard.php:334
+msgid "Last 7 days"
+msgstr ""
+
+#: inc/analytics-dashboard.php:335
+msgid "Last 30 days"
+msgstr ""
+
+#: inc/analytics-dashboard.php:336
+msgid "Last 90 days"
+msgstr ""
+
+#: inc/analytics-dashboard.php:337
+msgid "Last 12 months"
+msgstr ""
+
+#: inc/analytics-dashboard.php:338
+msgid "All time"
+msgstr ""
+
+#: inc/analytics-dashboard.php:352
+msgid "Apply"
+msgstr ""
+
+#: inc/analytics-dashboard.php:356 inc/link-checker.php:995
+msgid "Export CSV"
+msgstr ""
+
+#: inc/analytics-dashboard.php:364
+msgid "Showing %1$s to %2$s"
+msgstr ""
+
+#: inc/analytics-dashboard.php:372
+msgid "Analytics storage is unavailable, so there is nothing to show."
+msgstr ""
+
+#: inc/analytics-dashboard.php:375
+msgid "No visits recorded in this period"
+msgstr ""
+
+#: inc/analytics-dashboard.php:376
+msgid "Tracking is active — numbers appear as soon as someone loads a page. Try a wider date range, or check the settings below if you expected data already."
+msgstr ""
+
+#: inc/analytics-dashboard.php:384
+msgid "Pageviews"
+msgstr ""
+
+#: inc/analytics-dashboard.php:388
+msgid "Unique visitors"
+msgstr ""
+
+#: inc/analytics-dashboard.php:392
+msgid "Sessions"
+msgstr ""
+
+#: inc/analytics-dashboard.php:396
+msgid "Pages per session"
+msgstr ""
+
+#: inc/analytics-dashboard.php:406
+msgid "Pageviews over time"
+msgstr ""
+
+#: inc/analytics-dashboard.php:408
+msgid "No daily data in this range."
+msgstr ""
+
+#: inc/analytics-dashboard.php:410
+msgid "Daily pageviews"
+msgstr ""
+
+#: inc/analytics-dashboard.php:418
+msgid "peak %s/day"
+msgstr ""
+
+#: inc/analytics-dashboard.php:426
+msgid "Most visited posts"
+msgstr ""
+
+#: inc/analytics-dashboard.php:430 inc/index-tracker.php:1019 inc/seo-checker.php:1370
+msgid "Post"
+msgstr ""
+
+#: inc/analytics-dashboard.php:431 inc/analytics-dashboard.php:474 inc/analytics-dashboard.php:499 inc/analytics-dashboard.php:528 inc/analytics-dashboard.php:588
+msgid "Views"
+msgstr ""
+
+#: inc/analytics-dashboard.php:432 inc/analytics-dashboard.php:475 inc/analytics-dashboard.php:500 inc/analytics-dashboard.php:589
+msgid "Visitors"
+msgstr ""
+
+#: inc/analytics-dashboard.php:433 inc/social-share.php:196 single.php:55
+msgid "Share"
+msgstr ""
+
+#: inc/analytics-dashboard.php:442
+msgid "(deleted post #%d)"
+msgstr ""
+
+#: inc/analytics-dashboard.php:461
+msgid "No post views in this period."
+msgstr ""
+
+#: inc/analytics-dashboard.php:469
+msgid "Other pages"
+msgstr ""
+
+#: inc/analytics-dashboard.php:473
+msgid "URL"
+msgstr ""
+
+#: inc/analytics-dashboard.php:494
+msgid "Countries"
+msgstr ""
+
+#: inc/analytics-dashboard.php:498 inc/analytics-dashboard.php:527 inc/analytics-dashboard.php:614
+msgid "Country"
+msgstr ""
+
+#: inc/analytics-dashboard.php:511
+msgid "No country data yet."
+msgstr ""
+
+#: inc/analytics-dashboard.php:516
+msgid "Geo lookup is disabled — only countries reported by your CDN are recorded."
+msgstr ""
+
+#: inc/analytics-dashboard.php:522
+msgid "Cities"
+msgstr ""
+
+#: inc/analytics-dashboard.php:526
+msgid "City"
+msgstr ""
+
+#: inc/analytics-dashboard.php:539
+msgid "No city data yet."
+msgstr ""
+
+#: inc/analytics-dashboard.php:550
+msgid "Devices"
+msgstr ""
+
+#: inc/analytics-dashboard.php:551
+msgid "Browsers"
+msgstr ""
+
+#: inc/analytics-dashboard.php:552
+msgid "Systems"
+msgstr ""
+
+#: inc/analytics-dashboard.php:573
+msgid "No data yet."
+msgstr ""
+
+#: inc/analytics-dashboard.php:583
+msgid "Traffic sources"
+msgstr ""
+
+#: inc/analytics-dashboard.php:587
+msgid "Referring site"
+msgstr ""
+
+#: inc/analytics-dashboard.php:600
+msgid "All traffic is direct — no referring sites recorded in this period."
+msgstr ""
+
+#: inc/analytics-dashboard.php:608
+msgid "Recent visits"
+msgstr ""
+
+#: inc/analytics-dashboard.php:612
+msgid "When"
+msgstr ""
+
+#: inc/analytics-dashboard.php:613
+msgid "Page"
+msgstr ""
+
+#: inc/analytics-dashboard.php:615
+msgid "Device"
+msgstr ""
+
+#: inc/analytics-dashboard.php:616
+msgid "Source"
+msgstr ""
+
+#: inc/analytics-dashboard.php:629
+msgid "Direct"
+msgstr ""
+
+#: inc/analytics-dashboard.php:640
+msgid "Tracking settings"
+msgstr ""
+
+#: inc/analytics-dashboard.php:645
+msgid "Collect analytics"
+msgstr ""
+
+#: inc/analytics-dashboard.php:649
+msgid "Record pageviews on the front end."
+msgstr ""
+
+#: inc/analytics-dashboard.php:654
+msgid "Logged-in users"
+msgstr ""
+
+#: inc/analytics-dashboard.php:658
+msgid "Count visits from signed-in users."
+msgstr ""
+
+#: inc/analytics-dashboard.php:663
+msgid "Administrators"
+msgstr ""
+
+#: inc/analytics-dashboard.php:667
+msgid "Count my own admin visits (leave off for clean numbers)."
+msgstr ""
+
+#: inc/analytics-dashboard.php:672
+msgid "Bots &amp; crawlers"
+msgstr ""
+
+#: inc/analytics-dashboard.php:676
+msgid "Store crawler hits (they are always excluded from the reports above)."
+msgstr ""
+
+#: inc/analytics-dashboard.php:681
+msgid "Country lookup"
+msgstr ""
+
+#: inc/analytics-dashboard.php:685
+msgid "Resolve visitor country from their IP (cached 30 days per IP). Turn off if your host already sends country headers, or to keep lookups fully local."
+msgstr ""
+
+#: inc/analytics-dashboard.php:690
+msgid "Keep data for"
+msgstr ""
+
+#: inc/analytics-dashboard.php:695
+msgid "days (0 = keep forever). Older rows are deleted automatically once a day."
+msgstr ""
+
+#: inc/analytics-dashboard.php:699
+msgid "Save settings"
+msgstr ""
+
+#: inc/analytics-dashboard.php:705
+msgid "Maintenance"
+msgstr ""
+
+#: inc/analytics-dashboard.php:707
+msgid "Run retention cleanup now"
+msgstr ""
+
+#: inc/analytics-dashboard.php:708
+msgid "Repair storage table"
+msgstr ""
+
+#: inc/analytics-dashboard.php:710
+msgid "Delete every recorded visit? This cannot be undone."
+msgstr ""
+
+#: inc/analytics-dashboard.php:710
+msgid "Delete all analytics data"
+msgstr ""
+
+#: inc/analytics-dashboard.php:716
+msgid "Data is stored in %s. Raw IP addresses are never saved — visitors are counted through a salted one-way hash."
+msgstr ""
+
+#: inc/class-blogpro-nav-walker.php:142
+msgid "Menu item"
+msgstr ""
+
+#: inc/class-blogpro-nav-walker.php:172
+msgid "Toggle submenu"
+msgstr ""
+
+#: inc/content-blocks.php:74 inc/content-blocks.php:153
+msgid "Key Takeaways"
+msgstr ""
+
+#: inc/content-blocks.php:87
+msgid "One takeaway per line. Shown as a scannable summary box near the top of the post and used as the article abstract for search engines and AI answer engines."
+msgstr ""
+
+#: inc/content-blocks.php:88
+msgid "Hybrid buses cut fuel costs by 40%."
+msgstr ""
+
+#: inc/content-blocks.php:148
+msgid "Key takeaways"
+msgstr ""
+
+#: inc/content-blocks.php:167 inc/content-blocks.php:252
+msgid "Sources & References"
+msgstr ""
+
+#: inc/content-blocks.php:180
+msgid "One per line, as Title => URL. Rendered as a \"Sources & References\" list at the end of the post and exposed as citation markup for search and AI engines."
+msgstr ""
+
+#: inc/content-blocks.php:181
+msgid "RTA Mobility Report 2025 => https://example.org/report"
+msgstr ""
+
+#: inc/content-blocks.php:247
+msgid "Sources and references"
+msgstr ""
+
+#: inc/content-blocks.php:360
+msgid "Scrollable table"
+msgstr ""
+
+#: inc/entity-links.php:24
+msgid "Facebook page"
+msgstr ""
+
+#: inc/entity-links.php:25
+msgid "X (Twitter) profile"
+msgstr ""
+
+#: inc/entity-links.php:26
+msgid "Instagram profile"
+msgstr ""
+
+#: inc/entity-links.php:27
+msgid "LinkedIn company page"
+msgstr ""
+
+#: inc/entity-links.php:28
+msgid "YouTube channel"
+msgstr ""
+
+#: inc/entity-links.php:29
+msgid "Pinterest profile"
+msgstr ""
+
+#: inc/entity-links.php:67 inc/entity-links.php:68 inc/entity-links.php:80
+msgid "Profile Links"
+msgstr ""
+
+#: inc/entity-links.php:81
+msgid "Official social profiles for this site. Used in structured data (Organization sameAs) so search engines and AI models can verify entity identity. Include the full https:// URL."
+msgstr ""
+
+#: inc/entity-links.php:109
+msgid "X (Twitter) profile URL"
+msgstr ""
+
+#: inc/entity-links.php:110
+msgid "LinkedIn profile URL"
+msgstr ""
+
+#: inc/entity-links.php:111
+msgid "Facebook profile URL"
+msgstr ""
+
+#: inc/entity-links.php:121
+msgid "Author Schema"
+msgstr ""
+
+#: inc/entity-links.php:124
+msgid "Job title"
+msgstr ""
+
+#: inc/entity-links.php:128
+msgid "e.g. Senior Transit Analyst"
+msgstr ""
+
+#: inc/entity-links.php:129
+msgid "Shown as the author's jobTitle in structured data."
+msgstr ""
+
+#: inc/faq-optimisation.php:751
+msgid "Blog Pro FAQ Migration"
+msgstr ""
+
+#: inc/faq-optimisation.php:752
+msgid "Replaces hand-written .faq-group <details> markup in existing posts with the blog-pro/faq block. Runs in small batches (safe for shared hosting), skips already-converted posts, and is safe to re-run."
+msgstr ""
+
+#: inc/faq-optimisation.php:753
+msgid "Press Start to scan for posts to convert."
+msgstr ""
+
+#: inc/faq-optimisation.php:754
+msgid "Start Migration"
+msgstr ""
+
+#: inc/faq-optimisation.php:755
+msgid "Dry Run"
+msgstr ""
+
+#: inc/faq-optimisation.php:794
+msgid "No posts with faq-group markup found."
+msgstr ""
+
+#: inc/faq-optimisation.php:813 inc/faq-optimisation.php:896
+msgid "Migration complete."
+msgstr ""
+
+#: inc/faq-optimisation.php:857
+msgid "Save the post first to enable FAQ migration."
+msgstr ""
+
+#: inc/faq-optimisation.php:867
+msgid "Last migrated: %s"
+msgstr ""
+
+#: inc/faq-optimisation.php:871
+msgid "Convert legacy FAQ markup to the theme FAQ block."
+msgstr ""
+
+#: inc/faq-optimisation.php:875
+msgid "Migrate FAQ"
+msgstr ""
+
+#: inc/faq-optimisation.php:887
+msgid "Migrating…"
+msgstr ""
+
+#: inc/faq-optimisation.php:898
+msgid "Migration failed."
+msgstr ""
+
+#: inc/faq-optimisation.php:902
+msgid "Request error."
+msgstr ""
+
+#: inc/faq-optimisation.php:920 inc/index-tracker.php:701 inc/internal-linking.php:592 inc/internal-linking.php:617 inc/link-checker.php:630 inc/link-checker.php:814
+msgid "Permission denied."
+msgstr ""
+
+#: inc/faq-optimisation.php:927
+msgid "FAQ migrated successfully."
+msgstr ""
+
+#: inc/faq-optimisation.php:928
+msgid "FAQ consolidated."
+msgstr ""
+
+#: inc/faq-optimisation.php:933
+msgid "Already using the FAQ block."
+msgstr ""
+
+#: inc/faq-optimisation.php:934
+msgid "Already migrated previously."
+msgstr ""
+
+#: inc/faq-optimisation.php:935
+msgid "No FAQ markup found in this post."
+msgstr ""
+
+#: inc/faq-optimisation.php:936
+msgid "FAQ markup found but no valid items extracted."
+msgstr ""
+
+#: inc/faq-optimisation.php:937
+msgid "Could not replace FAQ markup."
+msgstr ""
+
+#: inc/faq-optimisation.php:939
+msgid "Migration skipped."
+msgstr ""
+
+#: inc/index-tracker.php:18 inc/index-tracker.php:19
+msgid "Index Tracker"
+msgstr ""
+
+#: inc/index-tracker.php:73
+msgid "Search engine indexing is disabled sitewide (\"Discourage search engines\")."
+msgstr ""
+
+#: inc/index-tracker.php:74
+msgid "WordPress is outputting <meta name=\"robots\" content=\"noindex, nofollow\"> on every page and Disallow: / in robots.txt."
+msgstr ""
+
+#: inc/index-tracker.php:75
+msgid "blog_public = 0"
+msgstr ""
+
+#: inc/index-tracker.php:76
+msgid "Uncheck \"Discourage search engines from indexing this site\" under Settings → Reading."
+msgstr ""
+
+#: inc/index-tracker.php:77
+msgid "Open Reading Settings"
+msgstr ""
+
+#: inc/index-tracker.php:84
+msgid "Plain permalinks are active — virtual /sitemap.xml, /robots.txt, and /llms.txt routes will 404."
+msgstr ""
+
+#: inc/index-tracker.php:85
+msgid "Theme rewrite rules require pretty permalinks (e.g. Post name)."
+msgstr ""
+
+#: inc/index-tracker.php:86
+msgid "Plain (?p=123)"
+msgstr ""
+
+#: inc/index-tracker.php:87
+msgid "Choose \"Post name\" under Settings → Permalinks and save."
+msgstr ""
+
+#: inc/index-tracker.php:88
+msgid "Open Permalinks"
+msgstr ""
+
+#: inc/index-tracker.php:98
+msgid "A physical robots.txt file exists in the WordPress root directory."
+msgstr ""
+
+#: inc/index-tracker.php:99
+msgid "Physical robots.txt overrides the theme's dynamic robots.txt (which adds Sitemap + AI crawler Allow rules)."
+msgstr ""
+
+#: inc/index-tracker.php:100
+msgid "Physical file (has Sitemap)"
+msgstr ""
+
+#: inc/index-tracker.php:100
+msgid "Physical file (missing Sitemap)"
+msgstr ""
+
+#: inc/index-tracker.php:101
+msgid "Remove the static robots.txt file to let inc/robots.php serve dynamic rules, or add Sitemap + AI bot rules manually."
+msgstr ""
+
+#: inc/index-tracker.php:106
+msgid "Dynamic /robots.txt rewrite rule is missing."
+msgstr ""
+
+#: inc/index-tracker.php:107
+msgid "Subdirectory WordPress installs rely on the theme rewrite rule for /robots.txt."
+msgstr ""
+
+#: inc/index-tracker.php:108 inc/index-tracker.php:218
+msgid "Rule missing"
+msgstr ""
+
+#: inc/index-tracker.php:109
+msgid "Click \"Flush Rewrite Rules\" above to register /robots.txt, /sitemap.xml, and /llms.txt."
+msgstr ""
+
+#: inc/index-tracker.php:118
+msgid "robots.txt blocks all crawlers with \"Disallow: /\"."
+msgstr ""
+
+#: inc/index-tracker.php:119
+msgid "Search engines cannot crawl any URL on your site."
+msgstr ""
+
+#: inc/index-tracker.php:120
+msgid "Blocked via robots.txt"
+msgstr ""
+
+#: inc/index-tracker.php:121
+msgid "Remove the root Disallow: / rule from robots.txt filters or physical file."
+msgstr ""
+
+#: inc/index-tracker.php:129
+msgid "Theme XML sitemap rewrite rules are not registered yet."
+msgstr ""
+
+#: inc/index-tracker.php:130
+msgid "Crawlers requesting /sitemap.xml may receive a 404 until rewrite rules are flushed."
+msgstr ""
+
+#: inc/index-tracker.php:131
+msgid "Sitemap rule missing"
+msgstr ""
+
+#: inc/index-tracker.php:132
+msgid "Click \"Flush Rewrite Rules\" above."
+msgstr ""
+
+#: inc/index-tracker.php:142
+msgid "Site Address (home_url) is using HTTP instead of HTTPS."
+msgstr ""
+
+#: inc/index-tracker.php:143
+msgid "Non-HTTPS sites trigger browser warnings, lose ranking preference, and emit insecure canonicals."
+msgstr ""
+
+#: inc/index-tracker.php:145
+msgid "Update WordPress & Site Address to https:// under Settings → General."
+msgstr ""
+
+#: inc/index-tracker.php:146 inc/index-tracker.php:156 inc/index-tracker.php:271
+msgid "General Settings"
+msgstr ""
+
+#: inc/index-tracker.php:152
+msgid "WordPress Address (siteurl) and Site Address (home) use different hosts."
+msgstr ""
+
+#: inc/index-tracker.php:153
+msgid "Host mismatches can cause canonical confusion and broken asset/sitemap URLs."
+msgstr ""
+
+#: inc/index-tracker.php:155
+msgid "Verify Settings → General URLs match your canonical domain."
+msgstr ""
+
+#: inc/index-tracker.php:171
+msgid "%d category archive has ≤ 1 post (auto-noindexed)."
+msgid_plural "%d category archives have ≤ 1 post (auto-noindexed)."
+msgstr[0] ""
+msgstr[1] ""
+
+#: inc/index-tracker.php:172
+msgid "The theme intentionally sets noindex on thin archives (≤ 1 post) to prevent thin-content crawl waste."
+msgstr ""
+
+#: inc/index-tracker.php:173
+msgid "%d of %d categories"
+msgstr ""
+
+#: inc/index-tracker.php:174
+msgid "Publish at least 2 posts in those categories if you want their archive pages indexed."
+msgstr ""
+
+#: inc/index-tracker.php:175
+msgid "Manage Categories"
+msgstr ""
+
+#: inc/index-tracker.php:192
+msgid "%d broken internal link detected by Link Checker."
+msgid_plural "%d broken internal links detected by Link Checker."
+msgstr[0] ""
+msgstr[1] ""
+
+#: inc/index-tracker.php:193
+msgid "Broken internal links waste crawl budget and block link equity from reaching destination posts."
+msgstr ""
+
+#: inc/index-tracker.php:194
+msgid "%d broken internal links"
+msgstr ""
+
+#: inc/index-tracker.php:195
+msgid "Open Link Checker and fix or remove the broken internal URLs."
+msgstr ""
+
+#: inc/index-tracker.php:196
+msgid "View in Link Checker"
+msgstr ""
+
+#: inc/index-tracker.php:202
+msgid "Link Checker scan has not been run yet."
+msgstr ""
+
+#: inc/index-tracker.php:203
+msgid "Broken internal links and redirect chains hurt crawl budget and indexing."
+msgstr ""
+
+#: inc/index-tracker.php:204
+msgid "Not scanned"
+msgstr ""
+
+#: inc/index-tracker.php:205
+msgid "Run a scan in Blog Pro → Link Checker to catch broken internal/external links."
+msgstr ""
+
+#: inc/index-tracker.php:206
+msgid "Open Link Checker"
+msgstr ""
+
+#: inc/index-tracker.php:216
+msgid "Dynamic /llms.txt rewrite rule is missing."
+msgstr ""
+
+#: inc/index-tracker.php:217
+msgid "AI answer engines looking up /llms.txt (via <link rel=\"llms-txt\"> or HTTP Link header) may hit a 404."
+msgstr ""
+
+#: inc/index-tracker.php:219
+msgid "Click \"Flush Rewrite Rules\" above to activate /llms.txt."
+msgstr ""
+
+#: inc/index-tracker.php:238
+msgid "One or more AI search/answer bots are blocked in robots.txt."
+msgstr ""
+
+#: inc/index-tracker.php:239
+msgid "Blocking OAI-SearchBot, ChatGPT-User, Claude-User, or PerplexityBot prevents real-time AI citation and search inclusion."
+msgstr ""
+
+#: inc/index-tracker.php:241
+msgid "Allow AI search bots in robots.txt (or remove the physical robots.txt override)."
+msgstr ""
+
+#: inc/index-tracker.php:246
+msgid "robots.txt is missing explicit Allow rules for key AI crawlers."
+msgstr ""
+
+#: inc/index-tracker.php:247
+msgid "Explicit User-agent rules clarify crawl intent for AI search engines."
+msgstr ""
+
+#: inc/index-tracker.php:249
+msgid "Let inc/robots.php manage robots.txt or add explicit Allow: / blocks."
+msgstr ""
+
+#: inc/index-tracker.php:256
+msgid "Organization contact email is empty (missing in /llms.txt & Organization ContactPoint schema)."
+msgstr ""
+
+#: inc/index-tracker.php:257
+msgid "inc/llms.php intentionally hides admin_email for privacy and uses blogpro_org_contact_email instead."
+msgstr ""
+
+#: inc/index-tracker.php:258 inc/index-tracker.php:269
+msgid "Empty"
+msgstr ""
+
+#: inc/index-tracker.php:259
+msgid "Set your public Organization contact email in Appearance → Customize."
+msgstr ""
+
+#: inc/index-tracker.php:260
+msgid "Open Customizer"
+msgstr ""
+
+#: inc/index-tracker.php:267
+msgid "Site Tagline is empty."
+msgstr ""
+
+#: inc/index-tracker.php:268
+msgid "Tagline feeds WebSite schema description, /llms.txt intro summary, and homepage meta description."
+msgstr ""
+
+#: inc/index-tracker.php:270
+msgid "Add a clear 1-sentence site description under Settings → General."
+msgstr ""
+
+#: inc/index-tracker.php:280
+msgid "No Custom Logo configured for Organization schema."
+msgstr ""
+
+#: inc/index-tracker.php:281
+msgid "Google Knowledge Graph and AI answer engines look for Organization.logo (ImageObject with width & height)."
+msgstr ""
+
+#: inc/index-tracker.php:282
+msgid "Missing logo"
+msgstr ""
+
+#: inc/index-tracker.php:283
+msgid "Upload a site logo in Appearance → Customize → Site Identity."
+msgstr ""
+
+#: inc/index-tracker.php:284
+msgid "Set Site Logo"
+msgstr ""
+
+#: inc/index-tracker.php:292
+msgid "No Organization sameAs social profile links configured."
+msgstr ""
+
+#: inc/index-tracker.php:293
+msgid "Organization.sameAs is one of the strongest entity-verification signals for Google Knowledge Graph and AI grounding."
+msgstr ""
+
+#: inc/index-tracker.php:294
+msgid "0 profile URLs"
+msgstr ""
+
+#: inc/index-tracker.php:295
+msgid "Add your official Facebook, X, LinkedIn, or YouTube URLs under Blog Pro → Profile Links."
+msgstr ""
+
+#: inc/index-tracker.php:296
+msgid "Configure Profile Links"
+msgstr ""
+
+#: inc/index-tracker.php:304
+msgid "%d of %d posts are missing Key Takeaways (_blogpro_takeaways)."
+msgstr ""
+
+#: inc/index-tracker.php:305
+msgid "Key Takeaways populate BlogPosting.abstract in JSON-LD and /llms.txt summaries — the exact bullet block AI engines quote verbatim."
+msgstr ""
+
+#: inc/index-tracker.php:306
+msgid "%d%% missing"
+msgstr ""
+
+#: inc/index-tracker.php:307
+msgid "Fill in the Key Takeaways sidebar box on your top posts."
+msgstr ""
+
+#: inc/index-tracker.php:314
+msgid "%d post uses legacy FAQ HTML without FAQPage schema."
+msgid_plural "%d posts use legacy FAQ HTML without FAQPage schema."
+msgstr[0] ""
+msgstr[1] ""
+
+#: inc/index-tracker.php:315
+msgid "Legacy .faq-group / bare <details> markup lacks FAQPage JSON-LD that Google & AI answer engines extract."
+msgstr ""
+
+#: inc/index-tracker.php:316
+msgid "%d posts"
+msgstr ""
+
+#: inc/index-tracker.php:317
+msgid "Run Blog Pro → FAQ Migration to convert them to the blog-pro/faq block."
+msgstr ""
+
+#: inc/index-tracker.php:318
+msgid "Open FAQ Migration"
+msgstr ""
+
+#: inc/index-tracker.php:325
+msgid "%d long post (800+ words) lacks TOC / WebPageElement hasPart anchors."
+msgid_plural "%d long posts (800+ words) lack TOC / WebPageElement hasPart anchors."
+msgstr[0] ""
+msgstr[1] ""
+
+#: inc/index-tracker.php:326
+msgid "Long posts with fewer than 3 H2/H3 headings lose automatic TOC + BlogPosting.hasPart section anchors."
+msgstr ""
+
+#: inc/index-tracker.php:327
+msgid "%d long posts"
+msgstr ""
+
+#: inc/index-tracker.php:328
+msgid "Break long articles into 3+ clear H2/H3 sections so the theme emits TOC & hasPart schema."
+msgstr ""
+
+#: inc/index-tracker.php:338
+msgid "%d of %d posts have zero external sources or citation links."
+msgstr ""
+
+#: inc/index-tracker.php:339
+msgid "Posts without outbound references or Sources & References (_blogpro_sources → BlogPosting.citation[]) appear less verifiable to AI citation engines."
+msgstr ""
+
+#: inc/index-tracker.php:340
+msgid "%d%% uncited"
+msgstr ""
+
+#: inc/index-tracker.php:341
+msgid "Add authoritative references in the Sources & References metabox (Title => URL) or cite primary sources in body text."
+msgstr ""
+
+#: inc/index-tracker.php:348
+msgid "%d publishing author is missing E-E-A-T profile fields (bio, job title, or social sameAs)."
+msgid_plural "%d publishing authors are missing E-E-A-T profile fields (bio, job title, or social sameAs)."
+msgstr[0] ""
+msgstr[1] ""
+
+#: inc/index-tracker.php:349
+msgid "Person.jobTitle, Person.sameAs, and author bio power Google E-E-A-T and AI author-authority attribution."
+msgstr ""
+
+#: inc/index-tracker.php:350
+msgid "%d authors incomplete"
+msgstr ""
+
+#: inc/index-tracker.php:351
+msgid "Complete Biographical Info, Job Title, and social profile URLs under Users → Profile."
+msgstr ""
+
+#: inc/index-tracker.php:352
+msgid "Manage Authors"
+msgstr ""
+
+#: inc/index-tracker.php:359
+msgid "Duplicate SEO titles or meta descriptions detected across published posts."
+msgstr ""
+
+#: inc/index-tracker.php:360
+msgid "Duplicate snippets cause keyword cannibalization and make Google rewrite or suppress one of the URLs."
+msgstr ""
+
+#: inc/index-tracker.php:361
+msgid "%d duplicate title groups · %d duplicate description groups"
+msgstr ""
+
+#: inc/index-tracker.php:362
+msgid "Give each post a unique SEO Title & Meta Description in the post editor."
+msgstr ""
+
+#: inc/index-tracker.php:369
+msgid "%d published post has thin content (< 300 words)."
+msgid_plural "%d published posts have thin content (< 300 words)."
+msgstr[0] ""
+msgstr[1] ""
+
+#: inc/index-tracker.php:370
+msgid "Google Helpful Content & AI engines routinely skip indexing or citing thin posts under 300 words."
+msgstr ""
+
+#: inc/index-tracker.php:371
+msgid "%d thin posts"
+msgstr ""
+
+#: inc/index-tracker.php:372
+msgid "Expand thin posts with practical details, examples, and FAQs, or mark non-essential ones noindex."
+msgstr ""
+
+#: inc/index-tracker.php:379
+msgid "%d post has not been updated in over 18 months."
+msgid_plural "%d posts have not been updated in over 18 months."
+msgstr[0] ""
+msgstr[1] ""
+
+#: inc/index-tracker.php:380
+msgid "AI answer engines strongly weight dateModified freshness when selecting citations."
+msgstr ""
+
+#: inc/index-tracker.php:381
+msgid "%d stale posts"
+msgstr ""
+
+#: inc/index-tracker.php:382
+msgid "Review older evergreen posts, refresh stats/links, and update them."
+msgstr ""
+
+#: inc/index-tracker.php:389
+msgid "%d post has no featured image for BlogPosting / Open Graph."
+msgid_plural "%d posts have no featured image for BlogPosting / Open Graph."
+msgstr[0] ""
+msgstr[1] ""
+
+#: inc/index-tracker.php:390
+msgid "Rich results, Google Discover, and AI answer cards require a valid ImageObject with dimensions."
+msgstr ""
+
+#: inc/index-tracker.php:391
+msgid "%d missing featured image"
+msgstr ""
+
+#: inc/index-tracker.php:392
+msgid "Assign a featured image (1200×675+ WebP) to those posts."
+msgstr ""
+
+#: inc/index-tracker.php:399
+msgid "%d published post is excluded from sitemap (_blogpro_noindex)."
+msgid_plural "%d published posts are excluded from sitemap (_blogpro_noindex)."
+msgstr[0] ""
+msgstr[1] ""
+
+#: inc/index-tracker.php:400
+msgid "These posts are intentionally omitted from /sitemap.xml."
+msgstr ""
+
+#: inc/index-tracker.php:401
+msgid "%d excluded"
+msgstr ""
+
+#: inc/index-tracker.php:402
+msgid "Review excluded posts in the table below if any should be indexed."
+msgstr ""
+
+#: inc/index-tracker.php:562
+msgid "Excluded from sitemap (_blogpro_noindex)"
+msgstr ""
+
+#: inc/index-tracker.php:566
+msgid "Password protected (not indexed/cached publicly)"
+msgstr ""
+
+#: inc/index-tracker.php:572
+msgid "Thin content (%d words)"
+msgstr ""
+
+#: inc/index-tracker.php:575
+msgid "No featured image"
+msgstr ""
+
+#: inc/index-tracker.php:578
+msgid "Missing Key Takeaways (abstract)"
+msgstr ""
+
+#: inc/index-tracker.php:581
+msgid "No external citations / Sources"
+msgstr ""
+
+#: inc/index-tracker.php:584
+msgid "Legacy FAQ HTML (needs FAQPage block)"
+msgstr ""
+
+#: inc/index-tracker.php:587
+msgid "800+ words without TOC / hasPart anchors"
+msgstr ""
+
+#: inc/index-tracker.php:590
+msgid "Author E-E-A-T incomplete (bio/job/sameAs)"
+msgstr ""
+
+#: inc/index-tracker.php:593
+msgid "Not updated in 18+ months"
+msgstr ""
+
+#: inc/index-tracker.php:598 inc/link-checker.php:255
+msgid "(Untitled)"
+msgstr ""
+
+#: inc/index-tracker.php:630
+msgid "Duplicate title across posts"
+msgstr ""
+
+#: inc/index-tracker.php:633
+msgid "Duplicate description across posts"
+msgstr ""
+
+#: inc/index-tracker.php:794 inc/indexing-request.php:608 inc/link-checker.php:886 inc/seo-checker.php:1271 inc/seo-checker.php:1496 inc/seo-checker.php:1529 inc/seo-checker.php:1683 inc/seo-checker.php:1690
+msgid "Not allowed."
+msgstr ""
+
+#: inc/index-tracker.php:843 inc/index-tracker.php:931
+msgid "Search Engine"
+msgstr ""
+
+#: inc/index-tracker.php:844 inc/index-tracker.php:932
+msgid "AI Crawlers"
+msgstr ""
+
+#: inc/index-tracker.php:845 inc/index-tracker.php:933
+msgid "GEO"
+msgstr ""
+
+#: inc/index-tracker.php:846
+msgid "Citation / E-E-A-T"
+msgstr ""
+
+#: inc/index-tracker.php:881
+msgid "Index Tracker — Search, GEO, AI & Citation Audit"
+msgstr ""
+
+#: inc/index-tracker.php:883
+msgid "Detects current and potential indexing blockers for Google/Bing search engines, AI answer crawlers (llms.txt, GPTBot, PerplexityBot, ClaudeBot), Generative Engine Optimization (GEO), and citation/E-E-A-T signals."
+msgstr ""
+
+#: inc/index-tracker.php:887
+msgid "Rewrite rules flushed. /sitemap.xml, /robots.txt, and /llms.txt routes refreshed."
+msgstr ""
+
+#: inc/index-tracker.php:893
+msgid "Overall Readiness"
+msgstr ""
+
+#: inc/index-tracker.php:897
+msgid "Search Engine Indexing"
+msgstr ""
+
+#: inc/index-tracker.php:901
+msgid "AI Crawlers & llms.txt"
+msgstr ""
+
+#: inc/index-tracker.php:905
+msgid "GEO (Entity & Structure)"
+msgstr ""
+
+#: inc/index-tracker.php:909
+msgid "Citation & E-E-A-T"
+msgstr ""
+
+#: inc/index-tracker.php:913
+msgid "Indexable Published Posts"
+msgstr ""
+
+#: inc/index-tracker.php:919
+msgid "Verify Live Endpoints"
+msgstr ""
+
+#: inc/index-tracker.php:921
+msgid "Flush Rewrite Rules"
+msgstr ""
+
+#: inc/index-tracker.php:924
+msgid "Export Audit CSV"
+msgstr ""
+
+#: inc/index-tracker.php:930
+msgid "All Signals"
+msgstr ""
+
+#: inc/index-tracker.php:934
+msgid "Citation"
+msgstr ""
+
+#: inc/index-tracker.php:947
+msgid "Live Endpoint Probe"
+msgstr ""
+
+#: inc/index-tracker.php:952
+msgid "Current & Potential Site-Wide Indexing Issues (%d)"
+msgstr ""
+
+#: inc/index-tracker.php:955
+msgid "No site-wide indexing, AI crawler, GEO, or citation issues detected in this view."
+msgstr ""
+
+#: inc/index-tracker.php:961
+msgid "Critical"
+msgstr ""
+
+#: inc/index-tracker.php:961
+msgid "Warning"
+msgstr ""
+
+#: inc/index-tracker.php:961
+msgid "Notice"
+msgstr ""
+
+#: inc/index-tracker.php:968
+msgid "Detected:"
+msgstr ""
+
+#: inc/index-tracker.php:972
+msgid "Fix:"
+msgstr ""
+
+#: inc/index-tracker.php:988
+msgid "With Issues"
+msgstr ""
+
+#: inc/index-tracker.php:989
+msgid "All Posts (%d)"
+msgstr ""
+
+#: inc/index-tracker.php:990
+msgid "Noindex / Protected (%d)"
+msgstr ""
+
+#: inc/index-tracker.php:991
+msgid "No Takeaways (%d)"
+msgstr ""
+
+#: inc/index-tracker.php:992
+msgid "No Citations (%d)"
+msgstr ""
+
+#: inc/index-tracker.php:993
+msgid "Thin <300w (%d)"
+msgstr ""
+
+#: inc/index-tracker.php:994
+msgid "Legacy FAQ (%d)"
+msgstr ""
+
+#: inc/index-tracker.php:1009
+msgid "Search post or issue…"
+msgstr ""
+
+#: inc/index-tracker.php:1010 inc/link-checker.php:1009
+msgid "Filter"
+msgstr ""
+
+#: inc/index-tracker.php:1015
+msgid "Per-Post Indexing, GEO & Citation Breakdown"
+msgstr ""
+
+#: inc/index-tracker.php:1020
+msgid "Index State"
+msgstr ""
+
+#: inc/index-tracker.php:1021
+msgid "GEO & Citation Signals"
+msgstr ""
+
+#: inc/index-tracker.php:1022
+msgid "Current / Potential Issues"
+msgstr ""
+
+#: inc/index-tracker.php:1027
+msgid "No posts match this filter."
+msgstr ""
+
+#: inc/index-tracker.php:1034
+msgid "words"
+msgstr ""
+
+#: inc/index-tracker.php:1036
+msgid "SEO Report"
+msgstr ""
+
+#: inc/index-tracker.php:1042
+msgid "Indexable"
+msgstr ""
+
+#: inc/index-tracker.php:1044
+msgid "Noindex"
+msgstr ""
+
+#: inc/index-tracker.php:1046
+msgid "Protected"
+msgstr ""
+
+#: inc/index-tracker.php:1050
+msgid "Takeaways"
+msgstr ""
+
+#: inc/index-tracker.php:1051
+msgid "Cite"
+msgstr ""
+
+#: inc/index-tracker.php:1052
+msgid "TOC"
+msgstr ""
+
+#: inc/index-tracker.php:1053
+msgid "Image"
+msgstr ""
+
+#: inc/index-tracker.php:1056
+msgid "FAQPage"
+msgstr ""
+
+#: inc/index-tracker.php:1061
+msgid "Ready for Search, AI & Citation"
+msgstr ""
+
+#: inc/index-tracker.php:1103
+msgid "Probing /robots.txt, /sitemap.xml, /llms.txt, REST API, and homepage…"
+msgstr ""
+
+#: inc/indexing-request.php:26 inc/indexing-request.php:27
+msgid "Indexing Request"
+msgstr ""
+
+#: inc/indexing-request.php:181
+msgid "No valid URLs provided."
+msgstr ""
+
+#: inc/indexing-request.php:185 inc/indexing-request.php:246
+msgid "Skipped: Search engines are discouraged in Settings → Reading."
+msgstr ""
+
+#: inc/indexing-request.php:191
+msgid "Skipped on local/dev host (IndexNow requires a publicly reachable domain)."
+msgstr ""
+
+#: inc/indexing-request.php:225
+msgid "Accepted (HTTP %d) — Bing/GE/AI notified."
+msgstr ""
+
+#: inc/indexing-request.php:226
+msgid "HTTP %d: %s"
+msgstr ""
+
+#: inc/indexing-request.php:252
+msgid "Skipped on local/dev host (WebSub requires a publicly reachable feed URL)."
+msgstr ""
+
+#: inc/indexing-request.php:348
+msgid "Post is not published."
+msgstr ""
+
+#: inc/indexing-request.php:351
+msgid "Skipped: Post is password-protected or marked _blogpro_noindex."
+msgstr ""
+
+#: inc/indexing-request.php:472
+msgid "Request Indexing"
+msgstr ""
+
+#: inc/indexing-request.php:635
+msgid "Indexing Request — Search, GE & AI Notification"
+msgstr ""
+
+#: inc/indexing-request.php:637
+msgid "Automatically informs Bing / Microsoft Copilot / ChatGPT Search (IndexNow), RSS & AI feed hubs (WebSub), /sitemap.xml, /llms.txt, and optional Next.js/custom webhooks whenever you publish or update content."
+msgstr ""
+
+#: inc/indexing-request.php:641
+msgid "Indexing settings saved."
+msgstr ""
+
+#: inc/indexing-request.php:643
+msgid "IndexNow API key regenerated and rewrite rules flushed."
+msgstr ""
+
+#: inc/indexing-request.php:645
+msgid "Indexing notification dispatched. Check the submission log below for status."
+msgstr ""
+
+#: inc/indexing-request.php:647
+msgid "Batch indexing notification dispatched and sitemap/llms.txt caches refreshed."
+msgstr ""
+
+#: inc/indexing-request.php:649
+msgid "Please enter at least one valid http(s) URL."
+msgstr ""
+
+#: inc/indexing-request.php:651
+msgid "Submission log cleared."
+msgstr ""
+
+#: inc/indexing-request.php:656
+msgid "Search engines are currently blocked!"
+msgstr ""
+
+#: inc/indexing-request.php:657
+msgid "\"Discourage search engines from indexing this site\" is checked in Settings → Reading, so automatic indexing pings are paused."
+msgstr ""
+
+#: inc/indexing-request.php:663
+msgid "Manual & Bulk Indexing Request"
+msgstr ""
+
+#: inc/indexing-request.php:667
+msgid "Submit specific URLs (one per line):"
+msgstr ""
+
+#: inc/indexing-request.php:671
+msgid "Submits immediately to enabled IndexNow (Bing, Copilot, ChatGPT Search, Yandex), WebSub hubs, and custom webhooks."
+msgstr ""
+
+#: inc/indexing-request.php:674
+msgid "Submit URLs Now"
+msgstr ""
+
+#: inc/indexing-request.php:675
+msgid "Submit All Indexable Posts & Refresh Sitemap/llms.txt"
+msgstr ""
+
+#: inc/indexing-request.php:681
+msgid "About Google Indexing:"
+msgstr ""
+
+#: inc/indexing-request.php:682
+msgid "Google retired its unauthenticated sitemap ping endpoint in 2023. Blog Pro keeps Googlebot & Gemini informed automatically via fresh /sitemap.xml lastmod dates, WebSub RSS push, and /llms.txt. You can also inspect URLs directly in Search Console."
+msgstr ""
+
+#: inc/indexing-request.php:683 inc/verification.php:22
+msgid "Google Search Console"
+msgstr ""
+
+#: inc/indexing-request.php:688
+msgid "Auto-Notification & Protocol Settings"
+msgstr ""
+
+#: inc/indexing-request.php:694
+msgid "Automatically notify after publishing or updating content"
+msgstr ""
+
+#: inc/indexing-request.php:696
+msgid "Runs asynchronously in WP-Cron (5s after save, 10-min update cooldown) — never slows down saving posts."
+msgstr ""
+
+#: inc/indexing-request.php:701
+msgid "IndexNow (Bing, Microsoft Copilot, ChatGPT Search, Yandex, Seznam)"
+msgstr ""
+
+#: inc/indexing-request.php:707
+msgid "WebSub / PubSubHubbub (Google/AI real-time RSS & Atom hub push)"
+msgstr ""
+
+#: inc/indexing-request.php:711
+msgid "Post types:"
+msgstr ""
+
+#: inc/indexing-request.php:712
+msgid "Posts"
+msgstr ""
+
+#: inc/indexing-request.php:713
+msgid "Pages"
+msgstr ""
+
+#: inc/indexing-request.php:716
+msgid "Custom Revalidate / GE / AI Webhooks (optional, one URL per line):"
+msgstr ""
+
+#: inc/indexing-request.php:718
+msgid "Receives a JSON POST with {event, post_id, slug, urls, sitemap, llms_txt, timestamp}."
+msgstr ""
+
+#: inc/indexing-request.php:721
+msgid "IndexNow Key:"
+msgstr ""
+
+#: inc/indexing-request.php:724
+msgid "Virtual key file:"
+msgstr ""
+
+#: inc/indexing-request.php:729
+msgid "Save Settings"
+msgstr ""
+
+#: inc/indexing-request.php:730
+msgid "Regenerate IndexNow Key"
+msgstr ""
+
+#: inc/indexing-request.php:738
+msgid "Recent Submission Log (last 50)"
+msgstr ""
+
+#: inc/indexing-request.php:740
+msgid "Clear Log"
+msgstr ""
+
+#: inc/indexing-request.php:746
+msgid "Time"
+msgstr ""
+
+#: inc/indexing-request.php:747 templates/service-page.php:502
+msgid "Service"
+msgstr ""
+
+#: inc/indexing-request.php:748 inc/link-checker.php:1045
+msgid "Status"
+msgstr ""
+
+#: inc/indexing-request.php:749
+msgid "URLs"
+msgstr ""
+
+#: inc/indexing-request.php:750
+msgid "Response"
+msgstr ""
+
+#: inc/indexing-request.php:755
+msgid "No indexing requests logged yet."
+msgstr ""
+
+#: inc/indexing-request.php:771
+msgid "+ %d more URLs"
+msgstr ""
+
+#: inc/internal-linking.php:600
+msgid "No link candidates found. Add more posts or longer matching phrases."
+msgstr ""
+
+#: inc/internal-linking.php:623
+msgid "Nothing selected."
+msgstr ""
+
+#: inc/internal-linking.php:636
+msgid "Selected links are no longer available (content changed)."
+msgstr ""
+
+#: inc/internal-linking.php:669
+msgid "Internal Linking"
+msgstr ""
+
+#: inc/internal-linking.php:685
+msgid "Auto-link matching post titles"
+msgstr ""
+
+#: inc/internal-linking.php:688
+msgid "One rule per line: keyword or phrase => URL"
+msgstr ""
+
+#: inc/internal-linking.php:693
+msgid "Scan for internal links"
+msgstr ""
+
+#: inc/internal-linking.php:699
+msgid "Apply selected"
+msgstr ""
+
+#: inc/link-checker.php:23 inc/link-checker.php:24 inc/link-checker.php:971
+msgid "Link Checker"
+msgstr ""
+
+#: inc/link-checker.php:272
+msgid "Empty href attribute"
+msgstr ""
+
+#: inc/link-checker.php:272
+msgid "Placeholder \"#\" link"
+msgstr ""
+
+#: inc/link-checker.php:278
+msgid "JavaScript pseudo-URL in link"
+msgstr ""
+
+#: inc/link-checker.php:284
+msgid "Malformed URL (contains whitespace)"
+msgstr ""
+
+#: inc/link-checker.php:295
+msgid "Invalid or unsupported URL scheme"
+msgstr ""
+
+#: inc/link-checker.php:306
+msgid "Insecure http:// URL on HTTPS site"
+msgstr ""
+
+#: inc/link-checker.php:310
+msgid "Local/development URL leaked into live content"
+msgstr ""
+
+#: inc/link-checker.php:315
+msgid "Missing anchor text / accessible label"
+msgstr ""
+
+#: inc/link-checker.php:323
+msgid "Anchor \"#%s\" not found in post headings/IDs"
+msgstr ""
+
+#: inc/link-checker.php:394
+msgid "Uploaded file not found on disk (404)"
+msgstr ""
+
+#: inc/link-checker.php:408
+msgid "Target post #%d is %s (not published)"
+msgstr ""
+
+#: inc/link-checker.php:422
+msgid "Target post exists, but anchor \"#%s\" was not found"
+msgstr ""
+
+#: inc/link-checker.php:433
+msgid "Internal URL redirects to canonical permalink"
+msgstr ""
+
+#: inc/link-checker.php:442
+msgid "Self-referencing link to current post"
+msgstr ""
+
+#: inc/link-checker.php:465
+msgid "Invalid HTTP URL"
+msgstr ""
+
+#: inc/link-checker.php:541
+msgid "Connection error: %s"
+msgstr ""
+
+#: inc/link-checker.php:551
+msgid "Too many redirects (> 5 hops)"
+msgstr ""
+
+#: inc/link-checker.php:559
+msgid "HTTP %d (blocked / bot-protected — verify manually)"
+msgstr ""
+
+#: inc/link-checker.php:561
+msgid "HTTP 429 (rate limited by target server)"
+msgstr ""
+
+#: inc/link-checker.php:562
+msgid "HTTP %d error"
+msgstr ""
+
+#: inc/link-checker.php:578
+msgid "Redirects (HTTP %1$d → %2$d)"
+msgstr ""
+
+#: inc/link-checker.php:678
+msgid "Invalid post batch."
+msgstr ""
+
+#: inc/link-checker.php:754
+msgid "Invalid URL."
+msgstr ""
+
+#: inc/link-checker.php:794
+msgid "Missing URL."
+msgstr ""
+
+#: inc/link-checker.php:973
+msgid "Scans all published posts and pages for broken internal/external links, redirect chains, insecure HTTP URLs, localhost leaks, broken anchors, and missing link labels."
+msgstr ""
+
+#: inc/link-checker.php:975
+msgid "Last scan: %s ago."
+msgstr ""
+
+#: inc/link-checker.php:980
+msgid "Total links"
+msgstr ""
+
+#: inc/link-checker.php:980
+msgid "in"
+msgstr ""
+
+#: inc/link-checker.php:980
+msgid "out"
+msgstr ""
+
+#: inc/link-checker.php:981
+msgid "Broken"
+msgstr ""
+
+#: inc/link-checker.php:982
+msgid "Redirects"
+msgstr ""
+
+#: inc/link-checker.php:983 inc/seo-checker.php:1341
+msgid "Warnings"
+msgstr ""
+
+#: inc/link-checker.php:984
+msgid "Healthy"
+msgstr ""
+
+#: inc/link-checker.php:985
+msgid "Posts / pages audited"
+msgstr ""
+
+#: inc/link-checker.php:991
+msgid "Run Full Link Scan"
+msgstr ""
+
+#: inc/link-checker.php:991
+msgid "Start Link Scan"
+msgstr ""
+
+#: inc/link-checker.php:1004
+msgid "Internal & External"
+msgstr ""
+
+#: inc/link-checker.php:1005
+msgid "Internal only"
+msgstr ""
+
+#: inc/link-checker.php:1006
+msgid "External only"
+msgstr ""
+
+#: inc/link-checker.php:1008
+msgid "Filter URL, post, issue…"
+msgstr ""
+
+#: inc/link-checker.php:1021
+msgid "All Issues (%d)"
+msgstr ""
+
+#: inc/link-checker.php:1022
+msgid "Broken (%d)"
+msgstr ""
+
+#: inc/link-checker.php:1023
+msgid "Redirects (%d)"
+msgstr ""
+
+#: inc/link-checker.php:1024
+msgid "Warnings (%d)"
+msgstr ""
+
+#: inc/link-checker.php:1025
+msgid "Healthy (%d)"
+msgstr ""
+
+#: inc/link-checker.php:1026
+msgid "All Active (%d)"
+msgstr ""
+
+#: inc/link-checker.php:1027
+msgid "Ignored (%d)"
+msgstr ""
+
+#: inc/link-checker.php:1046
+msgid "Target URL & Issue"
+msgstr ""
+
+#: inc/link-checker.php:1047
+msgid "Anchor Text"
+msgstr ""
+
+#: inc/link-checker.php:1048
+msgid "Found In"
+msgstr ""
+
+#: inc/link-checker.php:1053
+msgid "No scan results yet. Click \"Start Link Scan\" above to analyze internal and external links."
+msgstr ""
+
+#: inc/link-checker.php:1055
+msgid "No links match the selected filter."
+msgstr ""
+
+#: inc/link-checker.php:1088 inc/link-checker.php:1241
+msgid "Re-check"
+msgstr ""
+
+#: inc/link-checker.php:1092
+msgid "Unignore"
+msgstr ""
+
+#: inc/link-checker.php:1092
+msgid "Ignore URL"
+msgstr ""
+
+#: inc/link-checker.php:1097
+msgid "(no text)"
+msgstr ""
+
+#: inc/link-checker.php:1098
+msgid "Sources metabox"
+msgstr ""
+
+#: inc/link-checker.php:1098
+msgid "Post content"
+msgstr ""
+
+#: inc/link-checker.php:1164
+msgid "Collecting published posts & pages…"
+msgstr ""
+
+#: inc/link-checker.php:1178
+msgid "No published posts or pages found."
+msgstr ""
+
+#: inc/link-checker.php:1211 inc/link-checker.php:1225
+msgid "Scan complete! Reloading report…"
+msgstr ""
+
+#: inc/link-checker.php:1236
+msgid "Checking…"
+msgstr ""
+
+#: inc/media-optimize.php:90
+msgid "Blog Pro could not convert this image to WebP, so the upload was stopped."
+msgstr ""
+
+#: inc/schema.php:474
+msgid "Organisation Founding Year"
+msgstr ""
+
+#: inc/schema.php:475
+msgid "e.g. 2018 — used in Organization schema foundingDate."
+msgstr ""
+
+#: inc/schema.php:486
+msgid "Organisation Contact Email"
+msgstr ""
+
+#: inc/schema.php:497
+msgid "Organisation Contact Phone"
+msgstr ""
+
+#: inc/schema.php:498
+msgid "E.164 format preferred, e.g. +8801700000000"
+msgstr ""
+
+#: inc/seo-checker.php:607
+msgid "Title is longer than what a SERP shows (will be truncated with \"…\")."
+msgstr ""
+
+#: inc/seo-checker.php:608
+msgid "Google truncates over-long titles; the visible part is all a user clicks."
+msgstr ""
+
+#: inc/seo-checker.php:609
+msgid "Trim the title to ~60 characters (≈ 580 px). Put the core phrase first."
+msgstr ""
+
+#: inc/seo-checker.php:610 inc/seo-checker.php:648 inc/seo-checker.php:656
+msgid "%d chars (≈ %d px)"
+msgstr ""
+
+#: inc/seo-checker.php:611
+msgid "≤ 60 chars (≈ 580 px)"
+msgstr ""
+
+#: inc/seo-checker.php:615
+msgid "Title has fewer than 3 words — too thin to be descriptive."
+msgstr ""
+
+#: inc/seo-checker.php:616
+msgid "A title is the first thing a searcher reads; too few words rarely say what the page covers."
+msgstr ""
+
+#: inc/seo-checker.php:617
+msgid "Expand the title to 4-8 words including a modifier (year, best, guide…)."
+msgstr ""
+
+#: inc/seo-checker.php:618 inc/seo-checker.php:709 inc/seo-checker.php:755 inc/seo-checker.php:963
+msgid "%d word"
+msgid_plural "%d words"
+msgstr[0] ""
+msgstr[1] ""
+
+#: inc/seo-checker.php:619
+msgid "4-8 words"
+msgstr ""
+
+#: inc/seo-checker.php:625
+msgid "Focus keyword not present in the page title."
+msgstr ""
+
+#: inc/seo-checker.php:626
+msgid "The title is the strongest on-page relevance signal; keyword presence there helps matching."
+msgstr ""
+
+#: inc/seo-checker.php:627
+msgid "Work \"%s\" (or a close variant) into the title naturally."
+msgstr ""
+
+#: inc/seo-checker.php:628 inc/seo-checker.php:666 inc/seo-checker.php:878
+msgid "Missing"
+msgstr ""
+
+#: inc/seo-checker.php:628
+msgid "Present in title"
+msgstr ""
+
+#: inc/seo-checker.php:645
+msgid "Description is far beyond the SERP limit (will be cut off mid-sentence)."
+msgstr ""
+
+#: inc/seo-checker.php:646
+msgid "Google shows ~155-160 chars of a meta description; overflow is truncated, hiding your CTA."
+msgstr ""
+
+#: inc/seo-checker.php:647
+msgid "Move the call-to-action into the first 150 characters."
+msgstr ""
+
+#: inc/seo-checker.php:649
+msgid "≤ 160 chars (≈ 760 px)"
+msgstr ""
+
+#: inc/seo-checker.php:653
+msgid "Description is very short."
+msgstr ""
+
+#: inc/seo-checker.php:654
+msgid "A thin description wastes SERP real estate and rarely earns a click."
+msgstr ""
+
+#: inc/seo-checker.php:655
+msgid "Write a 140-160 character description: benefit + what the reader gets."
+msgstr ""
+
+#: inc/seo-checker.php:657
+msgid "120-160 chars"
+msgstr ""
+
+#: inc/seo-checker.php:663
+msgid "Focus keyword missing from the meta description."
+msgstr ""
+
+#: inc/seo-checker.php:664
+msgid "SERP snippets highlight keyword matches; a match helps relevance and click-through."
+msgstr ""
+
+#: inc/seo-checker.php:665
+msgid "Include \"%s\" in the description, ideally in the first 20 characters."
+msgstr ""
+
+#: inc/seo-checker.php:666
+msgid "Present in description"
+msgstr ""
+
+#: inc/seo-checker.php:671
+msgid "No hand-written meta description — using an auto-derived one."
+msgstr ""
+
+#: inc/seo-checker.php:672
+msgid "Auto descriptions work; hand-written ones usually earn better CTR."
+msgstr ""
+
+#: inc/seo-checker.php:673
+msgid "Write a custom description in the post editor (Blog Pro SEO box)."
+msgstr ""
+
+#: inc/seo-checker.php:674
+msgid "Auto-generated"
+msgstr ""
+
+#: inc/seo-checker.php:674
+msgid "Hand-written"
+msgstr ""
+
+#: inc/seo-checker.php:680
+msgid "Focus keyword words are missing from the URL slug."
+msgstr ""
+
+#: inc/seo-checker.php:681
+msgid "Descriptive URL slugs reinforce topical relevance and earn higher CTR in search results."
+msgstr ""
+
+#: inc/seo-checker.php:682
+msgid "Include the main keyword words in the permalink slug (avoid changing old published URLs without a 301 redirect)."
+msgstr ""
+
+#: inc/seo-checker.php:683
+msgid "Contains keyword terms"
+msgstr ""
+
+#: inc/seo-checker.php:688
+msgid "Post is excluded from the XML sitemap (_blogpro_noindex)."
+msgstr ""
+
+#: inc/seo-checker.php:689
+msgid "Excluded URLs are omitted from sitemap.xml so crawlers discover them less readily."
+msgstr ""
+
+#: inc/seo-checker.php:690
+msgid "Uncheck \"Exclude from sitemap\" in SEO Override if this post should be indexed."
+msgstr ""
+
+#: inc/seo-checker.php:691
+msgid "Excluded"
+msgstr ""
+
+#: inc/seo-checker.php:691
+msgid "Included in sitemap"
+msgstr ""
+
+#: inc/seo-checker.php:706
+msgid "Content is on the short side."
+msgstr ""
+
+#: inc/seo-checker.php:707
+msgid "Very short posts struggle to demonstrate coverage, which E-E-A-T rewards."
+msgstr ""
+
+#: inc/seo-checker.php:708
+msgid "Expand to 600+ words: answer fully, add examples, a comparison or FAQ."
+msgstr ""
+
+#: inc/seo-checker.php:710
+msgid "600+ words (300 minimum)"
+msgstr ""
+
+#: inc/seo-checker.php:720
+msgid "Focus keyword does not appear verbatim in the post body."
+msgstr ""
+
+#: inc/seo-checker.php:721
+msgid "If the exact topic phrase is absent from the body, search engines may treat the page as off-topic for that query."
+msgstr ""
+
+#: inc/seo-checker.php:722
+msgid "Use \"%s\" naturally in the intro and at least once in a section."
+msgstr ""
+
+#: inc/seo-checker.php:723 inc/seo-checker.php:729 inc/seo-checker.php:735
+msgid "0.5%-2.5%"
+msgstr ""
+
+#: inc/seo-checker.php:726
+msgid "Keyword density is very low."
+msgstr ""
+
+#: inc/seo-checker.php:727
+msgid "Keyword presence is a relevance cue; a page that never states its topic clearly is hard to match."
+msgstr ""
+
+#: inc/seo-checker.php:728
+msgid "Mention the topic (or synonyms) 2-3 more times, once in a heading."
+msgstr ""
+
+#: inc/seo-checker.php:732
+msgid "Keyword density is very high — reads as keyword stuffing."
+msgstr ""
+
+#: inc/seo-checker.php:733
+msgid "Over-using the exact phrase reads spammy to engines and unnatural to users."
+msgstr ""
+
+#: inc/seo-checker.php:734
+msgid "Rewrite 2-3 occurrences with synonyms or pronouns."
+msgstr ""
+
+#: inc/seo-checker.php:739
+msgid "The keyword first appears very late in the post."
+msgstr ""
+
+#: inc/seo-checker.php:740
+msgid "The first ~100 words set context for users and crawlers; a late keyword weakens relevance."
+msgstr ""
+
+#: inc/seo-checker.php:741
+msgid "Introduce the topic in the opening paragraph."
+msgstr ""
+
+#: inc/seo-checker.php:742
+msgid "First at word %d"
+msgstr ""
+
+#: inc/seo-checker.php:743
+msgid "Within the first 100 words"
+msgstr ""
+
+#: inc/seo-checker.php:752
+msgid "Opening paragraph is very short."
+msgstr ""
+
+#: inc/seo-checker.php:753
+msgid "A strong intro (50-120 words) hooks readers fast, improving dwell time and intent match."
+msgstr ""
+
+#: inc/seo-checker.php:754
+msgid "Expand the first paragraph to 40-80 words: benefit + what the reader will learn."
+msgstr ""
+
+#: inc/seo-checker.php:756
+msgid "40-80 words"
+msgstr ""
+
+#: inc/seo-checker.php:771
+msgid "H1 heading found inside post content (duplicate H1 on live page)."
+msgstr ""
+
+#: inc/seo-checker.php:772
+msgid "The theme already renders the post title as <h1>; extra <h1> tags inside content create multiple H1s."
+msgstr ""
+
+#: inc/seo-checker.php:773
+msgid "Downgrade all in-content H1 headings to H2."
+msgstr ""
+
+#: inc/seo-checker.php:775
+msgid "0 in content (1 total on page)"
+msgstr ""
+
+#: inc/seo-checker.php:783
+msgid "Heading level skipped (h%d followed by h%d)."
+msgstr ""
+
+#: inc/seo-checker.php:784
+msgid "Skipped levels make the reading hierarchy harder to parse for engines and screen readers."
+msgstr ""
+
+#: inc/seo-checker.php:785
+msgid "Nest each level only one deeper than its parent."
+msgstr ""
+
+#: inc/seo-checker.php:786
+msgid "h%d → h%d"
+msgstr ""
+
+#: inc/seo-checker.php:787
+msgid "h2 → h3 → h4 only"
+msgstr ""
+
+#: inc/seo-checker.php:802
+msgid "Keyword not used in any H2/H3 heading."
+msgstr ""
+
+#: inc/seo-checker.php:803
+msgid "Headings are the fastest structure cue a crawler parses; a keyword-bearing heading strengthens topical focus."
+msgstr ""
+
+#: inc/seo-checker.php:804
+msgid "Use the keyword (or a synonym) in one section heading — naturally."
+msgstr ""
+
+#: inc/seo-checker.php:805
+msgid "Missing in headings"
+msgstr ""
+
+#: inc/seo-checker.php:805
+msgid "Present in ≥1 heading"
+msgstr ""
+
+#: inc/seo-checker.php:840
+msgid "Few internal links in the post."
+msgstr ""
+
+#: inc/seo-checker.php:841
+msgid "Internal links spread authority and help engines discover related content."
+msgstr ""
+
+#: inc/seo-checker.php:842
+msgid "Link 3-5 related posts naturally within the body text (or add rules in Internal Linking)."
+msgstr ""
+
+#: inc/seo-checker.php:843
+msgid "%d internal link"
+msgid_plural "%d internal links"
+msgstr[0] ""
+msgstr[1] ""
+
+#: inc/seo-checker.php:844
+msgid "3+ internal links"
+msgstr ""
+
+#: inc/seo-checker.php:848
+msgid "No external links found."
+msgstr ""
+
+#: inc/seo-checker.php:849
+msgid "Linking out to authoritative sources is a trust signal and grounds your topic in context."
+msgstr ""
+
+#: inc/seo-checker.php:850
+msgid "Add 1-2 external links to authoritative, relevant sources (or in Sources & References)."
+msgstr ""
+
+#: inc/seo-checker.php:851
+msgid "0 external"
+msgstr ""
+
+#: inc/seo-checker.php:851
+msgid "1-3 external"
+msgstr ""
+
+#: inc/seo-checker.php:855
+msgid "Internal links marked rel=\"nofollow\"."
+msgstr ""
+
+#: inc/seo-checker.php:856
+msgid "Nofollowing your own internal links wastes PageRank flow across your site."
+msgstr ""
+
+#: inc/seo-checker.php:857
+msgid "Remove rel=\"nofollow\" from internal links."
+msgstr ""
+
+#: inc/seo-checker.php:858
+msgid "%d internal nofollow"
+msgid_plural "%d internal nofollows"
+msgstr[0] ""
+msgstr[1] ""
+
+#: inc/seo-checker.php:859
+msgid "0 internal nofollow"
+msgstr ""
+
+#: inc/seo-checker.php:863
+msgid "Links with no anchor text found."
+msgstr ""
+
+#: inc/seo-checker.php:864
+msgid "Anchor text tells crawlers what the target is about; blank anchors convey nothing."
+msgstr ""
+
+#: inc/seo-checker.php:865
+msgid "Give every link a descriptive text anchor."
+msgstr ""
+
+#: inc/seo-checker.php:866
+msgid "%d link"
+msgid_plural "%d links"
+msgstr[0] ""
+msgstr[1] ""
+
+#: inc/seo-checker.php:867
+msgid "0 anchorless"
+msgstr ""
+
+#: inc/seo-checker.php:875
+msgid "No featured image set."
+msgstr ""
+
+#: inc/seo-checker.php:876
+msgid "Open Graph, Twitter Cards, BlogPosting schema, and archive cards all depend on a featured image."
+msgstr ""
+
+#: inc/seo-checker.php:877
+msgid "Set a high-resolution featured image (1200×675 or wider) with descriptive alt text."
+msgstr ""
+
+#: inc/seo-checker.php:878
+msgid "Featured image set"
+msgstr ""
+
+#: inc/seo-checker.php:883
+msgid "Featured image is missing alt text in the Media Library."
+msgstr ""
+
+#: inc/seo-checker.php:884
+msgid "Setting explicit alt text on the attachment ensures accurate image-search indexing and accessibility."
+msgstr ""
+
+#: inc/seo-checker.php:885
+msgid "Edit the featured image and fill in the Alternative Text field."
+msgstr ""
+
+#: inc/seo-checker.php:886
+msgid "Empty alt"
+msgstr ""
+
+#: inc/seo-checker.php:886
+msgid "Descriptive alt text"
+msgstr ""
+
+#: inc/seo-checker.php:909
+msgid "Images missing alt text."
+msgstr ""
+
+#: inc/seo-checker.php:910
+msgid "Alt text is how search engines and screen readers understand an image; missing alt loses image-search ranking opportunity."
+msgstr ""
+
+#: inc/seo-checker.php:911
+msgid "Describe each image in 5-12 words mentioning its subject and context."
+msgstr ""
+
+#: inc/seo-checker.php:912 inc/seo-checker.php:920 inc/seo-checker.php:928
+msgid "%d image"
+msgid_plural "%d images"
+msgstr[0] ""
+msgstr[1] ""
+
+#: inc/seo-checker.php:913
+msgid "All have descriptive alt"
+msgstr ""
+
+#: inc/seo-checker.php:917
+msgid "Images missing width/height attributes."
+msgstr ""
+
+#: inc/seo-checker.php:918
+msgid "Without dimensions the browser reserves no space — layout shift (CLS) hurts Core Web Vitals."
+msgstr ""
+
+#: inc/seo-checker.php:919
+msgid "Add width + height attributes (or re-insert via the Media Library block) for each image."
+msgstr ""
+
+#: inc/seo-checker.php:921
+msgid "All have width & height"
+msgstr ""
+
+#: inc/seo-checker.php:925
+msgid "Below-the-fold images are not lazy-loaded."
+msgstr ""
+
+#: inc/seo-checker.php:926
+msgid "Lazy loading speeds up LCP/INP by deferring off-screen images."
+msgstr ""
+
+#: inc/seo-checker.php:927
+msgid "Add loading=\"lazy\" to below-fold images (never the hero/LCP image)."
+msgstr ""
+
+#: inc/seo-checker.php:929
+msgid "Below-fold images lazy"
+msgstr ""
+
+#: inc/seo-checker.php:940
+msgid "FAQ content present without FAQPage structured data."
+msgstr ""
+
+#: inc/seo-checker.php:941
+msgid "FAQ schema can win rich results and more SERP real estate."
+msgstr ""
+
+#: inc/seo-checker.php:942
+msgid "Convert hand-written FAQ markup to the theme blog-pro/faq block (or run FAQ Migration)."
+msgstr ""
+
+#: inc/seo-checker.php:943
+msgid "Legacy FAQ HTML, no FAQPage"
+msgstr ""
+
+#: inc/seo-checker.php:943
+msgid "FAQPage JSON-LD"
+msgstr ""
+
+#: inc/seo-checker.php:949
+msgid "Non-block HTML comments left in the content."
+msgstr ""
+
+#: inc/seo-checker.php:950
+msgid "Comments that are not block delimiters are usually paste artifacts; they bloat HTML."
+msgstr ""
+
+#: inc/seo-checker.php:951
+msgid "Remove paste artifacts in the Code editor view."
+msgstr ""
+
+#: inc/seo-checker.php:952
+msgid "%d comment"
+msgid_plural "%d comments"
+msgstr[0] ""
+msgstr[1] ""
+
+#: inc/seo-checker.php:953
+msgid "None"
+msgstr ""
+
+#: inc/seo-checker.php:960
+msgid "Long post without a table of contents."
+msgstr ""
+
+#: inc/seo-checker.php:961
+msgid "A TOC helps users navigate long reads and adds crawlable anchor structure."
+msgstr ""
+
+#: inc/seo-checker.php:962
+msgid "Add at least 3 H2/H3 sections for the automatic TOC, or insert the blog-pro/toc block."
+msgstr ""
+
+#: inc/seo-checker.php:964
+msgid "TOC aids 800+ word posts"
+msgstr ""
+
+#: inc/seo-checker.php:972
+msgid "Readability is hard (Flesch %d, grade %s)."
+msgstr ""
+
+#: inc/seo-checker.php:973
+msgid "Hard-to-read text raises bounce and lowers dwell time — engagement matters."
+msgstr ""
+
+#: inc/seo-checker.php:974
+msgid "Shorten sentences (avg 15-20 words), replace jargon, use simpler wording."
+msgstr ""
+
+#: inc/seo-checker.php:975
+msgid "Flesch %d / grade %s"
+msgstr ""
+
+#: inc/seo-checker.php:976
+msgid "Flesch 60-70"
+msgstr ""
+
+#: inc/seo-checker.php:991
+msgid "Very long paragraphs found."
+msgstr ""
+
+#: inc/seo-checker.php:992
+msgid "Walls of text are hard to scan; mobile readers bounce."
+msgstr ""
+
+#: inc/seo-checker.php:993
+msgid "Split %d paragraph into 2-3 shorter ones."
+msgid_plural "Split %d paragraphs into 2-3 shorter ones."
+msgstr[0] ""
+msgstr[1] ""
+
+#: inc/seo-checker.php:994
+msgid "%d paragraph"
+msgid_plural "%d paragraphs"
+msgstr[0] ""
+msgstr[1] ""
+
+#: inc/seo-checker.php:995
+msgid "Max ~150 words each"
+msgstr ""
+
+#: inc/seo-checker.php:999
+msgid "Some 1-2 word fragments."
+msgstr ""
+
+#: inc/seo-checker.php:1000
+msgid "Fragments can be intentional pauses, but too many look broken."
+msgstr ""
+
+#: inc/seo-checker.php:1001
+msgid "Merge tiny fragments into a neighbouring paragraph."
+msgstr ""
+
+#: inc/seo-checker.php:1002
+msgid "%d fragment"
+msgid_plural "%d fragments"
+msgstr[0] ""
+msgstr[1] ""
+
+#: inc/seo-checker.php:1003
+msgid "Few"
+msgstr ""
+
+#: inc/seo-checker.php:1009 inc/seo-checker.php:1440
+msgid "Meta & Title"
+msgstr ""
+
+#: inc/seo-checker.php:1010 inc/seo-checker.php:1440
+msgid "Content"
+msgstr ""
+
+#: inc/seo-checker.php:1011 inc/seo-checker.php:1440
+msgid "Keywords"
+msgstr ""
+
+#: inc/seo-checker.php:1012 inc/seo-checker.php:1424 inc/seo-checker.php:1440
+msgid "Headings"
+msgstr ""
+
+#: inc/seo-checker.php:1013 inc/seo-checker.php:1425 inc/seo-checker.php:1440
+msgid "Links"
+msgstr ""
+
+#: inc/seo-checker.php:1014 inc/seo-checker.php:1426 inc/seo-checker.php:1440
+msgid "Images"
+msgstr ""
+
+#: inc/seo-checker.php:1015 inc/seo-checker.php:1440
+msgid "Structured Data"
+msgstr ""
+
+#: inc/seo-checker.php:1016 inc/seo-checker.php:1440
+msgid "Readability"
+msgstr ""
+
+#: inc/seo-checker.php:1017 inc/seo-checker.php:1440
+msgid "Structure"
+msgstr ""
+
+#: inc/seo-checker.php:1106
+msgid "SEO Check (auto)"
+msgstr ""
+
+#: inc/seo-checker.php:1126
+msgid "%d issue"
+msgid_plural "%d issues"
+msgstr[0] ""
+msgstr[1] ""
+
+#: inc/seo-checker.php:1129
+msgid "Focus keyword (auto if empty):"
+msgstr ""
+
+#: inc/seo-checker.php:1155
+msgid "Keyword derived from title. Override above."
+msgstr ""
+
+#: inc/seo-checker.php:1331
+msgid "Automated on-page audit of all published posts, ranked worst-first. Scores refresh on every post save; use the rescan button to audit new/changed posts."
+msgstr ""
+
+#: inc/seo-checker.php:1336
+msgid "posts scored"
+msgstr ""
+
+#: inc/seo-checker.php:1337
+msgid "Average"
+msgstr ""
+
+#: inc/seo-checker.php:1338
+msgid "good (80+)"
+msgstr ""
+
+#: inc/seo-checker.php:1339
+msgid "needs work (60-79)"
+msgstr ""
+
+#: inc/seo-checker.php:1340
+msgid "poor (under 60)"
+msgstr ""
+
+#: inc/seo-checker.php:1341
+msgid "Errors"
+msgstr ""
+
+#: inc/seo-checker.php:1344
+msgid "Lowest scores"
+msgstr ""
+
+#: inc/seo-checker.php:1355
+msgid "Scanned %d post."
+msgid_plural "Scanned %d posts."
+msgstr[0] ""
+msgstr[1] ""
+
+#: inc/seo-checker.php:1362
+msgid "Rescan all posts"
+msgstr ""
+
+#: inc/seo-checker.php:1363
+msgid "Scores also refresh automatically on save + on first page load."
+msgstr ""
+
+#: inc/seo-checker.php:1367
+msgid "All posts (worst first)"
+msgstr ""
+
+#: inc/seo-checker.php:1371
+msgid "Score"
+msgstr ""
+
+#: inc/seo-checker.php:1372
+msgid "Issues"
+msgstr ""
+
+#: inc/seo-checker.php:1373 inc/seo-checker.php:1419
+msgid "Keyword"
+msgstr ""
+
+#: inc/seo-checker.php:1374 inc/seo-checker.php:1422
+msgid "Words"
+msgstr ""
+
+#: inc/seo-checker.php:1381
+msgid "No published posts yet."
+msgstr ""
+
+#: inc/seo-checker.php:1411
+msgid "Report: %s"
+msgstr ""
+
+#: inc/seo-checker.php:1420
+msgid "Title"
+msgstr ""
+
+#: inc/seo-checker.php:1421
+msgid "Description"
+msgstr ""
+
+#: inc/seo-checker.php:1423
+msgid "Density"
+msgstr ""
+
+#: inc/seo-checker.php:1427
+msgid "Flesch ease"
+msgstr ""
+
+#: inc/seo-checker.php:1450
+msgid "Now"
+msgstr ""
+
+#: inc/seo-checker.php:1451
+msgid "Target"
+msgstr ""
+
+#: inc/seo-checker.php:1461
+msgid "Fix it for me"
+msgstr ""
+
+#: inc/seo-checker.php:1469
+msgid "No findings — well optimised."
+msgstr ""
+
+#: inc/seo-checker.php:1475
+msgid "Static on-page analysis only — rankings also depend on site-wide factors (authority, backlinks, speed, indexation). Suggestions follow what a crawler can read in the rendered HTML."
+msgstr ""
+
+#: inc/seo-checker.php:1493
+msgid "Post not found."
+msgstr ""
+
+#: inc/seo-checker.php:1595
+msgid "SEO"
+msgstr ""
+
+#: inc/seo-checker.php:1622
+msgid "SEO score (auto). Click for full report."
+msgstr ""
+
+#: inc/seo-checker.php:1715
+msgid "Unknown fix."
+msgstr ""
+
+#: inc/seo-meta.php:74
+msgid "%s — protected content on %s."
+msgstr ""
+
+#: inc/seo-meta.php:87
+msgid "Browse all posts about %s."
+msgstr ""
+
+#: inc/seo-meta.php:92
+msgid "Posts by %s."
+msgstr ""
+
+#: inc/seo-meta.php:97 inc/seo-meta.php:112
+msgid "Latest articles from %s."
+msgstr ""
+
+#: inc/seo-meta.php:117
+msgid "Browse posts from %s."
+msgstr ""
+
+#: inc/seo-meta.php:121
+msgid "Browse all %s."
+msgstr ""
+
+#: inc/seo-meta.php:157
+msgid "Search results for \"%s\" | %s"
+msgstr ""
+
+#: inc/seo-meta.php:161
+msgid "Posts by %s | %s"
+msgstr ""
+
+#: inc/seo-meta.php:172
+msgid " (Page %s)"
+msgstr ""
+
+#: inc/seo-meta.php:614
+msgid "Search %s"
+msgstr ""
+
+#: inc/seo-meta.php:686
+msgid "SEO & Social"
+msgstr ""
+
+#: inc/seo-meta.php:697
+msgid "Twitter / X Site Handle"
+msgstr ""
+
+#: inc/seo-meta.php:698
+msgid "Include the @ sign, e.g. @MySiteName"
+msgstr ""
+
+#: inc/seo-meta.php:710
+msgid "Browser Theme Colour"
+msgstr ""
+
+#: inc/seo-meta.php:788 inc/seo-meta.php:882
+msgid "Link"
+msgstr ""
+
+#: inc/seo-metabox.php:22
+msgid "SEO Override"
+msgstr ""
+
+#: inc/seo-metabox.php:55
+msgid "Leave blank to use the auto-generated value. Fill in only when you need a custom override for this specific post."
+msgstr ""
+
+#: inc/seo-metabox.php:59
+msgid "SEO Title"
+msgstr ""
+
+#: inc/seo-metabox.php:65
+msgid "Auto-generated from post title"
+msgstr ""
+
+#: inc/seo-metabox.php:74
+msgid "Recommended: up to 60 characters. Longer titles may be truncated in search results."
+msgstr ""
+
+#: inc/seo-metabox.php:78
+msgid "Meta Description"
+msgstr ""
+
+#: inc/seo-metabox.php:82
+msgid "Auto-generated from post excerpt / content"
+msgstr ""
+
+#: inc/seo-metabox.php:88
+msgid "Recommended: 120–160 characters. Google may rewrite this but a good description improves click-through rate."
+msgstr ""
+
+#: inc/seo-metabox.php:95
+msgid "Exclude from sitemap & noindex"
+msgstr ""
+
+#: inc/social-share.php:39
+msgid "Facebook"
+msgstr ""
+
+#: inc/social-share.php:47
+msgid "X (Twitter)"
+msgstr ""
+
+#: inc/social-share.php:55
+msgid "LinkedIn"
+msgstr ""
+
+#: inc/social-share.php:63
+msgid "WhatsApp"
+msgstr ""
+
+#: inc/social-share.php:71
+msgid "Telegram"
+msgstr ""
+
+#: inc/social-share.php:79
+msgid "Reddit"
+msgstr ""
+
+#: inc/social-share.php:87 inc/verification.php:42
+msgid "Pinterest"
+msgstr ""
+
+#: inc/social-share.php:195 inc/social-share.php:214
+msgid "Share Settings"
+msgstr ""
+
+#: inc/social-share.php:215
+msgid "Choose which sharing buttons appear on posts and whether the copy-link button is shown."
+msgstr ""
+
+#: inc/social-share.php:220 inc/social-share.php:223
+msgid "Networks"
+msgstr ""
+
+#: inc/social-share.php:231
+msgid "Uncheck all to hide the share section entirely."
+msgstr ""
+
+#: inc/social-share.php:235
+msgid "Copy link button"
+msgstr ""
+
+#: inc/social-share.php:239
+msgid "Show a copy-link button alongside the share buttons."
+msgstr ""
+
+#: inc/template-tags.php:11
+msgid "%d min read"
+msgid_plural "%d min read"
+msgstr[0] ""
+msgstr[1] ""
+
+#: inc/template-tags.php:21
+msgid "Updated"
+msgstr ""
+
+#: inc/template-tags.php:24
+msgid "By"
+msgstr ""
+
+#: inc/template-tags.php:28
+msgid "On"
+msgstr ""
+
+#: inc/template-tags.php:47
+msgid "Post navigation"
+msgstr ""
+
+#: inc/template-tags.php:51
+msgid "Previous"
+msgstr ""
+
+#: inc/template-tags.php:60
+msgid "Next"
+msgstr ""
+
+#: inc/template-tags.php:87
+msgid "Newer"
+msgstr ""
+
+#: inc/template-tags.php:88
+msgid "Older"
+msgstr ""
+
+#: inc/template-tags.php:102
+msgid "Posts pagination"
+msgstr ""
+
+#: inc/template-tags.php:103
+msgid "Page %1$d of %2$d"
+msgstr ""
+
+#: inc/template-tags.php:127
+msgid "Page %d"
+msgstr ""
+
+#: inc/template-tags.php:134
+msgid "Newer posts"
+msgstr ""
+
+#: inc/template-tags.php:134
+msgid "Older posts"
+msgstr ""
+
+#: inc/template-tags.php:154
+msgid "Page %s"
+msgstr ""
+
+#: inc/template-tags.php:199
+msgid "Your comment is awaiting moderation."
+msgstr ""
+
+#: inc/template-tags.php:209
+msgid "Reply"
+msgstr ""
+
+#: inc/template-tags.php:253
+msgid "Search results for \"%s\""
+msgstr ""
+
+#: inc/template-tags.php:266 woocommerce/global/breadcrumb.php:23
+msgid "Breadcrumb"
+msgstr ""
+
+#: inc/toc.php:121
+msgid "sections"
+msgstr ""
+
+#: inc/users-info.php:42
+msgid "Upload a new profile picture. Replaces the default avatar everywhere it appears on the site."
+msgstr ""
+
+#: inc/verification.php:23
+msgid "HTML tag verification: paste the content value from Settings → Ownership verification → meta tag."
+msgstr ""
+
+#: inc/verification.php:27
+msgid "Bing Webmaster Tools"
+msgstr ""
+
+#: inc/verification.php:28 inc/verification.php:43
+msgid "Meta tag content value."
+msgstr ""
+
+#: inc/verification.php:32
+msgid "Yandex Webmaster"
+msgstr ""
+
+#: inc/verification.php:33
+msgid "Meta tag content value (ys:webmaster:…)"
+msgstr ""
+
+#: inc/verification.php:37
+msgid "Ahrefs Site Verification"
+msgstr ""
+
+#: inc/verification.php:38
+msgid "Paste the token from Ahrefs → Site Audit → Settings → Site verification. Works with either method: printed as a meta tag AND served as the ahrefs_<token>.txt file."
+msgstr ""
+
+#: inc/verification.php:48
+msgid "Ahrefs Bot Audit / Analytics key"
+msgstr ""
+
+#: inc/verification.php:49
+msgid "From the Ahrefs analytics snippet: paste only the data-key value (e.g. CBPuc…cdw). The script tag is built for you."
+msgstr ""
+
+#: inc/verification.php:194
+msgid "Ownership-verification tokens for search engines and SEO tools. Leave a field empty to skip that service. Values are printed as meta tags in the site <head>."
+msgstr ""
+
+#: inc/verification.php:224
+msgid "Where to find each token"
+msgstr ""
+
+#: inc/widgets.php:16
+msgid "Footer Column %d"
+msgstr ""
+
+#: inc/widgets.php:18
+msgid "Widgets in this area will appear in the footer."
+msgstr ""
+
+#: inc/widgets.php:37
+msgid "About Us"
+msgstr ""
+
+#: inc/widgets.php:38
+msgid "We share insightful articles, tutorials and news on our blog. Stay connected for the latest updates from our team."
+msgstr ""
+
+#: inc/widgets.php:64 widgets/class-blogpro-popular-posts-widget.php:20
+msgid "Popular Posts"
+msgstr ""
+
+#: inc/widgets.php:72
+msgid "Address"
+msgstr ""
+
+#: inc/widgets.php:75
+msgid "123 Main Street, City, Country"
+msgstr ""
+
+#: inc/widgets.php:76
+msgid "Email: hello@example.com"
+msgstr ""
+
+#: index.php:14 search.php:14
+msgid "Search results for: %s"
+msgstr ""
+
+#: index.php:16
+msgid "Posts by %s"
+msgstr ""
+
+#: index.php:70
+msgid "No posts match your criteria. Try a different search?"
+msgstr ""
+
+#: page-contact.php:17
+msgid "Thanks — your message has been sent."
+msgstr ""
+
+#: page-contact.php:19
+msgid "Something went wrong. Please check the fields and try again."
+msgstr ""
+
+#: page.php:49 single.php:25
+msgid "Page navigation"
+msgstr ""
+
+#: search.php:56
+msgid "Sorry, nothing matched your search terms. Try different keywords?"
+msgstr ""
+
+#: searchform.php:3
+msgid "Search for:"
+msgstr ""
+
+#: searchform.php:4
+msgid "Search…"
+msgstr ""
+
+#: searchform.php:5 woocommerce/archive-product.php:129 woocommerce/archive-product.php:147
+msgid "Search"
+msgstr ""
+
+#: single.php:54
+msgid "Share:"
+msgstr ""
+
+#: single.php:57
+msgid "Share on %s"
+msgstr ""
+
+#: single.php:62 single.php:64
+msgid "Copy link"
+msgstr ""
+
+#: single.php:62
+msgid "Link copied!"
+msgstr ""
+
+#: single.php:62
+msgid "Could not copy link"
+msgstr ""
+
+#: single.php:92 widgets/class-blogpro-related-posts-widget.php:24
+msgid "Related Posts"
+msgstr ""
+
+#: tag.php:13
+msgid "Tag: %s"
+msgstr ""
+
+#: tag.php:65
+msgid "No posts are tagged with this term yet."
+msgstr ""
+
+#: templates/pws-services.php:30
+msgid "Quotation Request Submitted Successfully!"
+msgstr ""
+
+#: templates/pws-services.php:32
+msgid "ধন্যবাদ! আপনার সার্ভিস কোটেশন রিকোয়েস্ট সফলভাবে জমা হয়েছে। আমাদের টিম খুব দ্রুত (২-৪ ঘণ্টার মধ্যে) আপনার ফোন বা WhatsApp-এ যোগাযোগ করবে।"
+msgstr ""
+
+#: templates/pws-services.php:42
+msgid "Submission Error"
+msgstr ""
+
+#: templates/pws-services.php:44
+msgid "অনুরোধ প্রক্রিয়া করতে সমস্যা হয়েছে। অনুগ্রহ করে আপনার নাম, মোবাইল নম্বর এবং প্রয়োজনীয় বিবরণ সঠিকভাবে পূরণ করে আবার চেষ্টা করুন।"
+msgstr ""
+
+#: templates/pws-services.php:63
+msgid "🇧🇩 Trusted IT & Business Software Partner in Bangladesh"
+msgstr ""
+
+#: templates/pws-services.php:67
+msgid "Professional IT, Tally Prime & Custom Software Solutions for BD Businesses"
+msgstr ""
+
+#: templates/pws-services.php:71
+msgid "Empower your company with genuine Tally Prime licensing, custom web & e-commerce applications, and automated ERP solutions built specifically for trade, manufacturing, and growing businesses across Bangladesh."
+msgstr ""
+
+#: templates/pws-services.php:76
+msgid "Request Free Quotation ৳"
+msgstr ""
+
+#: templates/pws-services.php:79
+msgid "Chat on WhatsApp"
+msgstr ""
+
+#: templates/pws-services.php:82
+msgid "Explore Services"
+msgstr ""
+
+#: templates/pws-services.php:90
+msgid "Fast Quote Response"
+msgstr ""
+
+#: templates/pws-services.php:94
+msgid "BD Clients Served"
+msgstr ""
+
+#: templates/pws-services.php:98
+msgid "Genuine Licensing"
+msgstr ""
+
+#: templates/pws-services.php:102
+msgid "Tax Compliant Setup"
+msgstr ""
+
+#: templates/pws-services.php:111
+msgid "Instant Request"
+msgstr ""
+
+#: templates/pws-services.php:113
+msgid "Get an Instant Service Quote"
+msgstr ""
+
+#: templates/pws-services.php:114
+msgid "Share your requirement and get a tailored estimate within hours."
+msgstr ""
+
+#: templates/pws-services.php:122 templates/pws-services.php:754
+msgid "Leave this empty"
+msgstr ""
+
+#: templates/pws-services.php:128
+msgid "Full Name / Company Representative *"
+msgstr ""
+
+#: templates/pws-services.php:136
+msgid "Mobile / WhatsApp *"
+msgstr ""
+
+#: templates/pws-services.php:142 templates/pws-services.php:782
+msgid "Email Address *"
+msgstr ""
+
+#: templates/pws-services.php:150
+msgid "Service Required *"
+msgstr ""
+
+#: templates/pws-services.php:153
+msgid "Tally Prime Licensing & Setup (Bangladesh)"
+msgstr ""
+
+#: templates/pws-services.php:154
+msgid "Custom Web & E-Commerce Development (bKash/Nagad/SSL)"
+msgstr ""
+
+#: templates/pws-services.php:155 templates/pws-services.php:796
+msgid "Custom ERP / Inventory / POS Software"
+msgstr ""
+
+#: templates/pws-services.php:156
+msgid "BDIX Cloud Hosting & Domain/Email"
+msgstr ""
+
+#: templates/pws-services.php:157 templates/pws-services.php:797
+msgid "Annual Maintenance & Support Contract (AMC)"
+msgstr ""
+
+#: templates/pws-services.php:158
+msgid "Digital Marketing & Google Ranking in BD"
+msgstr ""
+
+#: templates/pws-services.php:159
+msgid "Other Consultation"
+msgstr ""
+
+#: templates/pws-services.php:165
+msgid "Brief Requirements (Optional)"
+msgstr ""
+
+#: templates/pws-services.php:171
+msgid "Submit Quote Request →"
+msgstr ""
+
+#: templates/pws-services.php:175
+msgid "Data stored securely. We never spam or share your contact."
+msgstr ""
+
+#: templates/pws-services.php:188
+msgid "What We Deliver"
+msgstr ""
+
+#: templates/pws-services.php:190
+msgid "Tailored Services Built for the Bangladesh Market"
+msgstr ""
+
+#: templates/pws-services.php:194
+msgid "Whether you need official Tally Prime software, a high-converting WooCommerce storefront, or customized business automation, we provide full local support in Dhaka and across Bangladesh."
+msgstr ""
+
+#: templates/pws-services.php:205
+msgid "Authorized Support"
+msgstr ""
+
+#: templates/pws-services.php:209
+msgid "Tally Prime Solutions"
+msgstr ""
+
+#: templates/pws-services.php:211
+msgid "Official licensing, NBR-compliant VAT configuration, customized invoice formats, automated backup policies, and full data migration from Tally.ERP 9 or Excel."
+msgstr ""
+
+#: templates/pws-services.php:216
+msgid "Single-user & Multi-user Gold licensing"
+msgstr ""
+
+#: templates/pws-services.php:219
+msgid "NBR VAT, Tax & Mushak report customization"
+msgstr ""
+
+#: templates/pws-services.php:222
+msgid "On-site & remote staff training in BD"
+msgstr ""
+
+#: templates/pws-services.php:225
+msgid "Multi-branch cloud data synchronization"
+msgstr ""
+
+#: templates/pws-services.php:231 templates/pws-services.php:269 templates/pws-services.php:307 templates/pws-services.php:345 templates/pws-services.php:383 templates/pws-services.php:421
+msgid "Starting from"
+msgstr ""
+
+#: templates/pws-services.php:233 templates/pws-services.php:271 templates/pws-services.php:309 templates/pws-services.php:347 templates/pws-services.php:385 templates/pws-services.php:423
+msgid "Get Quote →"
+msgstr ""
+
+#: templates/pws-services.php:243
+msgid "BDIX Optimized"
+msgstr ""
+
+#: templates/pws-services.php:247
+msgid "Web & E-Commerce Development"
+msgstr ""
+
+#: templates/pws-services.php:249
+msgid "Modern WordPress, WooCommerce, and Next.js/Laravel websites with seamless bKash, Nagad, Rocket, SSLCommerz, and Pathao/Steadfast courier integrations."
+msgstr ""
+
+#: templates/pws-services.php:254
+msgid "bKash, Nagad, SSLCommerz payment gateways"
+msgstr ""
+
+#: templates/pws-services.php:257
+msgid "Steadfast & Pathao automated parcel dispatch"
+msgstr ""
+
+#: templates/pws-services.php:260
+msgid "Sub-second load time & Core Web Vitals 95+"
+msgstr ""
+
+#: templates/pws-services.php:263
+msgid "Mobile-first responsive UX for BD shoppers"
+msgstr ""
+
+#: templates/pws-services.php:281
+msgid "Custom ERP / MIS"
+msgstr ""
+
+#: templates/pws-services.php:285
+msgid "Custom ERP & Inventory Software"
+msgstr ""
+
+#: templates/pws-services.php:287
+msgid "Tailored Point of Sale (POS), warehouse stock tracking, supply chain, and HR/payroll software designed to solve unique operations bottlenecks in Bangladesh."
+msgstr ""
+
+#: templates/pws-services.php:292
+msgid "Multi-branch warehouse & stock transfer"
+msgstr ""
+
+#: templates/pws-services.php:295
+msgid "Real-time sales, profit & loss dashboards"
+msgstr ""
+
+#: templates/pws-services.php:298
+msgid "Thermal barcode printing & POS integration"
+msgstr ""
+
+#: templates/pws-services.php:301
+msgid "Role-based access & audit log security"
+msgstr ""
+
+#: templates/pws-services.php:319
+msgid "Priority Support"
+msgstr ""
+
+#: templates/pws-services.php:323
+msgid "Annual Maintenance Contract (AMC)"
+msgstr ""
+
+#: templates/pws-services.php:325
+msgid "Keep your business running without interruptions. Dedicated phone, WhatsApp, AnyDesk remote support, and on-site visits across Dhaka for software & network maintenance."
+msgstr ""
+
+#: templates/pws-services.php:330
+msgid "Immediate AnyDesk / WhatsApp troubleshooting"
+msgstr ""
+
+#: templates/pws-services.php:333
+msgid "On-site technical support visits in Dhaka"
+msgstr ""
+
+#: templates/pws-services.php:336
+msgid "Scheduled database backup & corruption repair"
+msgstr ""
+
+#: templates/pws-services.php:339
+msgid "Security updates & server health monitoring"
+msgstr ""
+
+#: templates/pws-services.php:357
+msgid "Ultra Low Latency"
+msgstr ""
+
+#: templates/pws-services.php:361 templates/pws-services.php:798
+msgid "BDIX Cloud Hosting & Corporate Email"
+msgstr ""
+
+#: templates/pws-services.php:363
+msgid "High-performance cloud servers with direct BDIX connectivity for instant website loading across all Bangladeshi ISPs, paired with spam-free business email."
+msgstr ""
+
+#: templates/pws-services.php:368
+msgid "Direct BDIX connectivity (10-20ms latency)"
+msgstr ""
+
+#: templates/pws-services.php:371
+msgid "Domain registration (.com, .net, .com.bd)"
+msgstr ""
+
+#: templates/pws-services.php:374
+msgid "Google Workspace & cPanel corporate email"
+msgstr ""
+
+#: templates/pws-services.php:377
+msgid "NVMe SSD storage & free automated SSL"
+msgstr ""
+
+#: templates/pws-services.php:395
+msgid "Sales Driven"
+msgstr ""
+
+#: templates/pws-services.php:399
+msgid "Digital Marketing & BD Local SEO"
+msgstr ""
+
+#: templates/pws-services.php:401
+msgid "Targeted Facebook & Instagram ad campaigns that generate real inquiries in Bangladesh, coupled with Google Maps and local SEO to dominate your niche."
+msgstr ""
+
+#: templates/pws-services.php:406
+msgid "Meta (FB/Insta) lead generation ads in BD"
+msgstr ""
+
+#: templates/pws-services.php:409
+msgid "Google Maps & Business profile optimization"
+msgstr ""
+
+#: templates/pws-services.php:412
+msgid "High-converting sales copy in Bengali & English"
+msgstr ""
+
+#: templates/pws-services.php:415
+msgid "Weekly ROI analytics & performance reports"
+msgstr ""
+
+#: templates/pws-services.php:435
+msgid "Clear & Transparent Pricing"
+msgstr ""
+
+#: templates/pws-services.php:437
+msgid "Estimated Project Packages in BDT (৳)"
+msgstr ""
+
+#: templates/pws-services.php:440
+msgid "No hidden surprises. All packages include official invoice, VAT compliance documentation, and dedicated warranty support."
+msgstr ""
+
+#: templates/pws-services.php:449
+msgid "Starter / SME"
+msgstr ""
+
+#: templates/pws-services.php:452
+msgid "/ one-time"
+msgstr ""
+
+#: templates/pws-services.php:454
+msgid "Ideal for startups, trade shops, and professional service portfolios."
+msgstr ""
+
+#: templates/pws-services.php:458
+msgid "Up to 5 Pages Responsive Website / Basic Tally Setup"
+msgstr ""
+
+#: templates/pws-services.php:461
+msgid "Mobile-first design + Fast BDIX hosting setup"
+msgstr ""
+
+#: templates/pws-services.php:464
+msgid "Contact & Quote inquiry form with WhatsApp button"
+msgstr ""
+
+#: templates/pws-services.php:467
+msgid "1 Month Free Bug Fixes & Technical Support"
+msgstr ""
+
+#: templates/pws-services.php:473
+msgid "Select Starter Plan"
+msgstr ""
+
+#: templates/pws-services.php:480
+msgid "Most Popular for BD Businesses"
+msgstr ""
+
+#: templates/pws-services.php:484
+msgid "Business / Growth"
+msgstr ""
+
+#: templates/pws-services.php:487
+msgid "average"
+msgstr ""
+
+#: templates/pws-services.php:489
+msgid "Best for established businesses, retail shops, and e-commerce companies."
+msgstr ""
+
+#: templates/pws-services.php:493
+msgid "Complete E-Commerce / Full Tally Prime Customization"
+msgstr ""
+
+#: templates/pws-services.php:496
+msgid "bKash, Nagad, Rocket & Card Payment Gateways"
+msgstr ""
+
+#: templates/pws-services.php:499
+msgid "Steadfast / Pathao Courier API Auto-dispatch"
+msgstr ""
+
+#: templates/pws-services.php:502
+msgid "Staff training session + 3 Months Priority Support"
+msgstr ""
+
+#: templates/pws-services.php:508
+msgid "Choose Business Plan →"
+msgstr ""
+
+#: templates/pws-services.php:515
+msgid "Enterprise / Corporate"
+msgstr ""
+
+#: templates/pws-services.php:518
+msgid "based on scope"
+msgstr ""
+
+#: templates/pws-services.php:520
+msgid "Multi-branch operations, factory ERP, customized integrations & SLA."
+msgstr ""
+
+#: templates/pws-services.php:524
+msgid "Multi-location real-time data sync & cloud access"
+msgstr ""
+
+#: templates/pws-services.php:527
+msgid "Custom ERP modules: Factory, HR, Warehouse, Supply"
+msgstr ""
+
+#: templates/pws-services.php:530
+msgid "Dedicated account manager & emergency on-site visit"
+msgstr ""
+
+#: templates/pws-services.php:533
+msgid "24/7 SLA Guarantee with continuous backups"
+msgstr ""
+
+#: templates/pws-services.php:539
+msgid "Talk to Solutions Architect"
+msgstr ""
+
+#: templates/pws-services.php:551
+msgid "Why Properway Solution"
+msgstr ""
+
+#: templates/pws-services.php:553
+msgid "Why Bangladeshi Companies Rely on Our Team"
+msgstr ""
+
+#: templates/pws-services.php:556
+msgid "We understand the practical day-to-day realities of doing business in Bangladesh—from NBR VAT rules and local payment gateways to on-site support needs in Dhaka and nationwide."
+msgstr ""
+
+#: templates/pws-services.php:565
+msgid "100% Genuine Software & NBR Compliance"
+msgstr ""
+
+#: templates/pws-services.php:566
+msgid "Official license certificates, proper tax invoice, and VAT challan provided for full auditing peace of mind."
+msgstr ""
+
+#: templates/pws-services.php:575
+msgid "Native Payment & Courier Integrations"
+msgstr ""
+
+#: templates/pws-services.php:576
+msgid "Seamless bKash merchant API, Nagad, SSLCommerz, and Steadfast parcel booking directly from your admin panel."
+msgstr ""
+
+#: templates/pws-services.php:585
+msgid "Direct WhatsApp & AnyDesk Remote Support"
+msgstr ""
+
+#: templates/pws-services.php:586
+msgid "No waiting in endless ticket queues. Get direct access to senior technicians over WhatsApp and phone."
+msgstr ""
+
+#: templates/pws-services.php:594
+msgid "Payment Methods Accepted in Bangladesh"
+msgstr ""
+
+#: templates/pws-services.php:598
+msgid "Bank Transfer (BEFTN / NPSB)"
+msgstr ""
+
+#: templates/pws-services.php:602
+msgid "bKash Merchant"
+msgstr ""
+
+#: templates/pws-services.php:606
+msgid "Nagad & Rocket"
+msgstr ""
+
+#: templates/pws-services.php:610
+msgid "SSLCommerz Gateway"
+msgstr ""
+
+#: templates/pws-services.php:614
+msgid "Corporate Account Cheque"
+msgstr ""
+
+#: templates/pws-services.php:618
+msgid "VAT Invoice / Mushak 6.3"
+msgstr ""
+
+#: templates/pws-services.php:624
+msgid "Need a customized proposal for your management or board?"
+msgstr ""
+
+#: templates/pws-services.php:625
+msgid "We prepare official PDF quotations with breakdown and technical scope."
+msgstr ""
+
+#: templates/pws-services.php:628
+msgid "Get Official PDF Quote"
+msgstr ""
+
+#: templates/pws-services.php:640
+msgid "Client Success"
+msgstr ""
+
+#: templates/pws-services.php:642
+msgid "Trusted by Businesses Across Bangladesh"
+msgstr ""
+
+#: templates/pws-services.php:707
+msgid "Official Quotation"
+msgstr ""
+
+#: templates/pws-services.php:710
+msgid "Request a Detailed Proposal & Cost Estimate"
+msgstr ""
+
+#: templates/pws-services.php:713
+msgid "Fill out your requirements below. Your inquiry is recorded directly into our customer system and our team will get in touch with an official proposal."
+msgstr ""
+
+#: templates/pws-services.php:738
+msgid "Instant Discussion on WhatsApp"
+msgstr ""
+
+#: templates/pws-services.php:745
+msgid "Tell Us About Your Project"
+msgstr ""
+
+#: templates/pws-services.php:746
+msgid "Please provide your details so we can tailor the most accurate quotation for you."
+msgstr ""
+
+#: templates/pws-services.php:761
+msgid "Your Name *"
+msgstr ""
+
+#: templates/pws-services.php:767
+msgid "Company / Business Name"
+msgstr ""
+
+#: templates/pws-services.php:776
+msgid "Mobile / WhatsApp (BD) *"
+msgstr ""
+
+#: templates/pws-services.php:791
+msgid "Primary Service Needed *"
+msgstr ""
+
+#: templates/pws-services.php:794
+msgid "Tally Prime Licensing, VAT & Training"
+msgstr ""
+
+#: templates/pws-services.php:795
+msgid "Custom Web & E-Commerce Development"
+msgstr ""
+
+#: templates/pws-services.php:799
+msgid "Digital Marketing & Google Ranking"
+msgstr ""
+
+#: templates/pws-services.php:800
+msgid "Other Technical Consultation"
+msgstr ""
+
+#: templates/pws-services.php:805
+msgid "Estimated Budget (BDT ৳)"
+msgstr ""
+
+#: templates/pws-services.php:808
+msgid "Under ৳25,000 (Starter / Basic)"
+msgstr ""
+
+#: templates/pws-services.php:809
+msgid "৳25,000 - ৳50,000 (Standard Growth)"
+msgstr ""
+
+#: templates/pws-services.php:810
+msgid "৳50,000 - ৳1,00,000 (Professional / Custom)"
+msgstr ""
+
+#: templates/pws-services.php:811
+msgid "৳1,00,000 - ৳2,50,000 (Comprehensive ERP)"
+msgstr ""
+
+#: templates/pws-services.php:812
+msgid "Above ৳2,50,000 (Corporate Enterprise)"
+msgstr ""
+
+#: templates/pws-services.php:813
+msgid "Not Decided / Need Discussion"
+msgstr ""
+
+#: templates/pws-services.php:820
+msgid "Project Requirements & Notes *"
+msgstr ""
+
+#: templates/pws-services.php:827
+msgid "Send Quotation Request Now"
+msgstr ""
+
+#: templates/pws-services.php:832
+msgid "By clicking submit, your request is safely transmitted to our team in Dhaka. You will receive an email confirmation and our representative will reach out via phone/WhatsApp."
+msgstr ""
+
+#: templates/service-page.php:238
+msgid "Professional services tailored to your goals."
+msgstr ""
+
+#: templates/service-page.php:295
+msgid "View pricing"
+msgstr ""
+
+#: templates/service-page.php:298
+msgid "Talk to an expert"
+msgstr ""
+
+#: templates/service-page.php:306
+msgid "Get a %s quote"
+msgstr ""
+
+#: templates/service-page.php:309
+msgid "Tell us what you need and we will respond with next steps."
+msgstr ""
+
+#: templates/service-page.php:315
+msgid "First name"
+msgstr ""
+
+#: templates/service-page.php:316
+msgid "John"
+msgstr ""
+
+#: templates/service-page.php:319
+msgid "Last name"
+msgstr ""
+
+#: templates/service-page.php:320
+msgid "Doe"
+msgstr ""
+
+#: templates/service-page.php:330
+msgid "What do you need?"
+msgstr ""
+
+#: templates/service-page.php:342
+msgid "Briefly describe your project..."
+msgstr ""
+
+#: templates/service-page.php:346
+msgid "Send request"
+msgstr ""
+
+#: templates/service-page.php:350
+msgid "By submitting, you agree to be contacted about your request."
+msgstr ""
+
+#: templates/service-page.php:363
+msgid "Overview"
+msgstr ""
+
+#: templates/service-page.php:365
+msgid "About our %s service"
+msgstr ""
+
+#: templates/service-page.php:385
+msgid "Deliverables"
+msgstr ""
+
+#: templates/service-page.php:404
+msgid "Pricing"
+msgstr ""
+
+#: templates/service-page.php:406
+msgid "Transparent packages"
+msgstr ""
+
+#: templates/service-page.php:409
+msgid "Pick a plan or request a custom quote."
+msgstr ""
+
+#: templates/service-page.php:428
+msgid "Choose %s"
+msgstr ""
+
+#: templates/service-page.php:442
+msgid "%s questions"
+msgstr ""
+
+#: templates/service-page.php:467
+msgid "Ready to get started?"
+msgstr ""
+
+#: templates/service-page.php:470
+msgid "Send your request and we will reply with proposed next steps."
+msgstr ""
+
+#: templates/service-page.php:508
+msgid "Tell us about your goals..."
+msgstr ""
+
+#: templates/service-page.php:512
+msgid "Submit request"
+msgstr ""
+
+#: widgets/class-blogpro-categories-widget.php:13
+msgid "Blog Pro: Categories"
+msgstr ""
+
+#: widgets/class-blogpro-categories-widget.php:14
+msgid "Category list with post counts."
+msgstr ""
+
+#: widgets/class-blogpro-categories-widget.php:33
+msgid "Select a category…"
+msgstr ""
+
+#: widgets/class-blogpro-categories-widget.php:63
+msgid "No categories found."
+msgstr ""
+
+#: widgets/class-blogpro-categories-widget.php:94 widgets/class-blogpro-popular-posts-widget.php:59 widgets/class-blogpro-recent-posts-widget.php:62 widgets/class-blogpro-related-posts-widget.php:61
+msgid "Title:"
+msgstr ""
+
+#: widgets/class-blogpro-categories-widget.php:98
+msgid "Number of categories:"
+msgstr ""
+
+#: widgets/class-blogpro-categories-widget.php:103
+msgid "Show as dropdown"
+msgstr ""
+
+#: widgets/class-blogpro-categories-widget.php:107
+msgid "Show post counts"
+msgstr ""
+
+#: widgets/class-blogpro-popular-posts-widget.php:14
+msgid "Blog Pro: Popular Posts"
+msgstr ""
+
+#: widgets/class-blogpro-popular-posts-widget.php:15
+msgid "Most-commented posts with rank badges."
+msgstr ""
+
+#: widgets/class-blogpro-popular-posts-widget.php:45
+msgid "comments"
+msgstr ""
+
+#: widgets/class-blogpro-popular-posts-widget.php:63 widgets/class-blogpro-recent-posts-widget.php:66 widgets/class-blogpro-related-posts-widget.php:65
+msgid "Number of posts (max 10):"
+msgstr ""
+
+#: widgets/class-blogpro-recent-posts-widget.php:13
+msgid "Blog Pro: Recent Posts"
+msgstr ""
+
+#: widgets/class-blogpro-recent-posts-widget.php:14
+msgid "Recent posts with thumbnail, title and date."
+msgstr ""
+
+#: widgets/class-blogpro-recent-posts-widget.php:19
+msgid "Recent Posts"
+msgstr ""
+
+#: widgets/class-blogpro-related-posts-widget.php:14
+msgid "Blog Pro: Related Posts"
+msgstr ""
+
+#: widgets/class-blogpro-related-posts-widget.php:15
+msgid "Posts from the same categories as the current post."
+msgstr ""
+
+#: widgets/class-blogpro-related-posts-widget.php:68
+msgid "Only shows on single posts."
+msgstr ""
+
+#: woocommerce/archive-product.php:109
+msgid "Search results for: \"%s\""
+msgstr ""
+
+#: woocommerce/archive-product.php:127
+msgid "Browse by category"
+msgstr ""
+
+#: woocommerce/archive-product.php:132
+msgid "Shop"
+msgstr ""
+
+#: woocommerce/archive-product.php:142
+msgid "Search products"
+msgstr ""
+
+#: woocommerce/archive-product.php:144
+msgid "Search products…"
+msgstr ""
+
+#: woocommerce/archive-product.php:175
+msgid "Product categories"
+msgstr ""
+
+#: woocommerce/archive-product.php:178 woocommerce/archive-product.php:182
+msgid "All"
+msgstr ""
+
+#: woocommerce/archive-product.php:206
+msgid "Price: %1$s – %2$s"
+msgstr ""
+
+#: woocommerce/archive-product.php:214
+msgid "On sale"
+msgstr ""
+
+#: woocommerce/archive-product.php:217
+msgid "In stock"
+msgstr ""
+
+#: woocommerce/archive-product.php:222
+msgid "“%s”"
+msgstr ""
+
+#: woocommerce/archive-product.php:260
+msgid "Product filters"
+msgstr ""
+
+#: woocommerce/archive-product.php:264
+msgid "Filters"
+msgstr ""
+
+#: woocommerce/archive-product.php:265
+msgid "Close filters"
+msgstr ""
+
+#: woocommerce/archive-product.php:307
+msgid "All products"
+msgstr ""
+
+#: woocommerce/archive-product.php:342 woocommerce/cart/cart.php:19
+msgid "Price"
+msgstr ""
+
+#: woocommerce/archive-product.php:354 woocommerce/archive-product.php:362
+msgid "Minimum price"
+msgstr ""
+
+#: woocommerce/archive-product.php:359 woocommerce/archive-product.php:367
+msgid "Maximum price"
+msgstr ""
+
+#: woocommerce/archive-product.php:469
+msgid "Availability"
+msgstr ""
+
+#: woocommerce/archive-product.php:474
+msgid "In stock only"
+msgstr ""
+
+#: woocommerce/archive-product.php:483
+msgid "On sale only"
+msgstr ""
+
+#: woocommerce/archive-product.php:497
+msgid "Apply filters"
+msgstr ""
+
+#: woocommerce/archive-product.php:501
+msgid "Clear all"
+msgstr ""
+
+#: woocommerce/archive-product.php:533
+msgid "View mode"
+msgstr ""
+
+#: woocommerce/archive-product.php:534
+msgid "Grid view"
+msgstr ""
+
+#: woocommerce/archive-product.php:537
+msgid "List view"
+msgstr ""
+
+#: woocommerce/archive-product.php:545
+msgid "Active filters"
+msgstr ""
+
+#: woocommerce/archive-product.php:546
+msgid "Active:"
+msgstr ""
+
+#: woocommerce/archive-product.php:554
+msgid "Reset all"
+msgstr ""
+
+#: woocommerce/archive-product.php:593
+msgid "No products found"
+msgstr ""
+
+#: woocommerce/archive-product.php:594
+msgid "Try a different category, clear filters, or browse our full catalogue."
+msgstr ""
+
+#: woocommerce/archive-product.php:599
+msgid "Clear filters"
+msgstr ""
+
+#: woocommerce/archive-product.php:604
+msgid "Browse all products"
+msgstr ""
+
+#: woocommerce/cart/cart.php:18
+msgid "Product"
+msgstr ""
+
+#: woocommerce/cart/cart.php:20
+msgid "Quantity"
+msgstr ""
+
+#: woocommerce/cart/cart.php:21
+msgid "Subtotal"
+msgstr ""
+
+#: woocommerce/cart/cart.php:121
+msgid "Remove this item"
+msgstr ""
+
+#: woocommerce/cart/cart.php:141 woocommerce/cart/cart.php:142
+msgid "Coupon code"
+msgstr ""
+
+#: woocommerce/cart/cart.php:143
+msgid "Apply coupon"
+msgstr ""
+
+#: woocommerce/cart/cart.php:148
+msgid "Update cart"
+msgstr ""
+
+#: woocommerce/content-product.php:48
+msgid "Sale"
+msgstr ""
+
+#: woocommerce/content-product.php:51
+msgid "Out of stock"
+msgstr ""
+
+#: woocommerce/content-product.php:54
+msgid "Featured"
+msgstr ""
+
+#: woocommerce/content-product.php:59
+msgid "New"
+msgstr ""
+
+#: woocommerce/content-product.php:85
+msgid "Sold out"
+msgstr ""
+
+#: woocommerce/content-product.php:145
+msgid "Rated %1$s out of 5 from %2$d reviews"
+msgstr ""
+
+#: woocommerce/content-single-product.php:73
+msgid "In stock — ready to ship"
+msgstr ""
+
+#: woocommerce/content-single-product.php:78
+msgid "Secure checkout"
+msgstr ""
+
+#: woocommerce/content-single-product.php:122
+msgid "Add to cart"
+msgstr ""
+
+#: woocommerce/content-single-product.php:122
+msgid "Choose options"
+msgstr ""
+
+#: woocommerce/myaccount/my-account.php:70
+msgid "Logout"
+msgstr ""
+
+#: woocommerce/myaccount/my-account.php:97
+msgid "Hello, %s"
+msgstr ""
+
+#: woocommerce/myaccount/my-account.php:101
+msgid "Welcome to your account"
+msgstr ""
+
+#: woocommerce/myaccount/my-account.php:104
+msgid "Manage orders, downloads, addresses, and account details from here."
+msgstr ""
+
+#: woocommerce/myaccount/my-account.php:112
+msgid "Orders"
+msgstr ""
+
+#: woocommerce/myaccount/my-account.php:113
+msgid "Downloads"
+msgstr ""
+
+#: woocommerce/myaccount/my-account.php:114
+msgid "Addresses"
+msgstr ""
+
+#: woocommerce/myaccount/my-account.php:115
+msgid "Account details"
+msgstr ""
+
+#: woocommerce/single-product/price.php:28
+msgid "Save %d%%"
+msgstr ""
+
+#: woocommerce/wc-schema-markup.php:268
+msgid "Standard shipping"
+msgstr ""
+
+#: woocommerce/wc-schema-markup.php:418
+msgid "What %s is this?"
+msgstr ""
+
+#: woocommerce/wc-schema-markup.php:421
+msgid "This product's %1$s is %2$s."
+msgstr ""
+
+#: woocommerce/wc-schema-markup.php:430
+msgid "Is this product in stock?"
+msgstr ""
+
+#: woocommerce/wc-schema-markup.php:434
+msgid "Yes, this product is currently in stock."
+msgstr ""
+
+#: woocommerce/wc-schema-markup.php:435
+msgid "This product is currently out of stock."
+msgstr ""
+
+#: woocommerce/woocommerce-support.php:79 woocommerce/woocommerce-support.php:99
+msgid "View cart"
+msgstr ""
+

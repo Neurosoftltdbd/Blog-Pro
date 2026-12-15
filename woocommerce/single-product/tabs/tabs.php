@@ -4,7 +4,8 @@
  *
  * The <a role="tab"> elements get Tailwind classes; the <ul> wrapper
  * keeps the .wc-tabs / .tabs classes that WC core JS targets.
- */
+  * @version 0.0.0-dev (unaudited against a specific WooCommerce release; bump after checking)
+*/
 if ( ! defined( 'ABSPATH' ) ) exit;
 
 /**

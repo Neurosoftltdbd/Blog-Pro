@@ -2,9 +2,9 @@
 Contributors: nhrepon
 Tags: blog, two-columns, right-sidebar, custom-logo, custom-menu, featured-images, threaded-comments, translation-ready
 Requires at least: 6.0
-Tested up to: 6.7
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.0.59
+Stable tag: 1.1.34
 License: GNU General Public License v2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Copyright: 2026 RHYTHM CARE LTD, nhrepon (https://nhrepon.com)

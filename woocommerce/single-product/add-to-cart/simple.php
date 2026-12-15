@@ -5,7 +5,8 @@
  * The place-order / single_add_to_cart button keeps its stock .button
  * class (the order_button_html filter and the form classes add the
  * Tailwind classes). The quantity input wrapper gets a flex layout.
- */
+  * @version 0.0.0-dev (unaudited against a specific WooCommerce release; bump after checking)
+*/
 if ( ! defined( 'ABSPATH' ) ) exit;
 
 global $product;

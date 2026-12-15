@@ -198,7 +198,38 @@ function blogpro_analytics_purge_old() {
 	// Stored in site-local time, so build the cutoff in site-local time too.
 	$cutoff = blogpro_analytics_datetime_offset( current_time( 'mysql' ), -$days );
 
-	return (int) $wpdb->query( $wpdb->prepare( "DELETE FROM {$table} WHERE created_at < %s", $cutoff ) );
+	// Batch the delete: an unbounded DELETE can lock the table for
+	// seconds on large installs. 100 batches x 1,000 rows per run max.
+	$deleted = 0;
+	for ( $batch = 0; $batch < 100; $batch++ ) {
+		$n = (int) $wpdb->query( $wpdb->prepare( "DELETE FROM {$table} WHERE created_at < %s LIMIT 1000", $cutoff ) );
+		$deleted += $n;
+		if ( $n < 1000 ) {
+			break;
+		}
+	}
+
+	// Expired analytics transients (geo + rate keys) are otherwise
+	// only deleted when that exact key is read again; sweep batches.
+	$like = $wpdb->esc_like( '_transient_timeout_bp_an_' ) . '%';
+	for ( $batch = 0; $batch < 5; $batch++ ) {
+		$expired = $wpdb->get_col( $wpdb->prepare(
+			"SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE %s AND option_value + 0 <= %d LIMIT 1000",
+			$like,
+			time()
+		) );
+		if ( ! $expired ) {
+			break;
+		}
+		foreach ( $expired as $option_name ) {
+			delete_transient( substr( $option_name, strlen( '_transient_timeout_' ) ) );
+		}
+		if ( count( $expired ) < 1000 ) {
+			break;
+		}
+	}
+
+	return $deleted;
 }
 add_action( 'blogpro_analytics_cleanup', 'blogpro_analytics_purge_old' );
 
@@ -215,10 +246,33 @@ function blogpro_analytics_clear_all() {
  * 4. Request fingerprinting
  * ------------------------------------------------------------------- */
 
+/**
+ * True when the direct peer (REMOTE_ADDR) is a configured trusted proxy.
+ * Forwarded headers (CF-Connecting-IP, X-Real-IP, X-Forwarded-For and
+ * CDN geo headers) are client-spoofable unless the peer that sent them
+ * is trusted, so they are honoured only behind this check. Sites
+ * behind Cloudflare/a reverse proxy should allowlist those peer IPs
+ * via the 'blogpro_trusted_proxy_ips' filter.
+ */
+function blogpro_analytics_trusted_proxy() {
+	$remote = isset( $_SERVER['REMOTE_ADDR'] ) ? trim( (string) wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '';
+	if ( '' === $remote ) {
+		return false;
+	}
+	$trusted = (array) apply_filters( 'blogpro_trusted_proxy_ips', array() );
+	return in_array( $remote, $trusted, true );
+}
+
 /** Best-effort real client IP. Never stored raw. */
 function blogpro_analytics_client_ip() {
-	$candidates = array();
-	foreach ( array( 'HTTP_CF_CONNECTING_IP', 'HTTP_X_REAL_IP', 'HTTP_X_FORWARDED_FOR', 'REMOTE_ADDR' ) as $key ) {
+	$remote = isset( $_SERVER['REMOTE_ADDR'] ) ? trim( (string) wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '';
+
+	if ( ! blogpro_analytics_trusted_proxy() ) {
+		return filter_var( $remote, FILTER_VALIDATE_IP ) ? $remote : '';
+	}
+
+	$candidates = array( $remote );
+	foreach ( array( 'HTTP_CF_CONNECTING_IP', 'HTTP_X_REAL_IP', 'HTTP_X_FORWARDED_FOR' ) as $key ) {
 		if ( empty( $_SERVER[ $key ] ) ) continue;
 		foreach ( explode( ',', (string) wp_unslash( $_SERVER[ $key ] ) ) as $part ) {
 			$candidates[] = trim( $part );
@@ -394,17 +448,20 @@ function blogpro_analytics_country_name( $code ) {
 function blogpro_analytics_geo( $ip ) {
 	$out = array( 'country' => '', 'city' => '' );
 
-	// Edge/CDN geolocation — free and instant when present.
-	foreach ( array( 'HTTP_CF_IPCOUNTRY', 'HTTP_X_COUNTRY_CODE', 'HTTP_GEOIP_COUNTRY_CODE', 'HTTP_X_GEO_COUNTRY' ) as $header ) {
-		if ( empty( $_SERVER[ $header ] ) ) continue;
-		$code = strtoupper( preg_replace( '/[^A-Za-z]/', '', (string) wp_unslash( $_SERVER[ $header ] ) ) );
-		$code = substr( $code, 0, 2 );
-		if ( 2 === strlen( $code ) && 'XX' !== $code && 'T1' !== $code ) {
-			$out['country'] = $code;
-			if ( ! empty( $_SERVER['HTTP_CF_IPCITY'] ) ) {
-				$out['city'] = sanitize_text_field( wp_unslash( $_SERVER['HTTP_CF_IPCITY'] ) );
+	// Edge/CDN geolocation — free and instant when present, but the
+	// headers are only trustworthy from a configured trusted proxy.
+	if ( blogpro_analytics_trusted_proxy() ) {
+		foreach ( array( 'HTTP_CF_IPCOUNTRY', 'HTTP_X_COUNTRY_CODE', 'HTTP_GEOIP_COUNTRY_CODE', 'HTTP_X_GEO_COUNTRY' ) as $header ) {
+			if ( empty( $_SERVER[ $header ] ) ) continue;
+			$code = strtoupper( preg_replace( '/[^A-Za-z]/', '', (string) wp_unslash( $_SERVER[ $header ] ) ) );
+			$code = substr( $code, 0, 2 );
+			if ( 2 === strlen( $code ) && 'XX' !== $code && 'T1' !== $code ) {
+				$out['country'] = $code;
+				if ( ! empty( $_SERVER['HTTP_CF_IPCITY'] ) ) {
+					$out['city'] = sanitize_text_field( wp_unslash( $_SERVER['HTTP_CF_IPCITY'] ) );
+				}
+				return $out;
 			}
-			return $out;
 		}
 	}
 
@@ -560,16 +617,25 @@ function blogpro_analytics_handle_hit( $request ) {
 		return new WP_REST_Response( array( 'tracked' => false, 'reason' => 'foreign_url' ), 200 );
 	}
 
+	// Store paths only — query strings can carry tokens.
+	$url = strtok( $url, '?' ) ?: $url;
+
 	$ip      = blogpro_analytics_client_ip();
 	$visitor = blogpro_analytics_visitor_hash( $ip, $ua );
 
-	// Flood guard: 240 hits/hour per visitor is far above human browsing.
-	$rate_key = 'bp_an_rl_' . substr( $visitor, 0, 24 );
+	// Flood guard: 240 hits/hour per connection IP (keyed on IP, not
+	// the visitor hash — UA rotation must not reset the limit). The
+	// counter is persisted every 20th hit to bound DB writes, so the
+	// effective ceiling is ~240-259/hour.
+	$rate_key = 'bp_an_rl_' . md5( $ip );
 	$hits     = (int) get_transient( $rate_key );
 	if ( $hits > 240 ) {
 		return new WP_REST_Response( array( 'tracked' => false, 'reason' => 'rate_limited' ), 429 );
 	}
-	set_transient( $rate_key, $hits + 1, HOUR_IN_SECONDS );
+	$hits++;
+	if ( 1 === $hits || $hits % 20 === 0 ) {
+		set_transient( $rate_key, $hits, HOUR_IN_SECONDS );
+	}
 
 	$post_id   = (int) $request->get_param( 'postId' );
 	$post_type = '';
@@ -582,7 +648,7 @@ function blogpro_analytics_handle_hit( $request ) {
 	}
 
 	$geo = blogpro_analytics_geo( $ip );
-	$ref = (string) $request->get_param( 'referrer' );
+	$ref = strtok( substr( (string) $request->get_param( 'referrer' ), 0, 255 ), '?' ) ?: '';
 
 	$inserted = blogpro_analytics_insert( array(
 		'post_id'      => $post_id,
@@ -621,7 +687,7 @@ function blogpro_analytics_beacon() {
 	$post_id = is_singular() ? (int) get_queried_object_id() : 0;
 
 	$script = sprintf(
-		'(function(){if(!window.navigator||!navigator.sendBeacon||!window.Blob)return;'
+		'(function(){if(!window.navigator||!navigator.sendBeacon||!window.Blob||document.prerendering)return;'
 		. 'try{navigator.sendBeacon(%1$s,new Blob([JSON.stringify({url:location.href,referrer:document.referrer,postId:%2$d})],{type:"application/json"}));}catch(e){}})();',
 		wp_json_encode( esc_url_raw( rest_url( 'blogpro/v1/hit' ) ) ),
 		$post_id

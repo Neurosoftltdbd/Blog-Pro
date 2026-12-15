@@ -1,7 +1,8 @@
 <?php
 /**
  * Cart cross-sells — Tailwind heading + theme card grid.
- */
+  * @version 0.0.0-dev (unaudited against a specific WooCommerce release; bump after checking)
+*/
 if ( ! defined( 'ABSPATH' ) ) exit;
 
 if ( $cross_sells ) : ?>

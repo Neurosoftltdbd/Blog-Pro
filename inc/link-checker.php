@@ -483,14 +483,23 @@ function blogpro_lc_check_url_http( $url ) {
 	$error_message = '';
 
 	while ( $hops <= $max_hops ) {
-		$res = wp_remote_head( $current, $base_args );
+		// Per-hop transport: own-host targets may use the regular API
+		// (dev/localhost); everything else goes through the safe
+		// variants so redirects cannot bounce the checker into the
+		// private/reserved network (SSRF via author-controlled URLs).
+		$hop_internal = blogpro_lc_is_internal_url( $current );
+		$hop_args     = $base_args;
+		$hop_args['timeout']   = $hop_internal ? 4 : 6;
+		$hop_args['sslverify'] = $hop_internal ? (bool) apply_filters( 'https_local_ssl_verify', false ) : true;
+
+		$res  = $hop_internal ? wp_remote_head( $current, $hop_args ) : wp_safe_remote_head( $current, $hop_args );
 		$code = is_wp_error( $res ) ? 0 : (int) wp_remote_retrieve_response_code( $res );
 
 		// Many CDNs/servers block HEAD (400/403/405/501) or fail TLS handshake differently; verify with lightweight GET.
 		if ( is_wp_error( $res ) || in_array( $code, array( 400, 403, 405, 501 ), true ) || 0 === $code ) {
-			$get_args = $base_args;
+			$get_args    = $hop_args;
 			$get_args['limit_response_size'] = 32768;
-			$res  = wp_remote_get( $current, $get_args );
+			$res  = $hop_internal ? wp_remote_get( $current, $get_args ) : wp_safe_remote_get( $current, $get_args );
 			$code = is_wp_error( $res ) ? 0 : (int) wp_remote_retrieve_response_code( $res );
 		}
 
@@ -625,27 +634,38 @@ function blogpro_lc_ajax_guard() {
 function blogpro_lc_ajax_start() {
 	blogpro_lc_ajax_guard();
 
-	$ids = get_posts( array(
+	// Cursor pagination: return one bounded chunk of IDs at a time
+	// instead of every published ID in a single response. The JS
+	// interleaves fetch/scan and the report resets only on chunk 0.
+	$offset = isset( $_POST['offset'] ) ? absint( $_POST['offset'] ) : 0;
+	$chunk  = 250;
+	$query  = new WP_Query( array(
 		'post_type'      => blogpro_lc_post_types(),
 		'post_status'    => 'publish',
-		'posts_per_page' => -1,
+		'posts_per_page' => $chunk,
+		'offset'         => $offset,
 		'fields'         => 'ids',
-		'no_found_rows'  => true,
 		'orderby'        => 'ID',
 		'order'          => 'ASC',
 	) );
+	$ids   = array_map( 'intval', $query->posts );
+	$total = (int) $query->found_posts;
 
-	blogpro_lc_save_report( array(
-		'scanned_at'   => time(),
-		'posts_count'  => count( $ids ),
-		'links'        => array(),
-		'url_cache'    => array(),
-		'pending_urls' => array(),
-	) );
+	if ( 0 === $offset ) {
+		blogpro_lc_save_report( array(
+			'scanned_at'   => time(),
+			'posts_count'  => $total,
+			'links'        => array(),
+			'url_cache'    => array(),
+			'pending_urls' => array(),
+		) );
+	}
 
 	wp_send_json_success( array(
-		'post_ids'    => array_map( 'intval', $ids ),
-		'posts_count' => count( $ids ),
+		'post_ids'    => $ids,
+		'posts_count' => $total,
+		'next_offset' => $offset + count( $ids ),
+		'done'        => ( $offset + count( $ids ) ) >= $total,
 	) );
 }
 add_action( 'wp_ajax_blogpro_lc_start', 'blogpro_lc_ajax_start' );
@@ -695,7 +715,14 @@ function blogpro_lc_ajax_check_urls() {
 	$report = blogpro_lc_get_report();
 	$batch  = array_splice( $report['pending_urls'], 0, 5 );
 
+	// Time budget: stop after ~8s and hand the unchecked remainder
+	// back to the pending queue instead of risking a PHP timeout.
+	$started = microtime( true );
+	$checked = 0;
 	foreach ( $batch as $url ) {
+		if ( $checked > 0 && ( microtime( true ) - $started ) > 8 ) {
+			break;
+		}
 		if ( isset( $report['url_cache'][ $url ] ) ) {
 			$res = $report['url_cache'][ $url ];
 		} else {
@@ -703,13 +730,17 @@ function blogpro_lc_ajax_check_urls() {
 			$report['url_cache'][ $url ] = $res;
 		}
 		$report['links'] = blogpro_lc_apply_url_result( $report['links'], $url, $res );
+		$checked++;
+	}
+	if ( $checked < count( $batch ) ) {
+		$report['pending_urls'] = array_merge( array_slice( $batch, $checked ), $report['pending_urls'] );
 	}
 
 	$report['scanned_at'] = time();
 	blogpro_lc_save_report( $report );
 
 	wp_send_json_success( array(
-		'checked'   => count( $batch ),
+		'checked'   => $checked,
 		'remaining' => count( $report['pending_urls'] ),
 	) );
 }
@@ -796,7 +827,7 @@ function blogpro_lc_handle_csv_export() {
 		if ( isset( $ignored[ $row['url'] ] ) ) {
 			continue;
 		}
-		fputcsv( $out, array(
+		fputcsv( $out, array_map( 'blogpro_csv_safe', array(
 			$row['post_id'],
 			$row['post_title'],
 			$row['scope'],
@@ -807,7 +838,7 @@ function blogpro_lc_handle_csv_export() {
 			$row['anchor_text'],
 			$row['issue'],
 			$row['final_url'],
-		) );
+		) ) );
 	}
 	fclose( $out );
 	exit;
@@ -1132,41 +1163,47 @@ function blogpro_render_link_checker_page() {
 				progBar.style.width = '5%';
 				statusEl.textContent = <?php echo wp_json_encode( __( 'Collecting published posts & pages…', 'blog-pro' ) ); ?>;
 
-				var allPostIds = [];
 				var totalPosts = 0;
 				var scannedPosts = 0;
 				var totalPendingUrls = 0;
+				var startOffset = 0;
+				var scanDone = false;
 
-				postAjax('blogpro_lc_start').then(function (data) {
-					allPostIds = data.post_ids || [];
-					totalPosts = allPostIds.length;
-					if (!totalPosts) {
-						statusEl.textContent = <?php echo wp_json_encode( __( 'No published posts or pages found.', 'blog-pro' ) ); ?>;
-						running = false;
-						startBtn.disabled = false;
-						return;
+				function fetchNextIdChunk() {
+					return postAjax('blogpro_lc_start', { offset: startOffset }).then(function (data) {
+						totalPosts = data.posts_count || 0;
+						startOffset = data.next_offset || startOffset;
+						scanDone = !!data.done;
+						if (!totalPosts) {
+							statusEl.textContent = <?php echo wp_json_encode( __( 'No published posts or pages found.', 'blog-pro' ) ); ?>;
+							running = false;
+							startBtn.disabled = false;
+							return null;
+						}
+						return scanIds(data.post_ids || []);
+					});
+				}
+
+				function scanIds(ids) {
+					if (!ids.length) {
+						return scanDone ? checkNextUrlBatch() : fetchNextIdChunk();
 					}
-					return scanNextPostBatch();
-				}).catch(function (err) {
+					var batch = ids.splice(0, 20);
+					return postAjax('blogpro_lc_scan_posts', { post_ids: JSON.stringify(batch) }).then(function (data) {
+						scannedPosts += batch.length;
+						totalPendingUrls = data.pending_urls || 0;
+						var pct = Math.min(45, Math.round((scannedPosts / Math.max(1, totalPosts)) * 45));
+						progBar.style.width = pct + '%';
+						statusEl.textContent = 'Extracted links from ' + scannedPosts + ' / ' + totalPosts + ' posts (' + data.extracted_links + ' links found)…';
+						return scanIds(ids);
+					});
+				}
+
+				fetchNextIdChunk().catch(function (err) {
 					statusEl.textContent = 'Error: ' + err.message;
 					running = false;
 					startBtn.disabled = false;
 				});
-
-				function scanNextPostBatch() {
-					if (!allPostIds.length) {
-						return checkNextUrlBatch();
-					}
-					var batch = allPostIds.splice(0, 20);
-					return postAjax('blogpro_lc_scan_posts', { post_ids: JSON.stringify(batch) }).then(function (data) {
-						scannedPosts += batch.length;
-						totalPendingUrls = data.pending_urls || 0;
-						var pct = Math.min(45, Math.round((scannedPosts / totalPosts) * 45));
-						progBar.style.width = pct + '%';
-						statusEl.textContent = 'Extracted links from ' + scannedPosts + ' / ' + totalPosts + ' posts (' + data.extracted_links + ' links found)…';
-						return scanNextPostBatch();
-					});
-				}
 
 				function checkNextUrlBatch() {
 					if (!totalPendingUrls) {

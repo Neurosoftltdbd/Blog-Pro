@@ -5,7 +5,8 @@
  * Keeps stock data-quantity + ajax_add_to_cart classes so WC's
  * add-to-cart AJAX keeps working; classes are appended via the
  * woocommerce_loop_add_to_cart_args filter (wcom-support.php).
- */
+  * @version 0.0.0-dev (unaudited against a specific WooCommerce release; bump after checking)
+*/
 if ( ! defined( 'ABSPATH' ) ) exit;
 
 global $product;

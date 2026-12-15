@@ -56,9 +56,12 @@ require BLOGPRO_DIR . '/inc/inc.php';
 // ------------------------------------------------------------
 // Limit srcset to images no larger than the rendered width
 function blogpro_limit_srcset( $sources, $size_array, $image_src, $image_meta, $attachment_id ) {
-    $max_width = $size_array[0]; // width the image will be displayed at
+    if ( empty( $size_array[0] ) || empty( $sources ) || ! is_array( $sources ) ) {
+        return $sources;
+    }
+    $max_width = (int) $size_array[0]; // width the image will be displayed at
     foreach ( $sources as $key => $src ) {
-        if ( $src['value'] > $max_width ) {
+        if ( isset( $src['value'] ) && $src['value'] > $max_width ) {
             unset( $sources[ $key ] );
         }
     }
@@ -69,8 +72,14 @@ add_filter( 'wp_calculate_image_srcset', 'blogpro_limit_srcset', 10, 5 );
 // ------------------------------------------------------------
 // Defer Tailwind CSS – load it non‑blocking
 function blogpro_assets() {
-    // Both style.css and tailwind.css are inlined directly into <head>
-    // (see blogpro_inline_styles below) to eliminate render-blocking CSS network requests.
+    // style.css (~1 KiB) stays inlined (see blogpro_inline_styles).
+    // The Tailwind bundle is a real enqueued stylesheet: at ~185 KB
+    // minified (~25 KB gzip) it must be browser/CDN-cacheable across
+    // pages instead of re-downloaded inline on every view. Versioned
+    // by filemtime so theme updates bust the cache.
+    $tw_file = BLOGPRO_DIR . '/assets/css/tailwind.css';
+    $tw_ver  = file_exists( $tw_file ) ? (string) filemtime( $tw_file ) : BLOGPRO_VERSION;
+    wp_enqueue_style( 'blogpro-tailwind', BLOGPRO_URI . '/assets/css/tailwind.css', array(), $tw_ver );
 
     wp_enqueue_script( 'blogpro-main', BLOGPRO_URI . '/assets/js/main.js', array(), BLOGPRO_VERSION, true );
     wp_script_add_data( 'blogpro-main', 'defer', true );
@@ -81,11 +90,27 @@ function blogpro_assets() {
 }
 add_action( 'wp_enqueue_scripts', 'blogpro_assets' );
 
+/**
+ * Neutralize spreadsheet formula injection in CSV export cells: a
+ * leading =, +, -, @, tab or CR makes Excel/Sheets evaluate the
+ * cell as a formula. Prefix such values with a single quote.
+ *
+ * @param mixed $value Cell value.
+ * @return string
+ */
+function blogpro_csv_safe( $value ) {
+	$value = (string) $value;
+	if ( '' !== $value && false !== strpos( "=+-@\t\r", $value[0] ) ) {
+		$value = "'" . $value;
+	}
+	return $value;
+}
+
 /* ------------------------------------------------------------
  * Exclude WordPress core CSS on the front end.
  *
- * This theme is styled entirely with Tailwind (inlined in <head>
- * by blogpro_inline_styles), so core's stylesheets — the block
+ * This theme is styled entirely with Tailwind (enqueued as the
+ * blogpro-tailwind stylesheet), so core's stylesheets — the block
  * library, the per-block wp-block-* styles, and global styles —
  * only fight it. They are unlayered, which outranks Tailwind's
  * layered CSS at any specificity: core's table rules alone forced
@@ -133,8 +158,9 @@ function blogpro_exclude_wp_css() {
 }
 add_action( 'wp_enqueue_scripts', 'blogpro_exclude_wp_css', 100 );
 
-/* Inline style.css (~1 KiB) & tailwind.css (~17 KiB compressed) directly into <head>.
- * This completely eliminates render-blocking CSS network requests with ZERO layout shift. */
+/* Inline style.css (~1 KiB) directly into <head>. The Tailwind bundle
+ * is enqueued as a real stylesheet in blogpro_assets() so it stays
+ * cacheable across pages (see there). */
 function blogpro_inline_styles() {
     $style_file = BLOGPRO_DIR . '/style.css';
     if ( file_exists( $style_file ) ) {
@@ -144,14 +170,6 @@ function blogpro_inline_styles() {
         $css = trim( $css );
         if ( $css ) {
             echo '<style id="blogpro-style-inline">' . $css . "</style>\n";
-        }
-    }
-
-    $tw_file = BLOGPRO_DIR . '/assets/css/tailwind.css';
-    if ( file_exists( $tw_file ) ) {
-        $tw_css = file_get_contents( $tw_file );
-        if ( $tw_css ) {
-            echo '<style id="blogpro-tailwind-inline">' . $tw_css . "</style>\n";
         }
     }
 }

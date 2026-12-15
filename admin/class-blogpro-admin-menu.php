@@ -21,7 +21,7 @@ function blogpro_admin_menu_brand() {
 	add_menu_page(
 		$brand,
 		$brand,
-		'read',
+		'edit_posts',
 		'blogpro-dashboard',
 		'blogpro_render_dashboard_page',
 		$icon,
@@ -33,16 +33,18 @@ function blogpro_admin_menu_brand() {
 		'blogpro-dashboard',
 		__( 'Dashboard', 'blog-pro' ),
 		__( 'Dashboard', 'blog-pro' ),
-		'read',
+		'edit_posts',
 		'blogpro-dashboard',
 		'blogpro_render_dashboard_page'
 	);
 
+	// Contact submissions contain visitor PII (name/email/phone) —
+	// administrators only, like the save/delete handlers below.
 	add_submenu_page(
 		'blogpro-dashboard',
 		__( 'Contact Messages', 'blog-pro' ),
 		__( 'Contact', 'blog-pro' ),
-		'edit_posts',
+		'manage_options',
 		'blogpro-contact',
 		'blogpro_render_contact_page'
 	);
@@ -87,7 +89,7 @@ function blogpro_admin_menu_brand() {
 		'blogpro-dashboard',
 		__( 'About Blog Pro', 'blog-pro' ),
 		__( 'About', 'blog-pro' ),
-		'read',
+		'edit_posts',
 		'blogpro-about',
 		'blogpro_render_about_page'
 	);
@@ -101,7 +103,7 @@ add_action( 'admin_menu', 'blogpro_admin_menu_brand', 999 );
  * Dashboard landing page — at-a-glance health of the site + theme.
  */
 function blogpro_render_dashboard_page() {
-	if ( ! current_user_can( 'read' ) ) return;
+	if ( ! current_user_can( 'edit_posts' ) ) return;
 	?>
 	<div class="wrap bp-dash-wrap">
 		<h1><?php esc_html_e( 'Blog Pro Dashboard', 'blog-pro' ); ?></h1>
@@ -229,7 +231,7 @@ function blogpro_render_dashboard_page() {
  * Contact submissions list page.
  */
 function blogpro_render_contact_page() {
-	if ( ! current_user_can( 'edit_posts' ) ) return;
+	if ( ! current_user_can( 'manage_options' ) ) return;
 
 	// Create the CPT on demand if the theme wasn't activated to trigger the hook.
 	blogpro_contact_register_cpt();
@@ -352,6 +354,9 @@ function blogpro_render_contact_view( $id ) {
 	if ( ! $post || 'blogpro_contact' !== $post->post_type ) {
 		wp_die( esc_html__( 'Message not found.', 'blog-pro' ) );
 	}
+	if ( ! current_user_can( 'read_post', $id ) ) {
+		wp_die( esc_html__( 'You are not allowed to read this message.', 'blog-pro' ) );
+	}
 
 	$name    = get_post_meta( $id, '_blogpro_contact_name', true );
 	$email   = get_post_meta( $id, '_blogpro_contact_email', true );
@@ -417,6 +422,9 @@ function blogpro_render_contact_edit( $id, $save_error = false ) {
 	$post = get_post( $id );
 	if ( ! $post || 'blogpro_contact' !== $post->post_type ) {
 		wp_die( esc_html__( 'Message not found.', 'blog-pro' ) );
+	}
+	if ( ! current_user_can( 'edit_post', $id ) ) {
+		wp_die( esc_html__( 'You are not allowed to edit this message.', 'blog-pro' ) );
 	}
 
 	$name    = get_post_meta( $id, '_blogpro_contact_name', true );
@@ -526,7 +534,7 @@ function blogpro_render_contact_list() {
  * About page.
  */
 function blogpro_render_about_page() {
-	if ( ! current_user_can( 'read' ) ) return;
+	if ( ! current_user_can( 'edit_posts' ) ) return;
 
 	$theme  = wp_get_theme();
 	$name   = $theme->get( 'Name' );

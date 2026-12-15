@@ -75,23 +75,23 @@ function blogpro_schema_organization() {
 }
 
 function blogpro_schema_breadcrumbs() {
-	$items = array( array( '@type' => 'ListItem', 'position' => 1, 'name' => __( 'Home', 'blog-pro' ), 'item' => home_url( '/' ) ) );
-	$pos = 2;
-
-	if ( is_singular( 'post' ) ) {
-		$cats = get_the_category();
-		if ( ! empty( $cats ) ) {
-			$items[] = array( '@type' => 'ListItem', 'position' => $pos++, 'name' => $cats[0]->name, 'item' => get_category_link( $cats[0]->term_id ) );
-		}
-		$items[] = array( '@type' => 'ListItem', 'position' => $pos, 'name' => get_the_title() );
-	} elseif ( is_category() || is_tag() || is_tax() ) {
-		$items[] = array( '@type' => 'ListItem', 'position' => $pos, 'name' => single_term_title( '', false ) );
-	} elseif ( is_page() ) {
-		$items[] = array( '@type' => 'ListItem', 'position' => $pos, 'name' => get_the_title() );
-	} else {
+	// Built from the same trail as the visible breadcrumb nav
+	// (blogpro_breadcrumb_trail) so markup and schema cannot diverge.
+	if ( ! function_exists( 'blogpro_breadcrumb_trail' ) ) {
 		return null;
 	}
-
+	$trail = blogpro_breadcrumb_trail();
+	if ( count( $trail ) < 2 ) {
+		return null;
+	}
+	$items = array();
+	foreach ( $trail as $i => $crumb ) {
+		$item = array( '@type' => 'ListItem', 'position' => $i + 1, 'name' => $crumb['label'] );
+		if ( ! empty( $crumb['url'] ) ) {
+			$item['item'] = $crumb['url'];
+		}
+		$items[] = $item;
+	}
 	return array( '@type' => 'BreadcrumbList', 'itemListElement' => $items );
 }
 
@@ -102,6 +102,11 @@ function blogpro_schema_blogposting() {
 	}
 
 	$canonical = function_exists( 'blogpro_get_canonical_url' ) ? blogpro_get_canonical_url() : get_permalink();
+
+	// Protected posts: never derive public schema fields from the
+	// raw body (word count, mentions). Description comes from
+	// blogpro_get_meta_description(), which already genericizes it.
+	$password_protected = post_password_required( $post );
 
 	// Use the full master, matching what the og:image tag emits.
 	$image    = '';
@@ -134,7 +139,7 @@ function blogpro_schema_blogposting() {
 		}
 	}
 
-	$word_count      = str_word_count( wp_strip_all_tags( $post->post_content ) );
+	$word_count      = $password_protected ? 0 : str_word_count( wp_strip_all_tags( $post->post_content ) );
 	$reading_minutes = max( 1, (int) ceil( $word_count / 200 ) );
 
 	$headline = wp_strip_all_tags( get_the_title( $post ) );
@@ -158,6 +163,9 @@ function blogpro_schema_blogposting() {
 		'copyrightHolder'  => array( '@id' => home_url( '/#organization' ) ),
 		'inLanguage'       => get_bloginfo( 'language' ),
 	);
+	if ( $password_protected ) {
+		unset( $schema['wordCount'], $schema['timeRequired'] );
+	}
 	if ( $image ) {
 		// Full ImageObject with dimensions — Google requires width+height
 		// for image rich results eligibility on BlogPosting.
@@ -197,7 +205,7 @@ function blogpro_schema_blogposting() {
 	// mentions — entities linked from the post content (internal and
 	// Wikipedia/authoritative external links). Helps AI cluster content
 	// topically and verify factual claims.
-	if ( preg_match_all( '/<a\b[^>]*\bhref=["\']([^"\']+)["\'][^>]*>([^<]+)<\/a>/i', $post->post_content, $link_matches, PREG_SET_ORDER ) ) {
+	if ( ! $password_protected && preg_match_all( '/<a\b[^>]*\bhref=["\']([^"\']+)["\'][^>]*>([^<]+)<\/a>/i', $post->post_content, $link_matches, PREG_SET_ORDER ) ) {
 		$mentions = array();
 		$seen     = array();
 		foreach ( $link_matches as $m ) {
@@ -373,8 +381,9 @@ function blogpro_schema_webpage() {
 		$node['dateModified']  = get_the_modified_date( 'c' );
 	}
 
-	// Breadcrumb cross-reference — wired to the BreadcrumbList node.
-	if ( ! is_front_page() ) {
+	// Breadcrumb cross-reference — only when a BreadcrumbList node
+	// will actually be emitted for this page (shared trail below).
+	if ( function_exists( 'blogpro_breadcrumb_trail' ) && count( blogpro_breadcrumb_trail() ) >= 2 ) {
 		$node['breadcrumb'] = array( '@id' => $canonical . '#breadcrumb' );
 	}
 

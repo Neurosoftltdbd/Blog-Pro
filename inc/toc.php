@@ -37,6 +37,10 @@ function blogpro_toc_auto_enabled( $post_id = null ) {
 	if ( ! $post_id || 'post' !== get_post_type( $post_id ) ) {
 		return false;
 	}
+	// Never outline a protected post's headings.
+	if ( post_password_required( $post_id ) ) {
+		return false;
+	}
 	if ( isset( $memo[ $post_id ] ) ) {
 		return $memo[ $post_id ];
 	}
@@ -180,8 +184,18 @@ function blogpro_toc_mobile_inject( $content ) {
 	}
 
 	$pos = strpos( $content, '</p>' );
-	if ( false === $pos ) {
-		return $nav . $content; // no paragraph — prepend
+	// Do not land inside a leading blockquote/cover/details/etc:
+	// only insert after the first paragraph when it precedes any
+	// other top-level block opener.
+	$first_blocker = false;
+	foreach ( array( '<blockquote', '<div', '<details', '<figure', '<ul', '<ol', '<table', '<pre', '<h1', '<h2', '<h3' ) as $tag ) {
+		$p = stripos( $content, $tag );
+		if ( false !== $p && ( false === $first_blocker || $p < $first_blocker ) ) {
+			$first_blocker = $p;
+		}
+	}
+	if ( false === $pos || ( false !== $first_blocker && $first_blocker < $pos ) ) {
+		return $nav . $content; // no leading paragraph — prepend
 	}
 	return substr_replace( $content, "\n" . $nav . "\n", $pos + 4, 0 );
 }

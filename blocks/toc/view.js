@@ -25,6 +25,9 @@ document.addEventListener( 'DOMContentLoaded', function () {
 		return;
 	}
 
+	var prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+	var scrollBehavior = prefersReducedMotion ? 'auto' : 'smooth';
+
 	// Smooth scroll targeting heading anchors.
 	allLinks.forEach( function ( link ) {
 		link.addEventListener( 'click', function ( e ) {
@@ -37,7 +40,7 @@ document.addEventListener( 'DOMContentLoaded', function () {
 				return;
 			}
 			e.preventDefault();
-			target.scrollIntoView( { behavior: 'smooth', block: 'start' } );
+			target.scrollIntoView( { behavior: scrollBehavior, block: 'start' } );
 			if ( history.replaceState ) {
 				history.replaceState( null, '', href );
 			}
@@ -99,7 +102,7 @@ document.addEventListener( 'DOMContentLoaded', function () {
 						delta = lr.bottom - br.bottom + 24;
 					}
 					if ( delta ) {
-						box.scrollTo( { top: box.scrollTop + delta, behavior: 'smooth' } );
+						box.scrollTo( { top: box.scrollTop + delta, behavior: scrollBehavior } );
 					}
 				} );
 			}

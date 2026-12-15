@@ -22,8 +22,9 @@ function blogpro_robots_txt( $output, $public ) {
 	$lines[] = 'User-agent: *';
 	$lines[] = 'Allow: /';
 	$lines[] = 'Disallow: /wp-admin/';
-	$lines[] = 'Disallow: /?s=';
-	$lines[] = 'Disallow: /search/';
+	// Search URLs are noindexed via page meta instead of being
+	// robot-blocked: a blocked URL's noindex can never be read, so
+	// linked search URLs could enter the index URL-only.
 	$lines[] = 'Allow: /wp-admin/admin-ajax.php';
 	$lines[] = '';
 	// Explicit permission for AI answer engines. Being named (rather than
@@ -45,6 +46,10 @@ function blogpro_robots_txt( $output, $public ) {
 	foreach ( $ai_bots as $bot ) {
 		$lines[] = 'User-agent: ' . $bot;
 		$lines[] = 'Allow: /';
+		// Named groups do not inherit the '*' group's rules, so the
+		// wp-admin block must be repeated here.
+		$lines[] = 'Disallow: /wp-admin/';
+		$lines[] = 'Allow: /wp-admin/admin-ajax.php';
 		$lines[] = '';
 	}
 
@@ -62,6 +67,8 @@ function blogpro_robots_txt( $output, $public ) {
 	foreach ( $slow_bots as $bot ) {
 		$lines[] = 'User-agent: ' . $bot;
 		$lines[] = 'Allow: /';
+		$lines[] = 'Disallow: /wp-admin/';
+		$lines[] = 'Allow: /wp-admin/admin-ajax.php';
 		$lines[] = 'Crawl-delay: 10';
 		$lines[] = '';
 	}
@@ -138,3 +145,6 @@ function blogpro_robots_maybe_flush() {
 	}
 }
 add_action( 'after_switch_theme', 'blogpro_robots_maybe_flush' );
+// Same self-repair on ordinary requests so upgrades that never
+// switch theme or save permalinks still register the rule.
+add_action( 'wp_loaded', 'blogpro_robots_maybe_flush' );

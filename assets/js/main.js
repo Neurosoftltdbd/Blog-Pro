@@ -11,6 +11,28 @@
       var isHidden = mobileMenu.classList.toggle("hidden");
       menuToggle.setAttribute("aria-expanded", String(!isHidden));
     });
+
+    // Escape closes and returns focus to the toggle.
+    document.addEventListener("keydown", function (event) {
+      if (event.key !== "Escape" || mobileMenu.classList.contains("hidden")) return;
+      mobileMenu.classList.add("hidden");
+      menuToggle.setAttribute("aria-expanded", "false");
+      menuToggle.focus();
+    });
+
+    // Close when the viewport grows to desktop (menu is md+ hidden,
+    // but aria-expanded would otherwise stay stale).
+    var desktopMq = window.matchMedia("(min-width: 768px)");
+    var closeOnDesktop = function (event) {
+      if (!event.matches) return;
+      mobileMenu.classList.add("hidden");
+      menuToggle.setAttribute("aria-expanded", "false");
+    };
+    if (desktopMq.addEventListener) {
+      desktopMq.addEventListener("change", closeOnDesktop);
+    } else if (desktopMq.addListener) {
+      desktopMq.addListener(closeOnDesktop);
+    }
   }
 
   // Mobile submenu toggles

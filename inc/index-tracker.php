@@ -671,7 +671,7 @@ function blogpro_it_handle_actions() {
 		$out = fopen( 'php://output', 'w' );
 		fputcsv( $out, array( 'Post ID', 'Title', 'URL', 'Index State', 'Words', 'Key Takeaways', 'TOC', 'FAQ Schema', 'Citations', 'Featured Image', 'Author E-E-A-T', 'Issues' ) );
 		foreach ( $audit['rows'] as $r ) {
-			fputcsv( $out, array(
+			fputcsv( $out, array_map( 'blogpro_csv_safe', array(
 				$r['id'],
 				$r['title'],
 				$r['url'],
@@ -684,7 +684,7 @@ function blogpro_it_handle_actions() {
 				$r['has_image'] ? 'yes' : 'no',
 				$r['author_ok'] ? 'complete' : 'incomplete',
 				implode( ' | ', $r['issues'] ),
-			) );
+			) ) );
 		}
 		fclose( $out );
 		exit;

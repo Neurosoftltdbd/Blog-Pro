@@ -4,7 +4,8 @@
  *
  * Rendered by wc_get_stock_html() with $class (in-stock /
  * out-of-stock / onbackorder) and $availability (text).
- */
+  * @version 0.0.0-dev (unaudited against a specific WooCommerce release; bump after checking)
+*/
 if ( ! defined( 'ABSPATH' ) ) exit;
 
 $badge_class = 'inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ring-1 mb-2';

@@ -5,7 +5,8 @@
  * Keeps WC's stock class names on the wrappers (.woocommerce-billing-fields
  * etc.); the fields inside are rendered by woocommerce_form_field(), which
  * already has Tailwind classes injected by blogpro_wcom_form_field_args().
- */
+  * @version 0.0.0-dev (unaudited against a specific WooCommerce release; bump after checking)
+*/
 if ( ! defined( 'ABSPATH' ) ) exit;
 ?>
 <div class="woocommerce-billing-fields bg-white rounded-2xl border border-gray-100 shadow-sm p-5 md:p-6">

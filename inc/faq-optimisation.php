@@ -75,6 +75,60 @@ function blogpro_faq_content_filter( $content ) {
 add_filter( 'the_content', 'blogpro_faq_content_filter', 20 );
 
 /**
+ * FAQPage JSON-LD for legacy hand-written <details> FAQs.
+ *
+ * Block FAQs emit their own schema (once per request, guarded by
+ * $GLOBALS['blogpro_faqpage_emitted'] in the block renderer); this
+ * covers posts whose FAQ is hand-written details markup with no
+ * wp:blog-pro/faq block, reusing the migration extractors.
+ *
+ * @param string $content
+ * @return string
+ */
+function blogpro_faq_legacy_schema_filter( $content ) {
+	if ( is_admin() || ! is_singular( 'post' ) || is_feed() || ! in_the_loop() ) {
+		return $content;
+	}
+	if ( ! empty( $GLOBALS['blogpro_faqpage_emitted'] ) ) {
+		return $content;
+	}
+	// A blog-pro/faq block emits its own FAQPage — don't duplicate it.
+	if ( false !== strpos( (string) $content, '<!-- wp:blog-pro/faq' ) ) {
+		return $content;
+	}
+
+	$items = blogpro_faq_extract_group( $content );
+	if ( ! $items ) {
+		$items = blogpro_faq_extract_details( $content );
+	}
+	$items = blogpro_faq_dedupe_items( $items );
+	if ( ! $items ) {
+		return $content;
+	}
+
+	$GLOBALS['blogpro_faqpage_emitted'] = true;
+	$entities = array();
+	foreach ( $items as $it ) {
+		$entities[] = array(
+			'@type'          => 'Question',
+			'name'           => $it['question'],
+			'acceptedAnswer' => array(
+				'@type' => 'Answer',
+				'text'  => $it['answer'],
+			),
+		);
+	}
+	$script = '<script type="application/ld+json">' . wp_json_encode( array(
+		'@context'   => 'https://schema.org',
+		'@type'      => 'FAQPage',
+		'mainEntity' => $entities,
+	), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ) . '</script>';
+
+	return $content . "\n" . $script;
+}
+add_filter( 'the_content', 'blogpro_faq_legacy_schema_filter', 25 );
+
+/**
  * Keep the metabox save handler in sync: never auto-append a block when
  * the content already has one. (Used as a shared helper; the save handler
  * in blocks/class-blogpro-block.php applies the same inline check.)
@@ -190,7 +244,7 @@ function blogpro_faq_dedupe_items( $items ) {
 	$seen = array();
 	$out  = array();
 	foreach ( $items as $it ) {
-		$key = isset( $it['question'] ) ? mb_strtolower( trim( $it['question'] ) ) : '';
+		$key = isset( $it['question'] ) && is_scalar( $it['question'] ) ? mb_strtolower( trim( (string) $it['question'] ) ) : '';
 		if ( '' === $key || isset( $seen[ $key ] ) ) {
 			continue;
 		}
@@ -435,7 +489,7 @@ function blogpro_faq_consolidate_blocks( $content ) {
 	foreach ( $blocks as $blk ) {
 		$items = ( is_array( $blk[2] ) && ! empty( $blk[2]['items'] ) && is_array( $blk[2]['items'] ) ) ? $blk[2]['items'] : array();
 		foreach ( $items as $it ) {
-			$key = isset( $it['question'] ) ? mb_strtolower( trim( $it['question'] ) ) : '';
+			$key = isset( $it['question'] ) && is_scalar( $it['question'] ) ? mb_strtolower( trim( (string) $it['question'] ) ) : '';
 			if ( '' === $key || isset( $seen[ $key ] ) ) {
 				continue;
 			}

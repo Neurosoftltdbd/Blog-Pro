@@ -1120,6 +1120,7 @@ function blogpro_seo_metabox_render( $post ) {
 	}
 	?>
 	<div class="bpseo-meta">
+		<?php wp_nonce_field( 'blogpro_seo_focus_keyword', 'blogpro_seo_focus_nonce' ); ?>
 		<p style="margin:0 0 8px;">
 			<span class="bpseo-score <?php echo esc_attr( $cls ); ?>" style="display:inline-block;font-size:26px;font-weight:700;"><?php echo (int) $score; ?>/100</span>
 			<span style="color:#646970;font-size:12px;"><?php printf( esc_html( _n( '%d issue', '%d issues', $total, 'blog-pro' ) ), $total ); ?></span>
@@ -1160,6 +1161,12 @@ function blogpro_seo_metabox_render( $post ) {
 
 function blogpro_seo_metabox_save( $post_id ) {
 	if ( defined( 'DOING_AUTOSAVE' ) && DOING_AUTOSAVE ) {
+		return;
+	}
+	if ( wp_is_post_revision( $post_id ) || wp_is_post_autosave( $post_id ) ) {
+		return;
+	}
+	if ( ! isset( $_POST['blogpro_seo_focus_nonce'] ) || ! is_string( $_POST['blogpro_seo_focus_nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['blogpro_seo_focus_nonce'] ) ), 'blogpro_seo_focus_keyword' ) ) {
 		return;
 	}
 	if ( ! current_user_can( 'edit_post', $post_id ) ) {
@@ -1226,6 +1233,12 @@ function blogpro_seo_summary() {
 		'fields'         => 'ids',
 		'no_found_rows'  => true,
 	) );
+	// Prime post/meta caches so the per-post score/issue/title reads
+	// below are cache hits instead of one query per post.
+	if ( $ids ) {
+		_prime_post_caches( $ids );
+		update_meta_cache( 'post', $ids );
+	}
 	$out = array( 'posts' => count( $ids ), 'scored' => 0, 'average' => 0.0, 'ok' => 0, 'mid' => 0, 'bad' => 0, 'errors' => 0, 'warnings' => 0, 'worst' => array() );
 	$total = 0;
 	$rows  = array();

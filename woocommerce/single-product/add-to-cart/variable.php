@@ -7,7 +7,8 @@
  * (wcom-support). The variations table is restyled as a definition list
  * so attribute + value stack on phone screens without losing the
  * data-priority/order key columns.
- */
+  * @version 0.0.0-dev (unaudited against a specific WooCommerce release; bump after checking)
+*/
 if ( ! defined( 'ABSPATH' ) ) exit;
 
 global $product;

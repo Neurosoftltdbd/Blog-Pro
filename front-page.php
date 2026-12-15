@@ -45,7 +45,7 @@ get_header();
 <!--hero-->
 <section id="hero" class="w-full bg-white">
 	<h1 class="sr-only"><?php echo esc_html( get_bloginfo( 'name' ) ); ?></h1>
-	<div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-8 py-12 px-2 md:px-0">
+	<div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-8 py-12 px-4 md:px-0">
 		<!-- Left Side: Slider (5 latest posts) -->
 		<div class="lg:col-span-2 relative">
 			<?php
@@ -59,7 +59,7 @@ get_header();
 			?>
 			<div class="relative w-full h-60 md:h-125 overflow-hidden rounded-lg bg-gray-100" id="heroSlider">
 				<?php $slide_idx = 0; while ( $slider_query->have_posts() ) : $slider_query->the_post(); $is_active = $slide_idx === 0; ?>
-				<div class="slide absolute inset-0 w-full h-full opacity-0 z-1 transition-opacity duration-500 " style="opacity: <?php echo $is_active ? 1 : 0; ?>; z-index: <?php echo $is_active ? 2 : 1; ?>;">
+				<div class="slide absolute inset-0 w-full h-full opacity-0 z-1 transition-opacity duration-500 " style="opacity: <?php echo $is_active ? 1 : 0; ?>; z-index: <?php echo $is_active ? 2 : 1; ?>;"<?php echo $is_active ? '' : ' inert aria-hidden="true"'; ?>>
 					<?php if ( has_post_thumbnail() ) : ?>
 						<?php
 $img_attrs = array( 'class' => 'w-full h-full object-cover', 'sizes' => '(max-width: 1024px) 100vw, 66vw' );
@@ -67,7 +67,13 @@ if ( $slide_idx == 0 ) {
     $img_attrs['fetchpriority'] = 'high';
     $img_attrs['loading'] = 'eager';
 }
-echo blogpro_responsive_img( get_post_thumbnail_id(), $img_attrs );
+$slide_img_html = blogpro_responsive_img( get_post_thumbnail_id(), $img_attrs );
+// Defer non-first slides: lazy images inside the viewport still
+// download, so swap src/srcset to data-* and hydrate on activation.
+if ( $slide_idx > 0 ) {
+    $slide_img_html = str_replace( array( ' src="', ' srcset="' ), array( ' data-src="', ' data-srcset="' ), $slide_img_html );
+}
+echo $slide_img_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built by blogpro_responsive_img() with escaped attrs.
 ?>
 					<?php else : ?>
 						<div class="w-full h-full bg-linear-to-br from-indigo-100 to-purple-100"></div>
@@ -81,15 +87,16 @@ echo blogpro_responsive_img( get_post_thumbnail_id(), $img_attrs );
 				<?php $slide_idx++; endwhile; wp_reset_postdata(); ?>
 			</div>
 			<div class="flex gap-3 mt-5 justify-center">
-				<button id="prevSlide" aria-label="Previous Slide" class="w-10 h-10 rounded-full bg-white border border-gray-200 text-gray-700 hover:bg-indigo-600 hover:text-white hover:border-indigo-600 transition-all flex items-center justify-center shadow-sm cursor-pointer">&larr;</button>
-				<button id="nextSlide" aria-label="Next Slide" class="w-10 h-10 rounded-full bg-white border border-gray-200 text-gray-700 hover:bg-indigo-600 hover:text-white hover:border-indigo-600 transition-all flex items-center justify-center shadow-sm cursor-pointer">&rarr;</button>
+				<button id="prevSlide" aria-label="<?php esc_attr_e( 'Previous Slide', 'blog-pro' ); ?>" class="w-11 h-11 rounded-full bg-white border border-gray-200 text-gray-700 hover:bg-indigo-600 hover:text-white hover:border-indigo-600 transition-all flex items-center justify-center shadow-sm cursor-pointer"><span aria-hidden="true">&larr;</span></button>
+				<button id="pauseSlide" aria-label="<?php esc_attr_e( 'Pause', 'blog-pro' ); ?>" aria-pressed="false" data-pause-label="<?php esc_attr_e( 'Pause', 'blog-pro' ); ?>" data-play-label="<?php esc_attr_e( 'Play', 'blog-pro' ); ?>" class="w-11 h-11 rounded-full bg-white border border-gray-200 text-gray-700 hover:bg-indigo-600 hover:text-white hover:border-indigo-600 transition-all flex items-center justify-center shadow-sm cursor-pointer"><span aria-hidden="true" id="pauseSlideIcon">❚❚</span></button>
+				<button id="nextSlide" aria-label="<?php esc_attr_e( 'Next Slide', 'blog-pro' ); ?>" class="w-11 h-11 rounded-full bg-white border border-gray-200 text-gray-700 hover:bg-indigo-600 hover:text-white hover:border-indigo-600 transition-all flex items-center justify-center shadow-sm cursor-pointer"><span aria-hidden="true">&rarr;</span></button>
 			</div>
 			<?php endif; ?>
 		</div>
 
 		<!-- Right Side: List (5 latest posts) -->
 		<div class="lg:col-span-1">
-			<h3 class="text-xl font-bold text-gray-900 mb-6"><?php esc_html_e('Must Read', 'blog-pro'); ?></h3>
+			<h2 class="text-xl font-bold text-gray-900 mb-6"><?php esc_html_e('Must Read', 'blog-pro'); ?></h2>
 			<?php
 			$list_query = new WP_Query( array(
 				'post_type'      => 'post',
@@ -105,7 +112,7 @@ echo blogpro_responsive_img( get_post_thumbnail_id(), $img_attrs );
 				<li class="flex gap-4 items-start">
 					<a href="<?php the_permalink(); ?>" class="shrink-0 w-20 h-20 rounded-xl overflow-hidden bg-gray-100 block">
 						<?php if ( has_post_thumbnail() ) : ?>
-							<?php echo blogpro_responsive_img( get_post_thumbnail_id(), array( 'class' => 'w-full h-full object-cover hover:scale-105 transition-all easy-in-out duration-300', 'sizes' => '80px' ) ); ?>
+							<?php echo blogpro_responsive_img( get_post_thumbnail_id(), array( 'class' => 'w-full h-full object-cover hover:scale-105 transition-all ease-in-out duration-300', 'sizes' => '80px' ) ); ?>
 						<?php else : ?>
 							<div class="w-full h-full bg-gray-200"></div>
 						<?php endif; ?>
@@ -130,11 +137,11 @@ echo blogpro_responsive_img( get_post_thumbnail_id(), $img_attrs );
 	if ( $featured->have_posts() ) :
 	?>
 	<h2 class="text-2xl md:text-3xl font-bold text-gray-900 mt-16 mb-8"><?php esc_html_e( 'Featured Posts', 'blog-pro' ); ?></h2>
-	<div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+	<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
 		<?php while ( $featured->have_posts() ) : $featured->the_post(); ?>
 			<article <?php post_class( 'flex flex-col bg-white border border-gray-200 rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-shadow duration-300' ); ?>>
 				<a class="aspect-video bg-gray-100 block overflow-hidden" href="<?php the_permalink(); ?>" aria-hidden="true" tabindex="-1">
-					<?php if ( has_post_thumbnail() ) : echo blogpro_responsive_img( get_post_thumbnail_id(), array( 'alt' => esc_attr( get_the_title() ), 'class' => 'w-full h-full object-cover hover:scale-105 transition-all easy-in-out duration-300', 'sizes' => '(max-width: 768px) 100vw, 50vw' ) ); else : ?>
+					<?php if ( has_post_thumbnail() ) : echo blogpro_responsive_img( get_post_thumbnail_id(), array( 'alt' => '', 'class' => 'w-full h-full object-cover hover:scale-105 transition-all ease-in-out duration-300', 'sizes' => '(max-width: 767px) 100vw, 25vw' ) ); else : ?>
 						<div class="w-full h-full bg-gray-100"></div>
 					<?php endif; ?>
 				</a>
@@ -188,7 +195,7 @@ if ( $categories ) :
 				</a>
 			</h2>
 			<a href="<?php echo esc_url( get_category_link( $cat->term_id ) ); ?>" class="text-sm font-semibold text-indigo-600 hover:text-indigo-800 transition-colors no-underline">
-				<?php esc_html_e( 'View All →', 'blog-pro' ); ?>
+				<?php esc_html_e( 'View All', 'blog-pro' ); ?> <span aria-hidden="true">→</span><span class="sr-only"><?php printf( esc_html__( 'in %s', 'blog-pro' ), esc_html( $cat->name ) ); ?></span>
 			</a>
 		</div>
 		<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -196,7 +203,7 @@ if ( $categories ) :
 				<article <?php post_class( 'flex flex-col bg-white border border-gray-200 rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-shadow duration-300' ); ?>>
 					<a class="aspect-video bg-gray-100 block overflow-hidden" href="<?php the_permalink(); ?>" aria-hidden="true" tabindex="-1">
 						<?php if ( has_post_thumbnail() ) : ?>
-							<?php echo blogpro_responsive_img( get_post_thumbnail_id(), array( 'alt' => esc_attr( get_the_title() ), 'class' => 'w-full h-full object-cover hover:scale-105 transition-all easy-in-out duration-300', 'sizes' => '(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw' ) ); ?>
+							<?php echo blogpro_responsive_img( get_post_thumbnail_id(), array( 'alt' => '', 'class' => 'w-full h-full object-cover hover:scale-105 transition-all ease-in-out duration-300', 'sizes' => '(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw' ) ); ?>
 						<?php else : ?>
 							<div class="w-full h-full bg-gray-100"></div>
 						<?php endif; ?>
@@ -206,7 +213,7 @@ if ( $categories ) :
 						<h3 class="text-sm font-bold text-gray-900 leading-snug line-clamp-2"><a href="<?php the_permalink(); ?>" class="hover:text-indigo-600 transition-colors no-underline"><?php the_title(); ?></a></h3>
 						<p class="text-sm text-gray-600 mt-2 line-clamp-2 flex-1"><?php echo esc_html( wp_trim_words( get_the_excerpt(), 18 ) ); ?></p>
 						<div class="mt-3">
-							<a href="<?php the_permalink(); ?>" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 transition-colors no-underline"><?php esc_html_e( 'Read More', 'blog-pro' ); ?> →</a>
+							<a href="<?php the_permalink(); ?>" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 transition-colors no-underline"><?php esc_html_e( 'Read More', 'blog-pro' ); ?> <span aria-hidden="true">→</span><span class="sr-only"><?php printf( esc_html__( 'about “%s”', 'blog-pro' ), esc_html( get_the_title() ) ); ?></span></a>
 						</div>
 					</div>
 				</article>
@@ -225,8 +232,8 @@ echo $blogpro_cat_html; // phpcs:ignore WordPress.Security.EscapeOutput -- marku
 ?>
 </section>
 <div class="w-full text-center py-12">
-    <h3>
-		<a href="<?php echo esc_url( blogpro_posts_page_url() ); ?>" class="button-primary px-6 py-3 rounded-full font-semibold">Read All Posts</a>
-	</h3>
+    <p>
+		<a href="<?php echo esc_url( blogpro_posts_page_url() ); ?>" class="button-primary px-6 py-3 rounded-full font-semibold"><?php esc_html_e( 'Read All Posts', 'blog-pro' ); ?></a>
+	</p>
 </div>
 <?php get_footer(); ?>

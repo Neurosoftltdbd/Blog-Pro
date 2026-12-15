@@ -24,6 +24,10 @@ class BlogPro_Categories_Widget extends WP_Widget {
 		echo $args['before_title'] . esc_html( apply_filters( 'widget_title', $title, $instance, $this->id_base ) ) . $args['after_title']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 
 		if ( $dropdown ) {
+			// Capture the select, rewrite option values to full
+			// category URLs, and navigate on change (the stock
+			// dropdown alone does nothing when selected).
+			ob_start();
 			wp_dropdown_categories( array(
 				'name'            => 'blogpro-cat-dropdown',
 				'show_option_none' => __( 'Select a category…', 'blog-pro' ),
@@ -32,11 +36,23 @@ class BlogPro_Categories_Widget extends WP_Widget {
 				'show_count'      => $counts,
 				'hierarchical'    => true,
 			) );
+			$dropdown_html = ob_get_clean();
+			$dropdown_html = preg_replace_callback(
+				'/<option\s+value="([^"]+)"/',
+				function ( $m ) {
+					$term = get_term_by( 'slug', $m[1], 'category' );
+					return $term ? '<option value="' . esc_url( get_category_link( $term->term_id ) ) . '"' : $m[0];
+				},
+				$dropdown_html
+			);
+			$dropdown_html = str_replace( '<select', '<select onchange="if(this.value){window.location.href=this.value;}"', $dropdown_html );
+			echo $dropdown_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built by wp_dropdown_categories() with escaped options.
 		} else {
 			$limit  = isset( $instance['limit'] ) ? absint( $instance['limit'] ) : 10;
 			if ( $limit < 1 ) {
 				$limit = 10;
 			}
+			$limit = min( 100, $limit );
 			$cats = get_categories( array(
 				'orderby'    => 'count',
 				'order'      => 'DESC',
@@ -44,13 +60,13 @@ class BlogPro_Categories_Widget extends WP_Widget {
 				'number'     => $limit,
 			) );
 			if ( ! $cats ) {
-				echo '<p class="text-gray-50">' . esc_html__( 'No categories found.', 'blog-pro' ) . '</p>';
+				echo '<p>' . esc_html__( 'No categories found.', 'blog-pro' ) . '</p>';
 			} else {
 				?>
 				<ul class="space-y-2 list-none p-0 m-0">
 					<?php foreach ( $cats as $cat ) : ?>
 						<li>
-							<a href="<?php echo esc_url( get_category_link( $cat->term_id ) ); ?>" class="flex items-center justify-between gap-2 text-gray-50 hover:text-indigo-200 transition-colors no-underline py-1">
+							<a href="<?php echo esc_url( get_category_link( $cat->term_id ) ); ?>" class="flex items-center justify-between gap-2 hover:text-indigo-400 transition-colors no-underline py-1">
 								<span><?php echo esc_html( $cat->name ); ?></span>
 								<?php if ( $counts ) : ?>
 									<span class="shrink-0 text-xs font-semibold bg-indigo-50 text-indigo-600 px-2 py-0.5 rounded-full"><?php echo esc_html( number_format_i18n( $cat->count ) ); ?></span>
@@ -98,6 +114,7 @@ class BlogPro_Categories_Widget extends WP_Widget {
 		if ( $limit < 1 ) {
 			$limit = 10;
 		}
+		$limit = min( 100, $limit );
 		return array(
 			'title'    => sanitize_text_field( $new_instance['title'] ?? '' ),
 			'limit'    => $limit,

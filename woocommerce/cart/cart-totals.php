@@ -6,7 +6,8 @@
  * `woocommerce_cart_total` hooks fire through wc_cart_totals_*_html()
  * helpers, so the calculation markup is unchanged — only the table
  * chrome gets Tailwind.
- */
+  * @version 0.0.0-dev (unaudited against a specific WooCommerce release; bump after checking)
+*/
 if ( ! defined( 'ABSPATH' ) ) exit;
 
 ?>

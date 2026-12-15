@@ -525,18 +525,18 @@ function blogpro_wc_schema_organization() {
 		$org['sameAs'] = $same_as;
 	}
 
-	// Contact point from WooCommerce store address.
+	// Contact point from WooCommerce store address. Phone only:
+	// woocommerce_email is the store notification mailbox, not
+	// necessarily a public contact address, so it is not published
+	// in structured data (same policy as llms.txt).
 	$phone = get_option( 'woocommerce_phone_number', '' );
-	$email = get_option( 'woocommerce_email', '' );
-	if ( $phone || $email ) {
-		$contact = array(
+	if ( $phone ) {
+		$org['contactPoint'] = array(
 			'@type'             => 'ContactPoint',
 			'contactType'       => 'customer support',
 			'availableLanguage' => array( get_bloginfo( 'language' ) ),
+			'telephone'         => $phone,
 		);
-		if ( $phone ) $contact['telephone'] = $phone;
-		if ( $email ) $contact['email']     = $email;
-		$org['contactPoint'] = $contact;
 	}
 
 	// Only print if we actually added something beyond the bare @id.

@@ -4,7 +4,8 @@
  *
  * The class `woocommerce-info` is kept — WC's frontend JS uses it to
  * add a dismiss button and animate the notice out.
- */
+  * @version 0.0.0-dev (unaudited against a specific WooCommerce release; bump after checking)
+*/
 if ( ! defined( 'ABSPATH' ) ) exit;
 
 if ( ! $notices ) return;

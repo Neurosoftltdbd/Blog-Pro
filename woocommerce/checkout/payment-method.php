@@ -4,7 +4,8 @@
  *
  * The radio keeps its stock name/value/data attributes — WC checkout JS
  * reads payment_method to toggle the .payment_box below.
- */
+  * @version 0.0.0-dev (unaudited against a specific WooCommerce release; bump after checking)
+*/
 if ( ! defined( 'ABSPATH' ) ) exit;
 ?>
 <li class="wc_payment_method payment_method_<?php echo esc_attr( $gateway->id ); ?> block rounded-xl border border-gray-200 bg-white p-4 transition-colors hover:border-indigo-300 has-checked:border-indigo-500 has-checked:bg-indigo-50/40">

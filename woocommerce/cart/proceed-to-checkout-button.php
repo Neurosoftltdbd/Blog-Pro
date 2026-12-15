@@ -4,7 +4,8 @@
  *
  * Rendered by woocommerce_button_proceed_to_checkout() from the
  * woocommerce_proceed_to_checkout hook (priority 20).
- */
+  * @version 0.0.0-dev (unaudited against a specific WooCommerce release; bump after checking)
+*/
 if ( ! defined( 'ABSPATH' ) ) exit;
 ?>
 

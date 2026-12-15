@@ -8,7 +8,7 @@ if ( ! defined( 'ABSPATH' ) ) exit;
 function blogpro_handle_contact_form() {
 	if ( empty( $_POST['blogpro_contact_submit'] ) ) return;
 
-	if ( ! isset( $_POST['blogpro_contact_nonce'] ) || ! wp_verify_nonce( $_POST['blogpro_contact_nonce'], 'blogpro_contact' ) ) {
+	if ( ! isset( $_POST['blogpro_contact_nonce'] ) || ! is_string( $_POST['blogpro_contact_nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['blogpro_contact_nonce'] ) ), 'blogpro_contact' ) ) {
 		set_transient( 'blogpro_contact_status_' . blogpro_visitor_key(), 'error', 60 );
 		return;
 	}
@@ -60,6 +60,25 @@ function blogpro_handle_contact_form() {
 		return;
 	}
 
+	// Bound field lengths before storage/mail (anti-flood).
+	$name         = mb_substr( $name, 0, 100 );
+	$phone        = mb_substr( $phone, 0, 40 );
+	$service      = mb_substr( $service, 0, 100 );
+	$company      = mb_substr( $company, 0, 100 );
+	$budget       = mb_substr( $budget, 0, 100 );
+	$user_message = mb_substr( $user_message, 0, 5000 );
+
+	// Per-IP rate limit: the public nonce is fetchable by bots, so
+	// accepted submissions are capped per connection IP per hour.
+	$rate_key   = 'blogpro_contact_rl_' . md5( isset( $_SERVER['REMOTE_ADDR'] ) ? (string) $_SERVER['REMOTE_ADDR'] : 'anon' );
+	$rate_limit = (int) apply_filters( 'blogpro_contact_rate_limit', 5 );
+	$sent       = (int) get_transient( $rate_key );
+	if ( $sent >= max( 1, $rate_limit ) ) {
+		set_transient( 'blogpro_contact_status_' . blogpro_visitor_key(), 'error', 60 );
+		return;
+	}
+	set_transient( $rate_key, $sent + 1, HOUR_IN_SECONDS );
+
 	$is_quote   = ( ! empty( $service ) || ! empty( $budget ) || ! empty( $_POST['is_quotation'] ) );
 	$lead_type  = $is_quote ? 'Quotation Request' : 'Contact Message';
 
@@ -108,7 +127,7 @@ function blogpro_handle_contact_form() {
 	if ( $service ) $body .= "Service: $service\n";
 	if ( $budget )  $body .= "Package / Budget: $budget\n";
 	$body   .= "\nMessage / Requirements:\n$user_message";
-	$headers = array( 'Reply-To: ' . $name . ' <' . $email . '>' );
+	$headers = array( 'Reply-To: <' . $email . '>' );
 
 	// Best-effort email notification
 	wp_mail( $to, $subject, $body, $headers );

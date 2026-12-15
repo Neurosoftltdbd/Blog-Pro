@@ -4,7 +4,8 @@
  *
  * Keeps .woocommerce-result-count + role="status" (screen readers
  * announce the filtered total after a re-render).
- */
+  * @version 0.0.0-dev (unaudited against a specific WooCommerce release; bump after checking)
+*/
 if ( ! defined( 'ABSPATH' ) ) exit;
 ?>
 <p class="woocommerce-result-count text-sm text-gray-500 m-0" role="status" aria-relevant="all" <?php echo ( empty( $orderedby ) || 1 === intval( $total ) ) ? '' : 'data-is-sorted-by="true"'; ?>>

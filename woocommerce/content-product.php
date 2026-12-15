@@ -27,7 +27,8 @@
  * NOTE: blogpro_responsive_img() always emits the attachment's
  * intrinsic width/height (the CSS w-full h-full overrides display
  * size) — extra width/height args would be ignored, so don't add them.
- */
+  * @version 0.0.0-dev (unaudited against a specific WooCommerce release; bump after checking)
+*/
 if ( ! defined( 'ABSPATH' ) ) exit;
 
 global $product;

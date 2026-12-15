@@ -302,7 +302,9 @@ function blogpro_remove_orphan_images( $dry_run = false ) {
 /* Handler for the "Cleanup Orphans" button. Accepts dry_run=1 for a preview. */
 function blogpro_ajax_cleanup_orphans() {
 	check_ajax_referer( 'blogpro_optimize_images', 'nonce' );
-	if ( ! current_user_can( 'upload_files' ) ) wp_send_json_error( 'forbidden', 403 );
+	// Deleting files site-wide needs manage_options, not upload_files:
+	// the shared page nonce is localized for upload_files users too.
+	if ( ! current_user_can( 'manage_options' ) ) wp_send_json_error( 'forbidden', 403 );
 
 	$dry_run = ! empty( $_POST['dry_run'] );
 	$stats   = blogpro_remove_orphan_images( $dry_run );

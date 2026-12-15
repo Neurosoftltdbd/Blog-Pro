@@ -116,14 +116,26 @@
 				cleanupStatus.style.display = 'block';
 				cleanupStatus.textContent = 'Scanning uploads directory for orphaned files…';
 
-				postForm( 'blogpro_cleanup_orphans' ).then( function ( res ) {
-					cleanupBtn.disabled = false;
-					cleanupBtn.textContent = 'Cleanup Orphans';
-					if ( res.success ) {
-						cleanupStatus.textContent = res.data.message;
-					} else {
+				// Dry-run preview first; only delete after confirmation.
+				postForm( 'blogpro_cleanup_orphans', { dry_run: 1 } ).then( function ( res ) {
+					if ( ! res.success ) {
+						cleanupBtn.disabled = false;
+						cleanupBtn.textContent = 'Cleanup Orphans';
 						cleanupStatus.textContent = 'Cleanup failed. Please try again.';
+						return null;
 					}
+					cleanupStatus.textContent = res.data.message;
+					if ( ! res.data.removed || ! window.confirm( 'Permanently delete the orphaned files from the preview above? This cannot be undone.' ) ) {
+						cleanupBtn.disabled = false;
+						cleanupBtn.textContent = 'Cleanup Orphans';
+						return null;
+					}
+					cleanupBtn.textContent = 'Cleaning…';
+					return postForm( 'blogpro_cleanup_orphans' ).then( function ( res2 ) {
+						cleanupBtn.disabled = false;
+						cleanupBtn.textContent = 'Cleanup Orphans';
+						cleanupStatus.textContent = res2 && res2.success ? res2.data.message : 'Cleanup failed. Please try again.';
+					} );
 				} ).catch( function () {
 					cleanupBtn.disabled = false;
 					cleanupBtn.textContent = 'Cleanup Orphans';

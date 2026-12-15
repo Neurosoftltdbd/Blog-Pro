@@ -6,7 +6,8 @@
  * in wcom-support.php, so it reuses the /shop/ responsive grid and the
  * content-product.php cards (which render images via
  * blogpro_responsive_img()).
- */
+  * @version 0.0.0-dev (unaudited against a specific WooCommerce release; bump after checking)
+*/
 if ( ! defined( 'ABSPATH' ) ) exit;
 
 if ( ! $related_products ) return;

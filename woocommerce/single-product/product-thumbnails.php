@@ -4,7 +4,8 @@
  *
  * Each thumbnail uses blogpro_responsive_img() for WebP srcset.
  * Classes + data-* attrs kept for flexslider/zoom/photoswipe JS.
- */
+  * @version 0.0.0-dev (unaudited against a specific WooCommerce release; bump after checking)
+*/
 if ( ! defined( 'ABSPATH' ) ) exit;
 
 global $product;

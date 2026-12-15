@@ -52,6 +52,9 @@ function blogpro_llm_md( $text ) {
  * meta description > trimmed body. Never raw block markup.
  */
 function blogpro_llm_summary( $post ) {
+	if ( post_password_required( $post ) ) {
+		return '';
+	}
 	if ( function_exists( 'blogpro_takeaways_for_post' ) ) {
 		$takeaways = blogpro_takeaways_for_post( $post->ID );
 		if ( $takeaways ) {
@@ -80,7 +83,7 @@ function blogpro_llm_build() {
 	if ( $site_desc ) {
 		$output .= "> {$site_desc}\n\n";
 	}
-	$latest = get_posts( array( 'posts_per_page' => 1, 'orderby' => 'modified', 'order' => 'DESC', 'post_status' => 'publish' ) );
+	$latest = get_posts( array( 'posts_per_page' => 1, 'orderby' => 'modified', 'order' => 'DESC', 'post_status' => 'publish', 'has_password' => false ) );
 	$output .= "> Language: " . get_bloginfo( 'language' ) . "\n";
 	$output .= "> Sitemap: " . home_url( '/sitemap.xml' ) . "\n";
 	if ( $latest ) {
@@ -106,6 +109,7 @@ function blogpro_llm_build() {
 				'category'       => $cat->term_id,
 				'posts_per_page' => $per_cat,
 				'post_status'    => 'publish',
+				'has_password'   => false,
 				'orderby'        => 'modified',
 				'post__not_in'   => $seen_ids,
 			) );
@@ -135,6 +139,7 @@ function blogpro_llm_build() {
 		'posts_per_page'   => $per_cat,
 		'orderby'          => 'modified',
 		'post_status'      => 'publish',
+		'has_password'     => false,
 	) ) : array();
 	if ( $loose_posts ) {
 		$output .= "## More Posts\n";
@@ -259,3 +264,6 @@ add_action( 'delete_category', 'blogpro_llm_invalidate' );
 add_action( 'created_category', 'blogpro_llm_invalidate' );
 add_action( 'customize_save_after', 'blogpro_llm_invalidate' );
 add_action( 'switch_theme', 'blogpro_llm_invalidate' );
+// Author bios/names appear in the file; bust on profile changes too.
+add_action( 'profile_update', 'blogpro_llm_invalidate' );
+add_action( 'edit_user', 'blogpro_llm_invalidate' );

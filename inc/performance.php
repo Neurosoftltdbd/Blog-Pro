@@ -38,15 +38,21 @@ function blogpro_no_self_pingbacks( &$links ) {
 }
 add_action( 'pre_ping', 'blogpro_no_self_pingbacks' );
 
-/* 4. Remove querystring version args from static assets — better proxy/CDN caching. */
-function blogpro_remove_asset_versioning( $src ) {
+/* 4. Remove querystring version args from static assets — better proxy/CDN caching.
+ * Theme-owned (blogpro-*) assets are exempt: their filenames are fixed,
+ * so stripping ver would strand returning visitors on stale JS/CSS for
+ * the immutable-cache lifetime. Their versions are meaningful. */
+function blogpro_remove_asset_versioning( $src, $handle = '' ) {
+	if ( 0 === strpos( (string) $handle, 'blogpro-' ) ) {
+		return $src;
+	}
 	if ( false !== strpos( $src, 'ver=' ) ) {
 		$src = remove_query_arg( 'ver', $src );
 	}
 	return $src;
 }
-add_filter( 'style_loader_src', 'blogpro_remove_asset_versioning', 9999 );
-add_filter( 'script_loader_src', 'blogpro_remove_asset_versioning', 9999 );
+add_filter( 'style_loader_src', 'blogpro_remove_asset_versioning', 9999, 2 );
+add_filter( 'script_loader_src', 'blogpro_remove_asset_versioning', 9999, 2 );
 
 /* 5. Dequeue block-library / global-styles CSS injected by core on classic themes
       that don't use full-site editing — this theme ships its own compact CSS. */
@@ -71,8 +77,9 @@ function blogpro_resource_hints() {
 	if ( is_singular() && has_post_thumbnail() ) {
 		$webp = blogpro_webp_sources( get_post_thumbnail_id() );
 		if ( $webp ) {
-			// Must match the sizes attribute in single.php.
-			$sizes = '(max-width: 896px) calc(100vw - 2rem), 896px';
+			// Must match the sizes attribute in single.php exactly,
+			// or the browser fetches a second LCP candidate.
+			$sizes = '(max-width: 820px) calc(100vw - 2rem), 665px';
 			echo '<link rel="preload" as="image" href="' . $webp['src'] . '"'
 				. ' imagesrcset="' . esc_attr( $webp['srcset'] ) . '" imagesizes="' . esc_attr( $sizes ) . '"'
 				. ' fetchpriority="high">' . "\n";
@@ -153,6 +160,44 @@ function blogpro_speculation_rules() {
 	if ( is_admin() || is_user_logged_in() ) {
 		return;
 	}
+	$exclude = array(
+		'/wp-admin/*',
+		'/wp-login.php*',
+		'/xmlrpc.php*',
+		'/wp-cron.php*',
+		'/*\\?*preview*',
+		'/*\\?*action=*',
+		'/*\\?s=*',
+		'/*replytocom=*',
+		'/*feed*',
+		'/blogpro-img/*',
+		'/wp-json/*',
+		'/*add-to-cart=*',
+		'/*.pdf',
+		'/*.jpg',
+		'/*.jpeg',
+		'/*.png',
+		'/*.gif',
+		'/*.webp',
+		'/*.svg',
+		'/*.zip',
+	);
+	// Cart/checkout/account slugs are configurable — exclude the
+	// actual WooCommerce page paths when WooCommerce is active
+	// instead of assuming the defaults.
+	if ( function_exists( 'wc_get_page_permalink' ) ) {
+		foreach ( array( 'cart', 'checkout', 'my-account' ) as $wc_page ) {
+			$wc_url = wc_get_page_permalink( $wc_page );
+			if ( $wc_url ) {
+				$exclude[] = wp_parse_url( $wc_url, PHP_URL_PATH ) . '*';
+			}
+		}
+	} else {
+		$exclude[] = '/cart/*';
+		$exclude[] = '/checkout/*';
+		$exclude[] = '/my-account/*';
+	}
+
 	$rules = array(
 		'prerender' => array(
 			array(
@@ -161,19 +206,7 @@ function blogpro_speculation_rules() {
 						array( 'href_matches' => '/*' ),
 						array(
 							'not' => array(
-								'href_matches' => array(
-									'/wp-admin/*',
-									'/wp-login.php*',
-									'/*\\?*preview*',
-									'/*\\?*action=*',
-									'/*feed*',
-									'/cart/*',
-									'/checkout/*',
-									'/my-account/*',
-									'/blogpro-img/*',
-									'/wp-json/*',
-									'/*add-to-cart=*',
-								),
+								'href_matches' => $exclude,
 							),
 						),
 					),
@@ -232,6 +265,7 @@ if ( ! function_exists( 'blogpro_posts_page_url' ) ) {
 if ( ! function_exists( 'blogpro_home_category_cache_bust' ) ) {
 	function blogpro_home_category_cache_bust() {
 		delete_transient( 'blogpro_home_category_html' );
+		delete_transient( 'blogpro_home_featured_ids' );
 	}
 	add_action( 'save_post', 'blogpro_home_category_cache_bust' );
 	add_action( 'deleted_post', 'blogpro_home_category_cache_bust' );

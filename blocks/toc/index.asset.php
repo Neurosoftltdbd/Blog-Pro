@@ -6,5 +6,5 @@ return array(
 		'wp-i18n',
 		'wp-block-editor',
 	),
-	'version'      => BLOGPRO_VERSION,
+	'version'      => defined( 'BLOGPRO_VERSION' ) ? BLOGPRO_VERSION : '1.0.0',
 );

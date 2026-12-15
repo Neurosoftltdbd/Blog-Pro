@@ -1,4 +1,5 @@
 <?php
+if ( ! defined( 'ABSPATH' ) ) exit;
 require BLOGPRO_DIR . '/inc/performance.php';   // speed optimizations
 require BLOGPRO_DIR . '/inc/page-cache.php';     // full-page file cache (no plugin)
 require BLOGPRO_DIR . '/inc/seo-meta.php';       // dynamic meta tags
@@ -17,7 +18,7 @@ require BLOGPRO_DIR . '/inc/social-share.php';   // social share networks + sett
 require BLOGPRO_DIR . '/inc/contact-form.php';   // no-plugin contact form handler
 require BLOGPRO_DIR . '/inc/htaccess.php';       // writes caching rules into .htaccess on activation
 require BLOGPRO_DIR . '/inc/video-optimisation.php'; // video playback robustness + VideoObject schema
-require BLOGPRO_DIR . '/inc/admin-tools.php';    // bulk-optimize images uploaded before theme activation
+if ( is_admin() ) require BLOGPRO_DIR . '/inc/admin-tools.php'; // admin/AJAX-only module    // bulk-optimize images uploaded before theme activation
 require BLOGPRO_DIR . '/inc/llms.php';    // serve dynamic llms.txt
 require BLOGPRO_DIR . '/inc/web-mcp-schema.php'; // WebMCP tool schemas
 require BLOGPRO_DIR . '/inc/class-blogpro-nav-walker.php'; // Dropdown menu walker
@@ -32,12 +33,12 @@ require BLOGPRO_DIR . '/inc/entity-links.php'; // social profile URLs (sameAs) +
 require BLOGPRO_DIR . '/inc/faq-optimisation.php'; // avoids duplicate FAQ output
 require BLOGPRO_DIR . '/inc/analytics.php';    // visitor analytics engine (storage, REST beacon, geo)
 require BLOGPRO_DIR . '/inc/seo-checker.php';    // automated on-page SEO auditor (Blog Pro → SEO Checker)
-require BLOGPRO_DIR . '/inc/index-tracker.php';  // Search, GEO, AI & Citation indexing tracker
+if ( is_admin() ) require BLOGPRO_DIR . '/inc/index-tracker.php';  // Search, GEO, AI & Citation indexing tracker (admin/AJAX only)
 require BLOGPRO_DIR . '/inc/indexing-request.php'; // Search, GE & AI indexing notifications
 require BLOGPRO_DIR . '/inc/analytics-dashboard.php'; // Blog Pro → Analytics dashboard
 require BLOGPRO_DIR . '/admin/class-blogpro-admin-menu.php'; // branded dashboard sidebar
 require BLOGPRO_DIR . '/inc/adsterra.php'; // Adsterra ads management & section placements
-require BLOGPRO_DIR . '/inc/link-checker.php'; // internal & external link checker + dashboard page
+if ( is_admin() ) require BLOGPRO_DIR . '/inc/link-checker.php'; // internal & external link checker + dashboard page (admin/AJAX only)
 
 
 // WooCommerce integration if active

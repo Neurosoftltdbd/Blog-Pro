@@ -83,11 +83,17 @@
 
   /* Desktop dropdown menu styles */
   .primary-nav .group .sub-menu {
-    @apply absolute top-full left-0 mt-1 w-56 origin-top-right rounded-md bg-white shadow-lg ring-1 ring-black/5 focus:outline-none opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50;
+    @apply absolute top-full left-0 mt-1 w-56 origin-top-right rounded-md bg-white shadow-lg ring-1 ring-black/5 focus:outline-none opacity-0 invisible group-hover:opacity-100 group-hover:visible group-focus-within:opacity-100 group-focus-within:visible transition-all duration-200 z-50;
   }
 
   .primary-nav .sub-menu a {
     @apply block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100;
+  }
+
+  /* Current page indication (walker also sets aria-current). */
+  .primary-nav .current-menu-item > a,
+  .mobile-nav .current-menu-item > a {
+    @apply font-bold underline underline-offset-4;
   }
 
   /* Mobile menu dropdown styles */
@@ -152,6 +158,71 @@
   .wp-block-embed {
     @apply w-full my-6;
   }
+
+  /* Comment pagination (core the_comments_pagination classes). */
+  .comment-navigation .nav-links {
+    @apply flex items-center justify-center gap-1.5 text-sm;
+  }
+  .comment-navigation .nav-links a,
+  .comment-navigation .nav-links span.current {
+    @apply inline-flex items-center justify-center min-w-10 h-10 px-3 rounded-xl font-medium text-gray-700 no-underline;
+  }
+  .comment-navigation .nav-links a:hover {
+    @apply bg-indigo-50 text-indigo-700;
+  }
+  .comment-navigation .nav-links span.current {
+    @apply bg-indigo-600 text-white;
+  }
+
+  /* Jump targets clear the sticky 60px header. */
+  .comment[id],
+  #respond,
+  .bp-faq details[id] {
+    scroll-margin-top: 6.5rem;
+  }
+}
+
+@layer utilities {
+  /* Rightmost desktop dropdowns open leftward so they stay in the
+     viewport (utilities layer beats the walker's left-0 utility). */
+  .primary-nav li.group:last-child .sub-menu {
+    left: auto;
+    right: 0;
+  }
+
+  /* Global-styles preset utilities, reimplemented because core CSS
+     is excluded site-wide: block alignment + WP default palette.
+     (Table-cell alignment lives in .entry-content below.) */
+  .has-text-align-center { text-align: center; }
+  .has-text-align-right { text-align: right; }
+  .has-text-align-left { text-align: left; }
+  .has-small-font-size { font-size: 0.8125rem; }
+  .has-medium-font-size { font-size: 1.25rem; }
+  .has-large-font-size { font-size: 2.25rem; }
+  .has-x-large-font-size { font-size: 2.625rem; }
+  .has-xx-large-font-size { font-size: 3rem; }
+  .has-black-color { color: #000; }
+  .has-black-background-color { background-color: #000; }
+  .has-white-color { color: #fff; }
+  .has-white-background-color { background-color: #fff; }
+  .has-vivid-red-color { color: #cf2e2e; }
+  .has-vivid-red-background-color { background-color: #cf2e2e; }
+  .has-vivid-orange-color { color: #ff6900; }
+  .has-vivid-orange-background-color { background-color: #ff6900; }
+  .has-vivid-amber-color { color: #fcb900; }
+  .has-vivid-amber-background-color { background-color: #fcb900; }
+  .has-light-green-color { color: #7bdcb5; }
+  .has-light-green-background-color { background-color: #7bdcb5; }
+  .has-vivid-green-color { color: #00d084; }
+  .has-vivid-green-background-color { background-color: #00d084; }
+  .has-pale-cyan-blue-color { color: #8ed0ff; }
+  .has-pale-cyan-blue-background-color { background-color: #8ed0ff; }
+  .has-vivid-cyan-blue-color { color: #0693e3; }
+  .has-vivid-cyan-blue-background-color { background-color: #0693e3; }
+  .has-vivid-purple-color { color: #9b51e0; }
+  .has-vivid-purple-background-color { background-color: #9b51e0; }
+  .has-cyan-bluish-gray-color { color: #abb8c3; }
+  .has-cyan-bluish-gray-background-color { background-color: #abb8c3; }
 }
 
 /* Post/page body typography and rich block fields. Shared by single.php and page.php. */
@@ -813,13 +884,79 @@
     }
     .wp-block-gallery,
     .blocks-gallery-grid {
-      @apply grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 my-8;
+      @apply grid grid-cols-2 gap-4 my-8;
+    }
+    /* Editor column counts (core classes) at >=640px; 2 cols on phones. */
+    @media (min-width: 640px) {
+      .wp-block-gallery.has-n-columns-1 { @apply grid-cols-1; }
+      .wp-block-gallery.has-n-columns-2 { @apply grid-cols-2; }
+      .wp-block-gallery.has-n-columns-3 { @apply grid-cols-3; }
+      .wp-block-gallery.has-n-columns-4 { @apply grid-cols-4; }
+      .wp-block-gallery.has-n-columns-5 { @apply grid-cols-5; }
+      .wp-block-gallery.has-n-columns-6 { @apply grid-cols-6; }
+      .wp-block-gallery.has-n-columns-7 { @apply grid-cols-7; }
+      .wp-block-gallery.has-n-columns-8 { @apply grid-cols-8; }
     }
     .wp-block-gallery figure {
       @apply my-0;
     }
     .wp-block-gallery img {
-      @apply rounded-xl shadow-sm aspect-square object-cover w-full;
+      @apply rounded-xl shadow-sm w-full;
+    }
+    /* Cropping is opt-in (is-crop), as in the editor. */
+    .wp-block-gallery.is-crop img {
+      @apply aspect-square object-cover;
+    }
+
+    /* Media & Text: two-column grid (editor inline template wins). */
+    .wp-block-media-text {
+      @apply grid md:grid-cols-2 gap-6 items-center my-8;
+    }
+    .wp-block-media-text .wp-block-media-text__media img {
+      @apply w-full h-auto rounded-xl;
+    }
+    .wp-block-media-text.is-stacked-on-mobile {
+      @apply grid-cols-1;
+    }
+
+    /* Social Links: icon row, not a bulleted list. */
+    .wp-block-social-links {
+      @apply flex flex-wrap items-center gap-2 list-none pl-0 my-6;
+    }
+    .wp-block-social-links li {
+      @apply my-0 pl-0;
+    }
+    .wp-block-social-links svg {
+      width: 1em;
+      height: 1em;
+    }
+
+    /* Search block: input + button on one row. */
+    .wp-block-search__inside-wrapper {
+      @apply flex gap-2 w-full;
+    }
+    .wp-block-search__input {
+      @apply flex-1 min-w-0;
+    }
+    .wp-block-search__button {
+      @apply shrink-0;
+    }
+
+    /* Buttons container: flex row with editor justification. */
+    .wp-block-buttons {
+      @apply flex flex-wrap gap-3 my-6;
+    }
+    .wp-block-buttons .wp-block-button {
+      @apply m-0;
+    }
+    .wp-block-buttons.is-content-justification-center {
+      justify-content: center;
+    }
+    .wp-block-buttons.is-content-justification-right {
+      justify-content: flex-end;
+    }
+    .wp-block-buttons.is-content-justification-space-between {
+      justify-content: space-between;
     }
     video {
       @apply w-full rounded-2xl shadow-sm my-6 bg-black overflow-hidden;
@@ -873,13 +1010,28 @@
       aspect-ratio: 2 / 3;
     }
     .wp-block-cover {
-      @apply rounded-2xl my-8 overflow-hidden min-h-75 flex items-center justify-center p-8 text-white;
+      @apply relative rounded-2xl my-8 overflow-hidden min-h-75 flex items-center justify-center p-8 text-white;
     }
     .wp-block-cover h2 {
       @apply text-white border-0 pb-0 mt-0;
     }
     .wp-block-cover p {
       @apply text-white;
+    }
+    .wp-block-cover__background,
+    .wp-block-cover img.wp-block-cover__background,
+    .wp-block-cover video.wp-block-cover__background {
+      @apply absolute inset-0 w-full h-full object-cover;
+    }
+    .wp-block-cover__inner-container {
+      @apply relative z-10 w-full max-w-3xl;
+    }
+    .wp-block-cover.is-light {
+      @apply text-slate-900;
+    }
+    .wp-block-cover.is-light h2,
+    .wp-block-cover.is-light p {
+      @apply text-slate-900;
     }
 
     /* Accordions & Details — exclude .bp-faq which manages its own accordion styles */
@@ -921,8 +1073,19 @@
     .wp-block-columns {
       @apply my-8 flex flex-col md:flex-row gap-6 md:gap-8;
     }
+    /* Editor choice: don't stack on mobile. */
+    .wp-block-columns.is-not-stacked-on-mobile {
+      @apply flex-row;
+    }
     .wp-block-column {
       @apply flex-1 min-w-0;
+    }
+    /* Core resets the editor's inline flex-basis on stacked mobile
+       layouts (the % basis is a width in row direction only). */
+    @media (max-width: 781px) {
+      .wp-block-columns:not(.is-not-stacked-on-mobile) .wp-block-column {
+        flex-basis: 100% !important;
+      }
     }
     .wp-block-group {
       @apply my-8;
@@ -930,6 +1093,14 @@
     .wp-block-separator,
     hr {
       @apply my-12 border-0 h-px bg-linear-to-r from-transparent via-slate-300 to-transparent;
+    }
+    .wp-block-separator.is-style-dots {
+      @apply h-auto bg-none border-0 text-center;
+    }
+    .wp-block-separator.is-style-dots::before {
+      content: "•••";
+      letter-spacing: 0.5em;
+      color: var(--color-slate-400);
     }
     .wp-block-spacer {
       @apply my-4;
@@ -1023,5 +1194,19 @@
     .wp-block-footnotes {
       @apply text-sm text-slate-500 border-t border-slate-200 pt-6 mt-12 space-y-2;
     }
+  }
+}
+
+/* Reduced motion: kill transitions/animations site-wide (unlayered
+   so it beats utility transitions). JS smooth-scrolls check
+   matchMedia separately (toc view.js, front-slider.js). */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

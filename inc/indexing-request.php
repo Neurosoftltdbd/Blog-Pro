@@ -138,6 +138,7 @@ function blogpro_ir_feed_hub_link() {
 		return;
 	}
 	echo '<atom:link rel="hub" href="https://pubsubhubbub.appspot.com/" />' . "\n";
+	echo '<atom:link rel="hub" href="https://pubsubhubbub.superfeedr.com/" />' . "\n";
 }
 add_action( 'rss2_head', 'blogpro_ir_feed_hub_link' );
 
@@ -147,6 +148,7 @@ function blogpro_ir_atom_hub_link() {
 		return;
 	}
 	echo '<link rel="hub" href="https://pubsubhubbub.appspot.com/" />' . "\n";
+	echo '<link rel="hub" href="https://pubsubhubbub.superfeedr.com/" />' . "\n";
 }
 add_action( 'atom_head', 'blogpro_ir_atom_hub_link' );
 
@@ -169,6 +171,12 @@ function blogpro_ir_is_local_environment() {
  */
 function blogpro_ir_submit_indexnow( $urls, $force_local = false ) {
 	$urls = array_values( array_unique( array_filter( array_map( 'esc_url_raw', (array) $urls ) ) ) );
+	// IndexNow requires URLs on the key host — drop anything off-host
+	// (manual submissions included) instead of sending doomed URLs.
+	$home_host = strtolower( (string) wp_parse_url( home_url(), PHP_URL_HOST ) );
+	$urls      = array_values( array_filter( $urls, function ( $u ) use ( $home_host ) {
+		return '' !== $home_host && strtolower( (string) wp_parse_url( $u, PHP_URL_HOST ) ) === $home_host;
+	} ) );
 	if ( empty( $urls ) ) {
 		return array( 'ok' => false, 'code' => 0, 'message' => __( 'No valid URLs provided.', 'blog-pro' ) );
 	}
@@ -357,6 +365,11 @@ function blogpro_ir_notify_for_post( $post_id, $manual = false ) {
 	// Also notify category archive URLs so hubs update alongside the post.
 	if ( 'post' === $post->post_type ) {
 		foreach ( wp_get_post_categories( $post_id ) as $cid ) {
+			// Thin category archives (<=1 post) are noindexed — don't submit them.
+			$term = get_term( $cid );
+			if ( ! $term || is_wp_error( $term ) || ( isset( $term->count ) && (int) $term->count <= 1 ) ) {
+				continue;
+			}
 			$clink = get_category_link( $cid );
 			if ( $clink && ! is_wp_error( $clink ) ) {
 				$urls[] = $clink;
@@ -380,7 +393,11 @@ function blogpro_ir_notify_for_post( $post_id, $manual = false ) {
 	}
 	blogpro_ir_notify_webhooks( $urls, $post_id );
 
-	update_post_meta( $post_id, '_blogpro_last_index_ping', time() );
+	// Stamp the cooldown only on an accepted ping — stamping failures
+	// would suppress legitimate retries for the next 10 minutes.
+	if ( $any_ok ) {
+		update_post_meta( $post_id, '_blogpro_last_index_ping', time() );
+	}
 
 	return array(
 		'ok'      => $any_ok,

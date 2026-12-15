@@ -36,8 +36,12 @@ function blogpro_scan_templates() {
         return $found;
     }
 
-    // Match both .php and .html files
+    // Match both .php and .html files (GLOB_BRACE is unavailable on
+    // some Windows builds — fall back to two plain globs there).
     $files = glob( $dir . '*.{php,html}', GLOB_BRACE );
+    if ( false === $files ) {
+        $files = array_merge( (array) glob( $dir . '*.php' ), (array) glob( $dir . '*.html' ) );
+    }
 
     if ( empty( $files ) ) {
         return $found;
@@ -96,6 +100,16 @@ function blogpro_template_include( $original_template ) {
     if ( ! file_exists( $abs_path ) ) {
         return $original_template; // let WP handle the 404
     }
+
+    // Containment: the selected slug must resolve inside templates/.
+    // (Core validates _wp_page_template on normal save paths, but a
+    // poisoned/legacy meta value must never include arbitrary files.)
+    $templates_dir = realpath( get_template_directory() . '/templates' );
+    $real_path     = realpath( $abs_path );
+    if ( ! $templates_dir || ! $real_path || strpos( wp_normalize_path( $real_path ), wp_normalize_path( $templates_dir ) . '/' ) !== 0 ) {
+        return $original_template;
+    }
+    $abs_path = $real_path;
 
     $ext = strtolower( pathinfo( $abs_path, PATHINFO_EXTENSION ) );
 

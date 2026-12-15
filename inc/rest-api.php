@@ -242,7 +242,9 @@ function blogpro_register_rest_routes() {
 			'tag'             => array( 'default' => '', 'sanitize_callback' => 'sanitize_text_field' ),
 			'search'          => array( 'default' => '', 'sanitize_callback' => 'sanitize_text_field' ),
 			'slug'            => array( 'default' => '', 'sanitize_callback' => 'sanitize_title' ),
-			'include_content' => array( 'default' => true, 'sanitize_callback' => 'rest_sanitize_boolean' ),
+			// Content is opt-in: rendering full HTML for up to 50 posts
+			// per anonymous request is a CPU amplifier.
+			'include_content' => array( 'default' => false, 'sanitize_callback' => 'rest_sanitize_boolean' ),
 		),
 		'callback' => function ( $request ) {
 			$page            = max( 1, (int) $request['page'] );
@@ -306,7 +308,7 @@ function blogpro_register_rest_routes() {
 		'methods'             => 'GET',
 		'permission_callback' => '__return_true',
 		'args'                => array(
-			'include_content' => array( 'default' => true, 'sanitize_callback' => 'rest_sanitize_boolean' ),
+			'include_content' => array( 'default' => false, 'sanitize_callback' => 'rest_sanitize_boolean' ),
 		),
 		'callback'            => function ( $request ) {
 			$include_content = (bool) $request['include_content'];
@@ -388,7 +390,8 @@ add_action( 'rest_api_init', 'blogpro_register_rest_routes' );
    any CDN/reverse proxy, harmless otherwise). */
 add_filter( 'rest_post_dispatch', function ( $response, $server, $request ) {
 	if (
-		'GET' === $request->get_method()
+		$response instanceof WP_REST_Response
+		&& 'GET' === $request->get_method()
 		&& 0 === strpos( $request->get_route(), '/blogpro/v1/' )
 		&& 200 === $response->get_status()
 		&& ! is_user_logged_in()
@@ -398,12 +401,12 @@ add_filter( 'rest_post_dispatch', function ( $response, $server, $request ) {
 	return $response;
 }, 10, 3 );
 
-/* Output pure HTML/UTF-8 in /blogpro/v1/ JSON responses instead of
-   \u003C...\u003E hex-escaped tags and \/ escaped slashes. */
+/* Unescape slashes/unicode in /blogpro/v1/ JSON responses, but keep
+   core's JSON_HEX_* escaping: consumers decoding JSON see identical
+   strings, while the payload stays safe to embed in HTML/script. */
 add_filter( 'rest_json_encode_options', function ( $options, $request ) {
 	if ( $request instanceof WP_REST_Request && 0 === strpos( $request->get_route(), '/blogpro/v1/' ) ) {
-		$options &= ~( JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT );
-		$options |= JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE;
+		$options |= JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE;
 	}
 	return $options;
 }, 999, 2 );
@@ -425,7 +428,7 @@ add_filter( 'rest_pre_serve_request', function ( $served, $result, $request, $se
 				'headers' => $result->get_headers(),
 			);
 		}
-		$flags = JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE;
+		$flags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE;
 		if ( defined( 'JSON_PRETTY_PRINT' ) && isset( $_GET['_pretty'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 			$flags |= JSON_PRETTY_PRINT;
 		}

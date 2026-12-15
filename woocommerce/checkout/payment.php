@@ -4,7 +4,8 @@
  *
  * The order button is rendered through the woocommerce_order_button_html
  * filter (see wcom-support.php) so its Tailwind classes stay in one place.
- */
+  * @version 0.0.0-dev (unaudited against a specific WooCommerce release; bump after checking)
+*/
 if ( ! defined( 'ABSPATH' ) ) exit;
 
 if ( ! wp_doing_ajax() ) {

@@ -4,7 +4,8 @@
  *
  * When the product is on sale, a "Save X%" chip is appended next to
  * the price. The .price class is kept (WC + plugins target it).
- */
+  * @version 0.0.0-dev (unaudited against a specific WooCommerce release; bump after checking)
+*/
 if ( ! defined( 'ABSPATH' ) ) exit;
 
 global $product;

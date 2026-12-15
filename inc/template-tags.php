@@ -2,15 +2,24 @@
 if ( ! defined( 'ABSPATH' ) ) exit;
 
 function blogpro_reading_time( $post_id = null ) {
+	static $cache = array();
 	$post_id = $post_id ?: get_the_ID();
-	$content = get_post_field( 'post_content', $post_id );
-	$words   = str_word_count( wp_strip_all_tags( $content ) );
-	$minutes = max( 1, (int) ceil( $words / 200 ) );
-	return sprintf( _n( '%d min read', '%d min read', $minutes, 'blog-pro' ), $minutes );
+	if ( ! isset( $cache[ $post_id ] ) ) {
+		$content = get_post_field( 'post_content', $post_id );
+		$words   = str_word_count( wp_strip_all_tags( $content ) );
+		$minutes = max( 1, (int) ceil( $words / 200 ) );
+		$cache[ $post_id ] = sprintf( _n( '%d min read', '%d min read', $minutes, 'blog-pro' ), $minutes );
+	}
+	return $cache[ $post_id ];
 }
 
 function blogpro_posted_on() {
-	echo '<span class="text-gray-500 text-sm">' . esc_html( get_the_modified_date() ) . '</span>';
+	$published = get_the_date( 'c' );
+	$modified  = get_the_modified_date( 'c' );
+	echo '<span class="text-gray-500 text-sm"><time datetime="' . esc_attr( $published ) . '">' . esc_html( get_the_date() ) . '</time></span>';
+	if ( $modified !== $published ) {
+		echo ' &#10625; <span class="text-gray-500 text-sm">' . esc_html__( 'Updated', 'blog-pro' ) . ' <time datetime="' . esc_attr( $modified ) . '">' . esc_html( get_the_modified_date() ) . '</time></span>';
+	}
 	echo ' &#10625; <span class="text-gray-500 text-sm">' . esc_html( blogpro_reading_time() ) . '</span>';
 	echo ' &#10625; <span class="text-gray-500 text-sm">' . esc_html__( 'By', 'blog-pro' ) . ' <a href="' . esc_url( get_author_posts_url( get_the_author_meta( 'ID' ) ) ) . '" class="text-indigo-600 hover:text-indigo-800 font-medium no-underline">' . esc_html( get_the_author() ) . '</a></span>';
 	$categories = get_the_category();
@@ -39,7 +48,7 @@ function blogpro_post_nav() {
 
 	if ( $prev_post instanceof WP_Post ) {
 		echo '<a href="' . esc_url( get_permalink( $prev_post ) ) . '" rel="prev" class="' . $link_class . '">'
-			. '<span class="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-gray-500 mb-1">&larr; ' . esc_html__( 'Previous', 'blog-pro' ) . '</span>'
+			. '<span class="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-gray-500 mb-1"><span aria-hidden="true">&larr;</span> ' . esc_html__( 'Previous', 'blog-pro' ) . '</span>'
 			. '<span class="block font-bold text-gray-900 leading-snug line-clamp-2 group-hover:text-indigo-600 transition-colors">' . esc_html( get_the_title( $prev_post ) ) . '</span>'
 			. '</a>';
 	} else {
@@ -48,7 +57,7 @@ function blogpro_post_nav() {
 
 	if ( $next_post instanceof WP_Post ) {
 		echo '<a href="' . esc_url( get_permalink( $next_post ) ) . '" rel="next" class="' . $link_class . '">'
-			. '<span class="flex items-center justify-end gap-1.5 text-xs font-semibold uppercase tracking-wide text-gray-500 mb-1">' . esc_html__( 'Next', 'blog-pro' ) . ' &rarr;</span>'
+			. '<span class="flex items-center justify-end gap-1.5 text-xs font-semibold uppercase tracking-wide text-gray-500 mb-1">' . esc_html__( 'Next', 'blog-pro' ) . ' <span aria-hidden="true">&rarr;</span></span>'
 			. '<span class="block text-right font-bold text-gray-900 leading-snug line-clamp-2 group-hover:text-indigo-600 transition-colors">' . esc_html( get_the_title( $next_post ) ) . '</span>'
 			. '</a>';
 	}
@@ -90,7 +99,7 @@ function blogpro_pagination() {
 		$out .= blogpro_pagination_item( $raw );
 	}
 
-	echo '<nav class="bp-pg-nav py-12" aria-label="' . esc_attr__( 'Posts pagination', 'blog-pro' ) . '><span class="bp-pg-status" aria-hidden="true">'
+	echo '<nav class="bp-pg-nav py-12" aria-label="' . esc_attr__( 'Posts pagination', 'blog-pro' ) . '"><span class="bp-pg-status">'
 		. sprintf( esc_html__( 'Page %1$d of %2$d', 'blog-pro' ), $page, $total )
 		. '</span>' . $out . '</nav>';
 }
@@ -113,7 +122,7 @@ function blogpro_pagination_item( $raw ) {
 	// Current page — not a link, so aria-current + label do the job.
 	if ( preg_match( '/class=["\'][^"\']*\bcurrent\b/', $raw ) ) {
 		preg_match( '/>([^<]*)</', $raw, $n );
-		$num = (int) $n[1];
+		$num = isset( $n[1] ) ? (int) $n[1] : 0;
 		return '<span class="bp-pg bp-pg--num bp-pg--current" aria-current="page" aria-label="'
 			. esc_attr( sprintf( __( 'Page %d', 'blog-pro' ), $num ) ) . '">'
 			. esc_html( $num ) . '</span>';
@@ -208,37 +217,96 @@ if ( ! function_exists( 'blogpro_comment_markup' ) ) {
 	}
 }
 
-function blogpro_breadcrumbs() {
-	if ( is_front_page() ) return;
-	echo '<nav class="flex items-center flex-wrap gap-2 text-sm text-gray-500 mb-8 [&_a]:text-indigo-600 [&_a]:hover:text-indigo-800 [&_a]:font-medium [&_a]:no-underline [&_span]:text-gray-700" aria-label="' . esc_attr__( 'Breadcrumb', 'blog-pro' ) . '"><a href="' . esc_url( home_url( '/' ) ) . '">' . esc_html__( 'Home', 'blog-pro' ) . '</a>';
+/**
+ * Shared breadcrumb trail — single source for the visible nav and
+ * the BreadcrumbList schema so the two can never diverge.
+ *
+ * @return array[] Items: label, url ('' for the current page).
+ */
+function blogpro_breadcrumb_trail() {
+	if ( is_front_page() ) {
+		return array();
+	}
+	$trail = array( array( 'label' => __( 'Home', 'blog-pro' ), 'url' => home_url( '/' ) ) );
+
 	if ( is_singular( 'post' ) ) {
 		$cats = get_the_category();
 		if ( ! empty( $cats ) ) {
-			echo ' > <a href="' . esc_url( get_category_link( $cats[0]->term_id ) ) . '">' . esc_html( $cats[0]->name ) . '</a>';
+			$trail[] = array( 'label' => $cats[0]->name, 'url' => get_category_link( $cats[0]->term_id ) );
 		}
-		// echo ' > <span>' . esc_html( get_the_title() ) . '</span>';
+		$trail[] = array( 'label' => get_the_title(), 'url' => '' );
 	} elseif ( is_page() ) {
-		echo ' > <span>' . esc_html( get_the_title() ) . '</span>';
+		foreach ( array_reverse( get_post_ancestors( get_queried_object_id() ) ) as $ancestor_id ) {
+			$trail[] = array( 'label' => get_the_title( $ancestor_id ), 'url' => get_permalink( $ancestor_id ) );
+		}
+		$trail[] = array( 'label' => get_the_title(), 'url' => '' );
 	} elseif ( is_category() || is_tag() || is_tax() ) {
-		echo ' > <span>' . esc_html( single_term_title( '', false ) ) . '</span>';
+		$trail[] = array( 'label' => single_term_title( '', false ), 'url' => '' );
+	} elseif ( is_author() ) {
+		$trail[] = array( 'label' => get_the_author(), 'url' => '' );
+	} elseif ( is_home() ) {
+		$posts_page_id = (int) get_option( 'page_for_posts' );
+		$trail[]       = array( 'label' => $posts_page_id ? get_the_title( $posts_page_id ) : __( 'Blog', 'blog-pro' ), 'url' => '' );
+	} elseif ( is_date() ) {
+		$trail[] = array( 'label' => get_the_archive_title(), 'url' => '' );
+	} elseif ( is_search() ) {
+		$trail[] = array( 'label' => sprintf( __( 'Search results for "%s"', 'blog-pro' ), get_search_query() ), 'url' => '' );
+	} elseif ( is_404() ) {
+		$trail[] = array( 'label' => __( 'Page not found', 'blog-pro' ), 'url' => '' );
 	}
-	echo '</nav>';
+
+	return $trail;
+}
+
+function blogpro_breadcrumbs() {
+	$trail = blogpro_breadcrumb_trail();
+	if ( count( $trail ) < 2 ) {
+		return;
+	}
+	echo '<nav class="text-sm text-gray-500 my-2 [&_a]:text-indigo-600 [&_a]:hover:text-indigo-800 [&_a]:font-medium [&_a]:no-underline [&_span]:text-gray-700" aria-label="' . esc_attr__( 'Breadcrumb', 'blog-pro' ) . '"><ol class="flex items-center flex-wrap gap-2">';
+	$last = count( $trail ) - 1;
+	foreach ( $trail as $i => $crumb ) {
+		if ( $i > 0 ) {
+			echo '<li aria-hidden="true" class="text-gray-400">&gt;</li>';
+		}
+		if ( $i === $last ) {
+			echo '<li><span aria-current="page">' . esc_html( $crumb['label'] ) . '</span></li>';
+		} else {
+			echo '<li><a href="' . esc_url( $crumb['url'] ) . '">' . esc_html( $crumb['label'] ) . '</a></li>';
+		}
+	}
+	echo '</ol></nav>';
 }
 
 function blogpro_featured_query( $limit = 4 ) {
-	$q = new WP_Query( array(
+	// Transient-cached ID list: on a miss this runs the featured query
+	// (plus the uncached fallback query when nothing is tagged, which
+	// previously ran on every front-page render). Busted on save_post
+	// via blogpro_home_category_cache_bust() in inc/performance.php.
+	$ids = get_transient( 'blogpro_home_featured_ids' );
+	if ( false === $ids || ! is_array( $ids ) ) {
+		$q = new WP_Query( array(
+			'post_type'      => 'post',
+			'posts_per_page' => $limit,
+			'tag'            => 'featured',
+			'no_found_rows'  => true,
+			'orderby'        => 'date',
+			'order'          => 'DESC',
+		) );
+		if ( ! $q->have_posts() ) {
+			// Fallback: most recent posts if nothing is tagged "featured" yet.
+			$q = new WP_Query( array( 'post_type' => 'post', 'posts_per_page' => $limit, 'no_found_rows' => true, 'orderby'        => 'date','order' => 'DESC', ) );
+		}
+		set_transient( 'blogpro_home_featured_ids', wp_list_pluck( $q->posts, 'ID' ), HOUR_IN_SECONDS );
+		return $q;
+	}
+	return new WP_Query( array(
 		'post_type'      => 'post',
 		'posts_per_page' => $limit,
-		'tag'            => 'featured',
+		'post__in'       => $ids,
+		'orderby'        => 'post__in',
 		'no_found_rows'  => true,
-		'orderby'        => 'date',
-		'order'          => 'DESC',
 	) );
-	if ( ! $q->have_posts() ) {
-		// Fallback: most recent posts if nothing is tagged "featured" yet.
-		$q = new WP_Query( array( 'post_type' => 'post', 'posts_per_page' => $limit, 'no_found_rows' => true, 'orderby'        => 'date','order' => 'DESC', ) );
-	}
-	return $q;
 }
 
 // Social share moved to inc/social-share.php (networks registry + admin settings).

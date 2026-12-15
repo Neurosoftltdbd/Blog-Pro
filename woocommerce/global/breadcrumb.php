@@ -11,7 +11,8 @@
  * @see woocommerce_breadcrumb()
  * @var array $breadcrumb
  * @var string $delimiter
- */
+  * @version 0.0.0-dev (unaudited against a specific WooCommerce release; bump after checking)
+*/
 if ( ! defined( 'ABSPATH' ) ) exit;
 
 if ( empty( $breadcrumb ) ) return;

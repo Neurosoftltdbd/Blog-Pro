@@ -6,7 +6,8 @@
  * the <input> (WC AJAX + plugins read them); the +/- buttons are wired
  * by the vanilla JS in wcom-support.php. Falls back to a plain number
  * input with no JS (buttons just do nothing).
- */
+  * @version 0.0.0-dev (unaudited against a specific WooCommerce release; bump after checking)
+*/
 if ( ! defined( 'ABSPATH' ) ) exit;
 
 /* translators: %s: Quantity. */

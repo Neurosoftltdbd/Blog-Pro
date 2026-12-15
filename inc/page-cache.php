@@ -4,13 +4,18 @@ if ( ! defined( 'ABSPATH' ) ) exit; // Exit if accessed directly
 /**
  * Full-page file cache. No plugin.
  *
- * Anonymous GET requests for singular posts, pages and the front page are
- * saved as HTML under wp-content/cache/blogpro-pages/. A cache hit is served
- * before WordPress loads its queries, so TTFB drops to the cost of one file read.
+ * Anonymous GET requests for singular posts, pages, the front page and
+ * archives are saved as HTML under wp-content/cache/blogpro-pages/. A
+ * cache hit is served before WordPress loads its queries, so TTFB drops
+ * to the cost of one file read.
  *
- * Cache is cleared when a post, page, term or comment changes, and on theme
- * switch. Logged-in users, POST requests, carts, forms and query-string
- * requests are never cached.
+ * Invalidation is lazy: flush() only touches a .dirty marker file, and
+ * serve() compares each file's mtime to it — a flush therefore costs
+ * one stat per hit and rebuilds happen per-URL on next visit instead of
+ * a stampede after e.g. a spam comment. When a file is stale, one
+ * request rebuilds under a lock while others serve the stale copy for
+ * a grace window (single-flight). Logged-in users, POST requests,
+ * carts, forms and query-string requests are never cached.
  */
 
 define( 'BLOGPRO_PAGE_CACHE_TTL', HOUR_IN_SECONDS * 12 );
@@ -59,24 +64,88 @@ function blogpro_page_cache_allowed() {
 	return true;
 }
 
+/** Dirty-marker path for lazy invalidation (see blogpro_page_cache_flush). */
+function blogpro_page_cache_dirty_file() {
+	return blogpro_page_cache_dir() . '/.dirty';
+}
+
+/** A cache file is fresh when within TTL and newer than the dirty marker. */
+function blogpro_page_cache_is_fresh( $file ) {
+	$mtime = @filemtime( $file );
+	if ( ! $mtime || ( time() - $mtime ) > BLOGPRO_PAGE_CACHE_TTL ) {
+		return false;
+	}
+	$dirty = @filemtime( blogpro_page_cache_dirty_file() );
+	return ! $dirty || $mtime >= $dirty;
+}
+
+/**
+ * Try to become the single builder for a stale file. The lock is held
+ * until shutdown (store releases it earlier on success).
+ *
+ * @param string $file Cache file path.
+ * @return bool True when this request rebuilds.
+ */
+function blogpro_page_cache_try_lock( $file ) {
+	$lock_file = $file . '.lock';
+	$fh        = @fopen( $lock_file, 'c' );
+	if ( ! $fh ) {
+		return false;
+	}
+	if ( ! flock( $fh, LOCK_EX | LOCK_NB ) ) {
+		fclose( $fh );
+		return false;
+	}
+	$GLOBALS['blogpro_page_cache_lock'] = array( 'fh' => $fh, 'file' => $lock_file );
+	register_shutdown_function( 'blogpro_page_cache_release_lock' );
+	return true;
+}
+
+/** Release the builder lock (idempotent; also runs at shutdown). */
+function blogpro_page_cache_release_lock() {
+	if ( empty( $GLOBALS['blogpro_page_cache_lock'] ) ) {
+		return;
+	}
+	$lock = $GLOBALS['blogpro_page_cache_lock'];
+	$GLOBALS['blogpro_page_cache_lock'] = null;
+	@flock( $lock['fh'], LOCK_UN );
+	@fclose( $lock['fh'] );
+	@unlink( $lock['file'] );
+}
+
 /** Serve a cached page early and exit. Runs before WordPress queries anything. */
 function blogpro_page_cache_serve() {
 	if ( ! blogpro_page_cache_allowed() ) return;
 
 	$file = blogpro_page_cache_file();
-	if ( ! is_readable( $file ) || ( time() - filemtime( $file ) ) > BLOGPRO_PAGE_CACHE_TTL ) return;
+	if ( ! is_readable( $file ) ) return;
 
-	header( 'X-Blogpro-Cache: HIT' );
-	header( 'Cache-Control: public, max-age=300' );
-	readfile( $file );
-	exit;
+	if ( blogpro_page_cache_is_fresh( $file ) ) {
+		header( 'X-Blogpro-Cache: HIT' );
+		header( 'Cache-Control: public, max-age=300' );
+		readfile( $file );
+		exit;
+	}
+
+	// Stale: one request rebuilds under a lock; concurrent requests
+	// serve the stale copy for a grace window instead of stampeding.
+	if ( blogpro_page_cache_try_lock( $file ) ) {
+		return;
+	}
+	$age = time() - (int) @filemtime( $file );
+	if ( $age <= BLOGPRO_PAGE_CACHE_TTL + HOUR_IN_SECONDS ) {
+		header( 'X-Blogpro-Cache: STALE' );
+		header( 'Cache-Control: public, max-age=300' );
+		readfile( $file );
+		exit;
+	}
 }
 add_action( 'init', 'blogpro_page_cache_serve', 0 );
 
 /** Start capturing output for cacheable pages. */
 function blogpro_page_cache_start() {
 	if ( ! blogpro_page_cache_allowed() ) return;
-	if ( ! ( is_singular() || is_front_page() || is_home() ) ) return;
+	if ( ! ( is_singular() || is_front_page() || is_home() || ( is_archive() && ! is_search() ) ) ) return;
 	if ( 200 !== http_response_code() ) return;
 	if ( is_page_template( 'page-contact.php' ) || is_page( 'contact' ) ) return;
 	if ( function_exists( 'is_cart' ) && ( is_cart() || is_checkout() || is_account_page() ) ) return;
@@ -98,27 +167,83 @@ function blogpro_page_cache_store( $buffer ) {
 	$dir = blogpro_page_cache_dir();
 	if ( ! is_dir( $dir ) && ! wp_mkdir_p( $dir ) ) return $buffer;
 
+	// Keep cached HTML from being fetched directly, bypassing WP.
+	if ( ! file_exists( $dir . '/index.html' ) ) {
+		file_put_contents( $dir . '/index.html', '' );
+	}
+	if ( ! file_exists( $dir . '/.htaccess' ) ) {
+		file_put_contents( $dir . '/.htaccess', "<IfModule mod_authz_core.c>\nRequire all denied\n</IfModule>\n<IfModule !mod_authz_core.c>\nOrder allow,deny\nDeny from all\n</IfModule>\n" );
+	}
+
 	$file = blogpro_page_cache_file();
 	$tmp  = $file . '.' . uniqid( '', true ) . '.tmp';
 	if ( false !== file_put_contents( $tmp, $buffer ) ) {
 		rename( $tmp, $file ); // Atomic on same filesystem, so readers never see a partial file.
 	}
+
+	// Sweep tmp files orphaned by crashed writes (>1h old).
+	foreach ( glob( $dir . '/*.tmp' ) ?: array() as $stale_tmp ) {
+		if ( @filemtime( $stale_tmp ) && ( time() - filemtime( $stale_tmp ) ) > HOUR_IN_SECONDS ) {
+			@unlink( $stale_tmp );
+		}
+	}
+
+	blogpro_page_cache_release_lock();
+
 	return $buffer;
 }
 
-/** Clear the whole cache. Cheap and safe: the next visit rebuilds the page. */
+/**
+ * Invalidate lazily: touch the dirty marker instead of unlinking
+ * every file. Serve compares each file's mtime to the marker, so a
+ * flush costs one stat per hit and rebuilds happen per-URL on next
+ * visit (no stampede after a spam comment). Also sweeps stale tmp
+ * files. Latched per request — bulk imports touch it once.
+ */
 function blogpro_page_cache_flush() {
+	static $flushed = false;
+	if ( $flushed ) {
+		return;
+	}
+	$flushed = true;
+
 	$dir = blogpro_page_cache_dir();
 	if ( ! is_dir( $dir ) ) return;
-	foreach ( glob( $dir . '/*.html' ) ?: array() as $file ) {
-		@unlink( $file );
+	@touch( blogpro_page_cache_dirty_file() );
+	foreach ( glob( $dir . '/*.tmp' ) ?: array() as $tmp ) {
+		if ( @filemtime( $tmp ) && ( time() - filemtime( $tmp ) ) > HOUR_IN_SECONDS ) {
+			@unlink( $tmp );
+		}
 	}
 }
 add_action( 'save_post', 'blogpro_page_cache_flush' );
 add_action( 'deleted_post', 'blogpro_page_cache_flush' );
 add_action( 'edit_terms', 'blogpro_page_cache_flush' );
+add_action( 'created_term', 'blogpro_page_cache_flush' );
+add_action( 'delete_term', 'blogpro_page_cache_flush' );
+add_action( 'deleted_term', 'blogpro_page_cache_flush' );
 add_action( 'comment_post', 'blogpro_page_cache_flush' );
 add_action( 'wp_update_comment_count', 'blogpro_page_cache_flush' );
 add_action( 'switch_theme', 'blogpro_page_cache_flush' );
 add_action( 'update_option_sidebars_widgets', 'blogpro_page_cache_flush' );
 add_action( 'wp_update_nav_menu', 'blogpro_page_cache_flush' );
+add_action( 'add_attachment', 'blogpro_page_cache_flush' );
+add_action( 'edit_attachment', 'blogpro_page_cache_flush' );
+add_action( 'delete_attachment', 'blogpro_page_cache_flush' );
+add_action( 'profile_update', 'blogpro_page_cache_flush' );
+// Scheduled posts going live fire no save_post — transition covers it.
+add_action( 'transition_post_status', function ( $new_status, $old_status ) {
+	if ( 'publish' === $new_status || 'publish' === $old_status ) {
+		blogpro_page_cache_flush();
+	}
+}, 10, 2 );
+
+/** Flush when options that change permalinks/site identity/widgets change. */
+function blogpro_page_cache_flush_on_option( $option ) {
+	$relevant = array( 'permalink_structure', 'page_on_front', 'page_for_posts', 'show_on_front', 'template', 'stylesheet', 'siteurl', 'home', 'blog_public' );
+	if ( in_array( $option, $relevant, true ) || 0 === strpos( $option, 'theme_mods_' ) || 0 === strpos( $option, 'widget_' ) ) {
+		blogpro_page_cache_flush();
+	}
+}
+add_action( 'updated_option', 'blogpro_page_cache_flush_on_option' );
+add_action( 'added_option', 'blogpro_page_cache_flush_on_option' );

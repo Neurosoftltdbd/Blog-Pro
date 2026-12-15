@@ -4,7 +4,8 @@
  *
  * The grid comes from the woocommerce_product_loop_start/end filters
  * in wcom-support.php (same treatment as related.php).
- */
+  * @version 0.0.0-dev (unaudited against a specific WooCommerce release; bump after checking)
+*/
 if ( ! defined( 'ABSPATH' ) ) exit;
 
 if ( ! $upsells ) return;

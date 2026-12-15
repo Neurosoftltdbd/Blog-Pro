@@ -6,7 +6,8 @@
  * The .woocommerce-form-login class and #username/#password ids are kept —
  * WC's checkout JS slides this form open from the "Returning customer?"
  * notice, and the WP login handler reads those field names.
- */
+  * @version 0.0.0-dev (unaudited against a specific WooCommerce release; bump after checking)
+*/
 if ( ! defined( 'ABSPATH' ) ) exit;
 
 if ( is_user_logged_in() ) return;

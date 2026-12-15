@@ -13,7 +13,8 @@
  *   .wp-post-image                        — main image identifier
  *   data-columns                          — thumbnail column count
  *   data-thumb / data-large_image         — photoswipe/zoom data
- */
+  * @version 0.0.0-dev (unaudited against a specific WooCommerce release; bump after checking)
+*/
 if ( ! defined( 'ABSPATH' ) ) exit;
 
 global $product;

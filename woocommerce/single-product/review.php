@@ -4,7 +4,8 @@
  *
  * comment_class() + #comment-N ids are kept (WP comment threading +
  * the "awaiting approval" state target them).
- */
+  * @version 0.0.0-dev (unaudited against a specific WooCommerce release; bump after checking)
+*/
 if ( ! defined( 'ABSPATH' ) ) exit;
 ?>
 <li <?php comment_class( 'blogpro-review py-5 first:pt-0 last:pb-0' ); ?> id="li-comment-<?php comment_ID(); ?>">

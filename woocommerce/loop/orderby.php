@@ -6,7 +6,8 @@
  * preserved because the form includes all current query args
  * (via wc_query_string_form_fields). Keeping stock behavior means
  * no JS, and no AJAX-orderby breakage.
- */
+  * @version 0.0.0-dev (unaudited against a specific WooCommerce release; bump after checking)
+*/
 if ( ! defined( 'ABSPATH' ) ) exit;
 
 $id_suffix = wp_unique_id();

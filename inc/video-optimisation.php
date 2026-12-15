@@ -234,10 +234,17 @@ function blogpro_schema_videos( $graph ) {
 		return $graph;
 	}
 
-	// Attach as the article's subjectVideo + add standalone nodes.
+	// Emit each video once as a standalone node with an @id, and
+	// reference it from the BlogPosting instead of embedding a
+	// second duplicate copy inline.
+	$video_refs = array();
+	foreach ( $videos as $vi => $video ) {
+		$videos[ $vi ]['@id'] = home_url( '/' ) . '#video-' . ( $vi + 1 );
+		$video_refs[]        = array( '@id' => $videos[ $vi ]['@id'] );
+	}
 	foreach ( $graph as $i => $node ) {
 		if ( isset( $node['@type'] ) && 'BlogPosting' === $node['@type'] ) {
-			$graph[ $i ]['video'] = 1 === count( $videos ) ? $videos[0] : $videos;
+			$graph[ $i ]['video'] = 1 === count( $video_refs ) ? $video_refs[0] : $video_refs;
 			break;
 		}
 	}

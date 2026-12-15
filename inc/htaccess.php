@@ -55,7 +55,8 @@ function blogpro_htaccess_rules() {
 		"\tHeader set X-Content-Type-Options \"nosniff\"",
 		"\tHeader set Referrer-Policy \"strict-origin-when-cross-origin\"",
 		// Strict-Transport-Security: tells browsers to always use HTTPS for 1 year.
-		"\tHeader always set Strict-Transport-Security \"max-age=31536000; includeSubDomains; preload\" env=HTTPS",
+		// No preload: it is hard to walk back and can break HTTP-only subdomains.
+		"\tHeader always set Strict-Transport-Security \"max-age=31536000; includeSubDomains\" env=HTTPS",
 		// X-Frame-Options: prevents clickjacking and is a positive trust
 		// signal in Google's quality algorithms.
 		"\tHeader set X-Frame-Options \"SAMEORIGIN\"",
@@ -102,16 +103,25 @@ function blogpro_write_htaccess_rules() {
 	// call repeatedly — it replaces only the content between its own
 	// BEGIN/END marker comments, leaving everything else untouched.
 	if ( is_writable( dirname( $path ) ) && ( ! file_exists( $path ) || is_writable( $path ) ) ) {
-		insert_with_markers( $path, BLOGPRO_HTACCESS_MARKER, blogpro_htaccess_rules() );
+		if ( ! insert_with_markers( $path, BLOGPRO_HTACCESS_MARKER, blogpro_htaccess_rules() ) ) {
+			error_log( '[Blog Pro] Failed to write performance rules to ' . $path ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
+		}
 	}
 }
 
 function blogpro_remove_htaccess_rules() {
+	// Mirror the write path's server guard: never create an inert
+	// .htaccess on Nginx hosts.
+	if ( isset( $_SERVER['SERVER_SOFTWARE'] ) && stripos( $_SERVER['SERVER_SOFTWARE'], 'nginx' ) !== false ) {
+		return;
+	}
 	if ( ! function_exists( 'insert_with_markers' ) ) {
 		require_once ABSPATH . 'wp-admin/includes/misc.php';
 	}
 	$path = blogpro_get_htaccess_path();
 	if ( file_exists( $path ) && is_writable( $path ) ) {
-		insert_with_markers( $path, BLOGPRO_HTACCESS_MARKER, array() );
+		if ( ! insert_with_markers( $path, BLOGPRO_HTACCESS_MARKER, array() ) ) {
+			error_log( '[Blog Pro] Failed to remove performance rules from ' . $path ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
+		}
 	}
 }

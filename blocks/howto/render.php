@@ -32,8 +32,16 @@ if ( ! function_exists( 'blogpro_howto_human_duration' ) ) {
 $title     = isset( $attributes['title'] ) ? trim( (string) $attributes['title'] ) : '';
 $total     = isset( $attributes['totalTime'] ) ? trim( (string) $attributes['totalTime'] ) : '';
 $steps     = isset( $attributes['steps'] ) && is_array( $attributes['steps'] ) ? $attributes['steps'] : array();
-$steps     = array_values( array_filter( $steps, function ( $s ) {
-	return is_array( $s ) && '' !== trim( (string) ( isset( $s['name'] ) ? $s['name'] : '' ) );
+$steps     = array_values( array_filter( array_map( function ( $s ) {
+	if ( ! is_array( $s ) ) {
+		return null;
+	}
+	return array(
+		'name' => isset( $s['name'] ) && is_scalar( $s['name'] ) ? trim( (string) $s['name'] ) : '',
+		'text' => isset( $s['text'] ) && is_scalar( $s['text'] ) ? (string) $s['text'] : '',
+	);
+}, $steps ), function ( $s ) {
+	return null !== $s && '' !== $s['name'];
 } ) );
 
 if ( ! $steps ) {
@@ -75,7 +83,7 @@ if ( $total_valid ) {
 				<span class="w-8 h-8 rounded-lg bg-indigo-600 text-white flex items-center justify-center shrink-0" aria-hidden="true">
 					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4.5 h-4.5"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
 				</span>
-				<h2 id="bp-howto" class="text-2xl md:text-3xl font-bold text-gray-900 my-1 py-1 flex-1"><?php echo esc_html( $title ); ?></h2>
+				<h2 id="<?php echo esc_attr( wp_unique_id( 'bp-howto-' ) ); ?>" class="text-2xl md:text-3xl font-bold text-gray-900 my-1 py-1 flex-1"><?php echo esc_html( $title ); ?></h2>
 				<?php if ( $total_valid ) : ?>
 					<span class="text-sm font-semibold text-gray-600 bg-gray-100 px-3 py-1.5 rounded-full whitespace-nowrap">&#9201; <?php echo esc_html( blogpro_howto_human_duration( $total_valid ) ); ?></span>
 				<?php endif; ?>

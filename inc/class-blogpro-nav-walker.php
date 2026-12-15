@@ -14,7 +14,10 @@ class Blogpro_Nav_Walker extends Walker_Nav_Menu {
 	const SUBMENU_BASE_CLASSES = 'sub-menu';
 
 	/** Top-level (depth 0) submenus render as absolutely-positioned desktop dropdowns. */
-	const SUBMENU_DESKTOP_CLASSES = 'absolute top-full left-0 mt-1 w-fit origin-top-right rounded-md bg-white shadow-lg ring-1 ring-black/5 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50';
+	const SUBMENU_DESKTOP_CLASSES = 'absolute top-full left-0 mt-1 w-fit origin-top-right rounded-md bg-white shadow-lg ring-1 ring-black/5 opacity-0 invisible group-hover:opacity-100 group-hover:visible group-focus-within:opacity-100 group-focus-within:visible transition-all duration-200 z-50';
+
+	/** Pending submenu ID generated in start_el() and consumed by start_lvl(). */
+	private $pending_submenu_id = '';
 
 	/** Nested (depth > 0) submenus render inline, toggled via JS on mobile. */
 	const SUBMENU_NESTED_CLASSES = 'hidden w-full';
@@ -32,9 +35,20 @@ class Blogpro_Nav_Walker extends Walker_Nav_Menu {
         $is_mobile = ! empty( $args->is_mobile );
 
 		$classes  = self::SUBMENU_BASE_CLASSES . ' ';
-		$classes .= ( 0 === $depth ) ? self::SUBMENU_DESKTOP_CLASSES : self::SUBMENU_NESTED_CLASSES;
+		if ( $is_mobile ) {
+			// Mobile submenus are static blocks toggled by the
+			// .submenu-toggle button (JS toggles the hidden class).
+			$classes .= 'hidden w-full';
+		} elseif ( 0 === $depth ) {
+			$classes .= self::SUBMENU_DESKTOP_CLASSES;
+		} else {
+			$classes .= self::SUBMENU_NESTED_CLASSES;
+		}
 
-		$output .= sprintf( "\n%s<ul class=\"%s\">\n", $indent, esc_attr( $classes ) );
+		$submenu_id = $this->pending_submenu_id ? $this->pending_submenu_id : wp_unique_id( 'submenu-' );
+		$this->pending_submenu_id = '';
+
+		$output .= sprintf( "\n%s<ul id=\"%s\" class=\"%s\">\n", $indent, esc_attr( $submenu_id ), esc_attr( $classes ) );
 	}
 
 	/**
@@ -59,6 +73,9 @@ class Blogpro_Nav_Walker extends Walker_Nav_Menu {
 
 		if ( $has_children ) {
 			$li_classes[] = 'group relative';
+			// Pre-generate the submenu ID so the toggle button (built
+			// before start_lvl) can reference it via aria-controls.
+			$this->pending_submenu_id = wp_unique_id( 'submenu-' );
 		}
 
 		$class_names = join( ' ', apply_filters( 'nav_menu_css_class', array_filter( $li_classes ), $menu_item, $args, $depth ) );
@@ -93,7 +110,7 @@ class Blogpro_Nav_Walker extends Walker_Nav_Menu {
 		$markup .= $this->build_link( $menu_item, $args, $depth, $has_children, $title );
 
 		if ( $has_children ) {
-			$markup .= $this->build_mobile_toggle();
+			$markup .= $this->build_mobile_toggle( $this->pending_submenu_id );
 		}
 
 		$markup .= '</div>';
@@ -113,6 +130,10 @@ class Blogpro_Nav_Walker extends Walker_Nav_Menu {
 			'href'   => $menu_item->url ?: '',
 			'class'  => 'flex items-center',
 		);
+
+		if ( ! empty( $menu_item->current ) ) {
+			$atts['aria-current'] = 'page';
+		}
 
 		// A menu item whose title resolves to empty text (icon-only item,
 		// image link, etc.) has no discernible label — give the link an
@@ -146,8 +167,9 @@ class Blogpro_Nav_Walker extends Walker_Nav_Menu {
 	/**
 	 * Builds the mobile-only submenu toggle button (hidden on desktop).
 	 */
-	private function build_mobile_toggle() {
-		$button  = '<button class="submenu-toggle md:hidden p-2 ml-2 -mr-2" aria-expanded="false" aria-label="' . esc_attr__( 'Toggle submenu', 'blog-pro' ) . '">';
+	private function build_mobile_toggle( $controls_id = '' ) {
+		$controls = $controls_id ? ' aria-controls="' . esc_attr( $controls_id ) . '"' : '';
+		$button  = '<button class="submenu-toggle md:hidden p-2.5 ml-1 -mr-2.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500" aria-expanded="false"' . $controls . ' aria-label="' . esc_attr__( 'Toggle submenu', 'blog-pro' ) . '">';
 		$button .= $this->chevron_icon( 'h-5 w-5 text-gray-600' );
 		$button .= '</button>';
 

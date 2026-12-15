@@ -57,13 +57,13 @@ function blogpro_save_profile_photo( $user_id ) {
 	if ( empty( $_FILES['blogpro_photo_file']['name'] ) ) {
 		return;
 	}
-	if ( ! isset( $_POST['blogpro_profile_photo_nonce'] ) ) {
+	if ( ! isset( $_POST['blogpro_profile_photo_nonce'] ) || ! is_string( $_POST['blogpro_profile_photo_nonce'] ) ) {
 		return;
 	}
-	if ( ! wp_verify_nonce( $_POST['blogpro_profile_photo_nonce'], 'blogpro_profile_photo_' . $user_id ) ) {
+	if ( ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['blogpro_profile_photo_nonce'] ) ), 'blogpro_profile_photo_' . $user_id ) ) {
 		return;
 	}
-	if ( ! current_user_can( 'edit_user', $user_id ) ) {
+	if ( ! current_user_can( 'edit_user', $user_id ) || ! current_user_can( 'upload_files' ) ) {
 		return;
 	}
 
@@ -85,6 +85,13 @@ function blogpro_save_profile_photo( $user_id ) {
 		return;
 	}
 
+	// Profile photos are avatars: cap dimensions (removes the file again).
+	$image_size = @getimagesize( $upload['file'] );
+	if ( $image_size && ( (int) $image_size[0] > 2048 || (int) $image_size[1] > 2048 ) ) {
+		@unlink( $upload['file'] );
+		return;
+	}
+
 	$attachment_id = wp_insert_attachment( array(
 		'post_title'     => sanitize_file_name( $file['name'] ),
 		'post_mime_type' => $upload['type'],
@@ -99,6 +106,12 @@ function blogpro_save_profile_photo( $user_id ) {
 	$meta = wp_generate_attachment_metadata( $attachment_id, $upload['file'] );
 	if ( ! is_wp_error( $meta ) ) {
 		wp_update_attachment_metadata( $attachment_id, $meta );
+	}
+
+	// Trash the replaced photo so public orphan files do not pile up.
+	$previous_photo = (int) get_user_meta( $user_id, BLOGPRO_PROFILE_PHOTO_META_KEY, true );
+	if ( $previous_photo && $previous_photo !== (int) $attachment_id ) {
+		wp_trash_post( $previous_photo );
 	}
 
 	update_user_meta( $user_id, BLOGPRO_PROFILE_PHOTO_META_KEY, (int) $attachment_id );

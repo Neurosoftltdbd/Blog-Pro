@@ -5,7 +5,8 @@
  * The .star-rating wrapper class is kept (plugins target it).
  * The inner markup is the stock HTML; the SVG-styled variant lives
  * in the woocommerce_product_get_rating_html filter (wcom-support).
- */
+  * @version 0.0.0-dev (unaudited against a specific WooCommerce release; bump after checking)
+*/
 if ( ! defined( 'ABSPATH' ) ) exit;
 
 global $product;

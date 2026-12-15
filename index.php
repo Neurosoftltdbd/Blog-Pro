@@ -15,7 +15,8 @@ get_header();
 		} elseif ( is_author() ) {
 			printf( esc_html__( 'Posts by %s', 'blog-pro' ), esc_html( get_the_author() ) );
 		} else {
-			esc_html_e( 'Blog', 'blog-pro' );
+			$posts_page_id = (int) get_option( 'page_for_posts' );
+			echo $posts_page_id ? esc_html( get_the_title( $posts_page_id ) ) : esc_html__( 'Blog', 'blog-pro' );
 		}
 		?>
 		</h1>
@@ -23,12 +24,12 @@ get_header();
 
 	<?php if ( have_posts() ) : ?>
 	<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-		<?php while ( have_posts() ) : the_post(); ?>
+		<?php $blogpro_card_idx = 0; while ( have_posts() ) : the_post(); ?>
 		<article <?php post_class( 'flex flex-col bg-white border border-gray-200 rounded-2xl overflow-hidden shadow-sm hover:shadow-lg transition-all duration-300 hover:-translate-y-1' ); ?>>
 			<a class="aspect-video bg-gray-100 block overflow-hidden shrink-0" href="<?php the_permalink(); ?>" aria-hidden="true" tabindex="-1">
-				<?php if ( has_post_thumbnail() ) : echo blogpro_responsive_img( get_post_thumbnail_id(), array( 'alt' => esc_attr( get_the_title() ), 'class' => 'w-full h-full object-cover transform hover:scale-105 transition-transform duration-500', 'sizes' => '(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw' ) ); else : ?>
+				<?php if ( has_post_thumbnail() ) : $blogpro_img_args = array( 'alt' => '', 'class' => 'w-full h-full object-cover transform hover:scale-105 transition-transform duration-500', 'sizes' => '(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw' ); if ( 0 === $blogpro_card_idx ) { $blogpro_img_args['loading'] = 'eager'; } echo blogpro_responsive_img( get_post_thumbnail_id(), $blogpro_img_args ); else : ?>
 					<div class="w-full h-full bg-linear-to-br from-indigo-100 to-purple-100"></div>
-				<?php endif; ?>
+				<?php endif; $blogpro_card_idx++; ?>
 			</a>
 			<div class="flex flex-col flex-1 p-6">
 				<?php
@@ -47,7 +48,7 @@ get_header();
 
 				<div class="mt-auto pt-4">
 					<a href="<?php the_permalink(); ?>" class="inline-flex items-center gap-1.5 text-sm font-semibold text-indigo-600 hover:text-indigo-800 transition-colors no-underline">
-						<?php esc_html_e( 'Read more', 'blog-pro' ); ?>
+						<?php esc_html_e( 'Read more', 'blog-pro' ); ?> <span class="sr-only"><?php printf( esc_html__( 'about “%s”', 'blog-pro' ), esc_html( get_the_title() ) ); ?></span>
 						<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
 					</a>
 				</div>

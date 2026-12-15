@@ -16,10 +16,10 @@ function blogpro_register_footer_widgets() {
 			'name'          => sprintf( __( 'Footer Column %d', 'blog-pro' ), $i ),
 			'id'            => 'footer-' . $i,
 			'description'   => __( 'Widgets in this area will appear in the footer.', 'blog-pro' ),
-			'before_widget' => '<div class="footer-widget text-sm [&_p]:text-sm [&_ul]:text-sm [&_h4]:text-white [&_h4]:font-semibold [&_h4]:mb-4 [&_h4]:text-2xl [&_li:hover]:ps-1 [&_li:hover]:text-gray-400 [&_li]:transition-all [&_li]:easy-in-out [&_li]:duration-500">',
+			'before_widget' => '<div class="footer-widget text-sm [&_p]:text-sm [&_ul]:text-sm [&_h2]:text-white [&_h2]:font-semibold [&_h2]:mb-4 [&_h2]:text-2xl [&_li:hover]:ps-1 [&_li:hover]:text-gray-400 [&_li]:transition-all [&_li]:ease-in-out [&_li]:duration-500">',
 			'after_widget'  => '</div>',
-			'before_title'  => '<h4 class="text-white font-semibold mb-4">',
-			'after_title'   => '</h4>',
+			'before_title'  => '<h2 class="text-white font-semibold mb-4">',
+			'after_title'   => '</h2>',
 		) );
 	}
 }
@@ -34,7 +34,7 @@ function blogpro_footer_default_content( $column ) {
 	switch ( $column ) {
 		case 1:
 			?>
-			<h4 class="text-white font-semibold mb-4"><?php esc_html_e( 'About Us', 'blog-pro' ); ?></h4>
+			<h2 class="text-white font-semibold mb-4"><?php esc_html_e( 'About Us', 'blog-pro' ); ?></h2>
 			<p class="text-gray-400"><?php esc_html_e( 'We share insightful articles, tutorials and news on our blog. Stay connected for the latest updates from our team.', 'blog-pro' ); ?></p>
 			<?php
 			break;
@@ -44,8 +44,8 @@ function blogpro_footer_default_content( $column ) {
 				( new BlogPro_Categories_Widget() )->widget( array(
 					'before_widget' => '',
 					'after_widget'  => '',
-					'before_title'  => '<h4 class="text-white font-semibold mb-4">',
-					'after_title'   => '</h4>',
+					'before_title'  => '<h2 class="text-white font-semibold mb-4">',
+					'after_title'   => '</h2>',
 				), array(
 					'title'  => __( 'Categories', 'blog-pro' ),
 					'counts' => 10,
@@ -58,8 +58,8 @@ function blogpro_footer_default_content( $column ) {
 				( new BlogPro_Popular_Posts_Widget() )->widget( array(
 					'before_widget' => '',
 					'after_widget'  => '',
-					'before_title'  => '<h4 class="text-white font-semibold mb-4">',
-					'after_title'   => '</h4>',
+					'before_title'  => '<h2 class="text-white font-semibold mb-4">',
+					'after_title'   => '</h2>',
 				), array(
 					'title' => __( 'Popular Posts', 'blog-pro' ),
 					'count' => 5,
@@ -69,7 +69,7 @@ function blogpro_footer_default_content( $column ) {
 
 		case 4:
 			?>
-			<h4 class="text-white font-semibold mb-4"><?php esc_html_e( 'Address', 'blog-pro' ); ?></h4>
+			<h2 class="text-white font-semibold mb-4"><?php esc_html_e( 'Address', 'blog-pro' ); ?></h2>
 			<address class="not-italic text-gray-400">
 				<?php echo esc_html( get_bloginfo( 'name' ) ); ?><br>
 				<?php esc_html_e( '123 Main Street, City, Country', 'blog-pro' ); ?><br>

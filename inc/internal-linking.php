@@ -87,14 +87,24 @@ function blogpro_il_auto_rules( $post_id ) {
 	$titles = get_transient( 'blogpro_il_auto_titles' );
 
 	if ( false === $titles ) {
-		global $wpdb;
-		$rows = (array) $wpdb->get_results(
-			"SELECT ID, post_title FROM {$wpdb->posts} WHERE post_type = 'post' AND post_status = 'publish'",
-			OBJECT
-		);
+		// get_posts + primed post/meta caches: get_permalink() and
+		// get_the_title() below are then cache hits instead of one
+		// query per published post.
+		$post_ids = get_posts( array(
+			'post_type'      => 'post',
+			'post_status'    => 'publish',
+			'posts_per_page' => -1,
+			'fields'         => 'ids',
+			'no_found_rows'  => true,
+		) );
+		if ( $post_ids ) {
+			_prime_post_caches( $post_ids );
+			update_meta_cache( 'post', $post_ids );
+		}
 		$titles = array();
-		foreach ( $rows as $row ) {
-			$phrase = blogpro_il_normalize_phrase( $row->post_title );
+		foreach ( $post_ids as $pid ) {
+			$row_title = get_the_title( $pid );
+			$phrase    = blogpro_il_normalize_phrase( $row_title );
 			if ( ! $phrase ) {
 				continue;
 			}
@@ -104,9 +114,9 @@ function blogpro_il_auto_rules( $post_id ) {
 				continue;
 			}
 			$titles[] = array(
-				'id'     => (int) $row->ID,
-				'phrase' => $row->post_title,
-				'url'    => get_permalink( $row->ID ),
+				'id'     => (int) $pid,
+				'phrase' => $row_title,
+				'url'    => get_permalink( $pid ),
 			);
 		}
 		usort( $titles, function ( $a, $b ) {
@@ -238,10 +248,16 @@ function blogpro_il_expand_title_phrases( $rules ) {
  * @return string
  */
 function blogpro_il_normalize_phrase( $text ) {
-	$text = wp_strip_all_tags( (string) $text );
-	$text = html_entity_decode( $text, ENT_QUOTES, get_bloginfo( 'charset' ) );
-	$text = preg_replace( '/\s+/u', ' ', $text );
-	return mb_strtolower( trim( $text ) );
+	static $cache = array();
+	$text = (string) $text;
+	if ( isset( $cache[ $text ] ) ) {
+		return $cache[ $text ];
+	}
+	$clean = wp_strip_all_tags( $text );
+	$clean = html_entity_decode( $clean, ENT_QUOTES, get_bloginfo( 'charset' ) );
+	$clean = preg_replace( '/\s+/u', ' ', $clean );
+	$cache[ $text ] = mb_strtolower( trim( $clean ) );
+	return $cache[ $text ];
 }
 
 /**
@@ -251,7 +267,7 @@ function blogpro_il_normalize_phrase( $text ) {
  * @return string
  */
 function blogpro_internal_links( $content ) {
-	if ( '' === trim( (string) $content ) || is_admin() || ! in_the_loop() ) {
+	if ( '' === trim( (string) $content ) || is_admin() || ! is_singular() || ! in_the_loop() ) {
 		return $content;
 	}
 
@@ -310,38 +326,44 @@ add_filter( 'the_content', 'blogpro_internal_links', 15 );
 	// Legal = inside <p>…</p>, outside existing <a>, <code>, <pre>, <button>, <script>, <style>.
 	// All occurrences are collected (not just the first), so a phrase can anchor deep in the
 	// post rather than always at its first mention.
+	// Pre-normalize phrases once (not per segment), longest first so
+	// the batched alternation below prefers specific phrases.
+	$norm_rules = array();
+	foreach ( $rules as $r_idx => $rule ) {
+		$ph = blogpro_il_normalize_phrase( $rule['phrase'] );
+		if ( '' === $ph ) {
+			continue;
+		}
+		$norm_rules[] = array(
+			'r_idx'  => $r_idx,
+			'phrase' => $ph,
+			'url'    => $rule['url'],
+			'manual' => ! empty( $rule['manual'] ),
+		);
+	}
+	usort( $norm_rules, function ( $a, $b ) {
+		$len = mb_strlen( $b['phrase'] ) <=> mb_strlen( $a['phrase'] );
+		return 0 !== $len ? $len : ( (int) $b['manual'] <=> (int) $a['manual'] );
+	} );
+	$by_phrase = array();
+	foreach ( $norm_rules as $ni => $nr ) {
+		$key = mb_strtolower( $nr['phrase'] );
+		if ( ! isset( $by_phrase[ $key ] ) ) {
+			$by_phrase[ $key ] = $ni;
+		}
+	}
+
 	$p_depth    = 0;
 	$a_depth    = 0;
 	$skip_depth = 0;
 	$para       = -1;
 	$raw        = array();
 	$offset     = 0;
+	$eligible   = array();
 	foreach ( $segments as $i => $seg ) {
 		if ( 0 === ( $i % 2 ) ) {
 			if ( $p_depth > 0 && 0 === $a_depth && 0 === $skip_depth && '' !== $seg ) {
-				foreach ( $rules as $r_idx => $rule ) {
-					$ph = blogpro_il_normalize_phrase( $rule['phrase'] );
-					if ( '' === $ph ) {
-						continue;
-					}
-					// Exact Unicode-aware word boundary: ensures words like 'table' never match inside 'comfortable'
-					$pat = '/(?<![\p{L}\p{N}_])' . preg_quote( $ph, '/' ) . '(?![\p{L}\p{N}_])/iu';
-					if ( preg_match_all( $pat, $seg, $mm, PREG_SET_ORDER | PREG_OFFSET_CAPTURE ) ) {
-						foreach ( $mm as $hit ) {
-							$raw[] = array(
-								'para'      => $para,
-								'r_idx'     => $r_idx,
-								'phrase'    => $ph,
-								'url'       => $rule['url'],
-								'manual'    => ! empty( $rule['manual'] ),
-								'len_score' => mb_strlen( $ph ),
-								'at'        => $offset + (int) $hit[0][1],
-								'len'       => strlen( $hit[0][0] ),
-								'text'      => $hit[0][0],
-							);
-						}
-					}
-				}
+				$eligible[] = array( 'text' => $seg, 'para' => $para, 'offset' => $offset );
 			}
 			$offset += strlen( $seg );
 			continue;
@@ -361,6 +383,42 @@ add_filter( 'the_content', 'blogpro_internal_links', 15 );
 			$skip_depth = max( 0, $skip_depth - 1 );
 		}
 		$offset += strlen( $seg );
+	}
+
+	// Match in batches: one alternation regex per batch over the
+	// eligible segments only. (Was: rules × segments regex builds,
+	// with phrase normalization repeated per segment.)
+	$batch_size = 250;
+	for ( $batch_start = 0; $batch_start < count( $norm_rules ); $batch_start += $batch_size ) {
+		$alts = array();
+		foreach ( array_slice( $norm_rules, $batch_start, $batch_size ) as $nr ) {
+			$alts[] = preg_quote( $nr['phrase'], '/' );
+		}
+		// Exact Unicode-aware word boundary: ensures words like 'table' never match inside 'comfortable'
+		$pat = '/(?<![\p{L}\p{N}_])(?:' . implode( '|', $alts ) . ')(?![\p{L}\p{N}_])/iu';
+		foreach ( $eligible as $el ) {
+			if ( ! preg_match_all( $pat, $el['text'], $mm, PREG_SET_ORDER | PREG_OFFSET_CAPTURE ) ) {
+				continue;
+			}
+			foreach ( $mm as $hit ) {
+				$key = mb_strtolower( $hit[0][0] );
+				if ( ! isset( $by_phrase[ $key ] ) ) {
+					continue;
+				}
+				$nr = $norm_rules[ $by_phrase[ $key ] ];
+				$raw[] = array(
+					'para'      => $el['para'],
+					'r_idx'     => $nr['r_idx'],
+					'phrase'    => $nr['phrase'],
+					'url'       => $nr['url'],
+					'manual'    => $nr['manual'],
+					'len_score' => mb_strlen( $nr['phrase'] ),
+					'at'        => $el['offset'] + (int) $hit[0][1],
+					'len'       => strlen( $hit[0][0] ),
+					'text'      => $hit[0][0],
+				);
+			}
+		}
 	}
 
 	if ( ! $raw ) {

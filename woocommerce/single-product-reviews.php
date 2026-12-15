@@ -6,7 +6,8 @@
  * #review_form_wrapper — WC's review JS + plugins target these. The
  * review list itself renders via single-product/review.php (also
  * overridden in this theme).
- */
+  * @version 0.0.0-dev (unaudited against a specific WooCommerce release; bump after checking)
+*/
 if ( ! defined( 'ABSPATH' ) ) exit;
 
 global $product;

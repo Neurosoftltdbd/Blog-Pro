@@ -4,7 +4,8 @@
  *
  * The .showcoupon link + #woocommerce-checkout-form-coupon ids are kept —
  * WC's checkout JS toggles the form's visibility through them.
- */
+  * @version 0.0.0-dev (unaudited against a specific WooCommerce release; bump after checking)
+*/
 if ( ! defined( 'ABSPATH' ) ) exit;
 
 if ( ! wc_coupons_enabled() ) return;

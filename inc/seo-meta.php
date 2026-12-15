@@ -20,20 +20,35 @@ function blogpro_is_noindex_context() {
 	if ( is_search() || is_404() ) {
 		return true;
 	}
-	// Date archives: a month/year with at most one post is a thin duplicate of
-	// that post's own URL. Same thin-content rule as term archives below.
-	if ( is_date() && ! is_paged() ) {
+	// Password-protected singulars: descriptions/schema are also
+	// suppressed, but noindex is the belt-and-braces guarantee that
+	// protected content cannot surface through this page at all.
+	if ( is_singular() && post_password_required() ) {
+		return true;
+	}
+	// Per-post opt-out from the SEO metabox: excluded from the
+	// sitemap AND noindexed, matching what the flag name promises.
+	if ( is_singular() && '1' === get_post_meta( get_the_ID(), '_blogpro_noindex', true ) ) {
+		return true;
+	}
+	// Thin archives (<=1 post) add no unique value over the posts
+	// themselves. Applies to paged views too — page 2 of a 1-post
+	// archive cannot exist under normal pagination, but the rule
+	// should not silently switch off if posts_per_page changes.
+	if ( is_date() ) {
 		global $wp_query;
 		if ( (int) $wp_query->found_posts <= 1 ) {
 			return true;
 		}
 	}
-	if ( ( is_category() || is_tag() || is_tax() ) && ! is_paged() ) {
-		// Thin-content protection: archives with <=1 post add no unique value.
+	if ( is_category() || is_tag() || is_tax() ) {
 		$queried = get_queried_object();
 		if ( $queried && isset( $queried->count ) && (int) $queried->count <= 1 ) {
 			return true;
 		}
+	}
+	if ( is_author() && count_user_posts( (int) get_queried_object_id() ) <= 1 ) {
+		return true;
 	}
 	return false;
 }
@@ -54,10 +69,14 @@ function blogpro_trim_description( $text, $max_words = 25, $max_chars = 160 ) {
 function blogpro_get_meta_description() {
 	if ( is_singular() ) {
 		global $post;
+		// Never summarize protected content into public meta.
+		if ( post_password_required( $post ) ) {
+			return sprintf( __( '%s — protected content on %s.', 'blog-pro' ), get_the_title(), get_bloginfo( 'name' ) );
+		}
 		$custom = get_post_meta( $post->ID, '_blogpro_meta_description', true );
-		if ( $custom ) return wp_strip_all_tags( $custom );
+		if ( $custom ) return blogpro_trim_description( wp_strip_all_tags( $custom ) );
 
-		$excerpt = has_excerpt( $post->ID ) ? get_the_excerpt( $post ) : wp_strip_all_tags( $post->post_content );
+		$excerpt = has_excerpt( $post->ID ) ? get_the_excerpt( $post ) : strip_shortcodes( $post->post_content );
 		$excerpt = wp_strip_all_tags( $excerpt );
 		return blogpro_trim_description( $excerpt );
 	}
@@ -65,17 +84,41 @@ function blogpro_get_meta_description() {
 	if ( is_category() || is_tag() || is_tax() ) {
 		$desc = term_description();
 		if ( $desc ) return blogpro_trim_description( wp_strip_all_tags( $desc ) );
-		return sprintf( __( 'Browse all posts about %s.', 'blog-pro' ), single_term_title( '', false ) );
-	}
-
-	if ( is_home() || is_front_page() ) {
-		$tagline = get_bloginfo( 'description' );
-		return $tagline ? $tagline : sprintf( __( 'Latest articles from %s.', 'blog-pro' ), get_bloginfo( 'name' ) );
+		return blogpro_trim_description( sprintf( __( 'Browse all posts about %s.', 'blog-pro' ), single_term_title( '', false ) ) );
 	}
 
 	if ( is_author() ) {
 		$bio = get_the_author_meta( 'description' );
-		return $bio ? blogpro_trim_description( $bio ) : sprintf( __( 'Posts by %s.', 'blog-pro' ), get_the_author() );
+		return $bio ? blogpro_trim_description( $bio ) : blogpro_trim_description( sprintf( __( 'Posts by %s.', 'blog-pro' ), get_the_author() ) );
+	}
+
+	if ( is_front_page() ) {
+		$tagline = get_bloginfo( 'description' );
+		return $tagline ? blogpro_trim_description( $tagline ) : sprintf( __( 'Latest articles from %s.', 'blog-pro' ), get_bloginfo( 'name' ) );
+	}
+
+	if ( is_home() ) {
+		// Posts page (blog index) under a static front page: use the
+		// posts page's own excerpt/content, not the site tagline.
+		$posts_page_id = (int) get_option( 'page_for_posts' );
+		if ( $posts_page_id ) {
+			$posts_page = get_post( $posts_page_id );
+			if ( $posts_page ) {
+				$text = has_excerpt( $posts_page ) ? $posts_page->post_excerpt : strip_shortcodes( $posts_page->post_content );
+				$text = blogpro_trim_description( wp_strip_all_tags( $text ) );
+				if ( '' !== $text ) return $text;
+			}
+		}
+		return sprintf( __( 'Latest articles from %s.', 'blog-pro' ), get_bloginfo( 'name' ) );
+	}
+
+	if ( is_date() ) {
+		$archive = preg_replace( '/^(Archives|Month|Year|Day):\s*/', '', get_the_archive_title() );
+		return blogpro_trim_description( sprintf( __( 'Browse posts from %s.', 'blog-pro' ), $archive ) );
+	}
+
+	if ( is_post_type_archive() ) {
+		return blogpro_trim_description( sprintf( __( 'Browse all %s.', 'blog-pro' ), post_type_archive_title( '', false ) ) );
 	}
 
 	return get_bloginfo( 'description' );
@@ -91,35 +134,42 @@ function blogpro_trim_title( $title, $max_chars = 60 ) {
 }
 
 function blogpro_get_meta_title() {
+	// Prioritized single chain: on a static front page both
+	// is_singular() and is_front_page() are true, and the front
+	// page must win (previously the sequential ifs overwrote the
+	// title but not the description).
 	$title = '';
-	if ( is_singular() ) {
+	if ( is_front_page() ) {
+		$title = get_bloginfo( 'name' ) . ' | ' . get_bloginfo( 'description' );
+	} elseif ( is_singular() ) {
 		global $post;
 		$custom = get_post_meta( $post->ID, '_blogpro_meta_title', true );
-		if ( $custom ) return $custom;
-		$title = get_the_title() . ' | ' . get_bloginfo( 'name' );
-	}
-	if ( is_home() || is_front_page() ) {
-		$title = get_bloginfo( 'name' ) . ' | ' . get_bloginfo( 'description' );
-	}
-	if ( is_category() || is_tag() || is_tax() ) {
+		$title  = $custom ? $custom : get_the_title() . ' | ' . get_bloginfo( 'name' );
+	} elseif ( is_home() ) {
+		// Posts page under a static front page: its own title, not
+		// the homepage title (duplicates drop it from search results).
+		$posts_page_id = (int) get_option( 'page_for_posts' );
+		$posts_title   = $posts_page_id ? get_the_title( $posts_page_id ) : '';
+		$title         = ( $posts_title ? $posts_title : __( 'Blog', 'blog-pro' ) ) . ' | ' . get_bloginfo( 'name' );
+	} elseif ( is_category() || is_tag() || is_tax() ) {
 		$title = single_term_title( '', false ) . ' | ' . get_bloginfo( 'name' );
-	}
-	if ( is_search() ) {
+	} elseif ( is_search() ) {
 		$title = sprintf( __( 'Search results for "%s" | %s', 'blog-pro' ), get_search_query(), get_bloginfo( 'name' ) );
-	}
-	if ( is_404() ) {
+	} elseif ( is_404() ) {
 		$title = __( 'Page not found', 'blog-pro' ) . ' | ' . get_bloginfo( 'name' );
-	}
-	if ( is_author() ) {
+	} elseif ( is_author() ) {
 		$title = sprintf( __( 'Posts by %s | %s', 'blog-pro' ), get_the_author(), get_bloginfo( 'name' ) );
-	}
-	// is_post_type_archive() covers /shop/, /product/, and any CPT
-	// archive that hasn't matched an earlier branch above.
-	if ( ! $title && function_exists( 'get_the_archive_title' ) ) {
+	} elseif ( function_exists( 'get_the_archive_title' ) ) {
+		// is_post_type_archive() covers /shop/, /product/, and any CPT
+		// archive that hasn't matched an earlier branch above.
 		$title = get_the_archive_title() . ' | ' . get_bloginfo( 'name' );
 	}
 	if ( ! $title ) {
 		$title = get_bloginfo( 'name' );
+	}
+	$paged = max( (int) get_query_var( 'paged' ), (int) get_query_var( 'page' ) );
+	if ( $paged > 1 ) {
+		$title .= sprintf( __( ' (Page %s)', 'blog-pro' ), $paged );
 	}
 	return blogpro_trim_title( $title );
 }
@@ -135,12 +185,18 @@ function blogpro_get_canonical_url() {
 			$canonical = get_permalink();
 		}
 		$url = $canonical;
-	} elseif ( is_home() || is_front_page() ) {
+	} elseif ( is_front_page() ) {
+		$paged = (int) get_query_var( 'paged' );
+		$url   = $paged > 1 ? get_pagenum_link( $paged ) : home_url( '/' );
+	} elseif ( is_home() ) {
+		// Posts page: canonical is the posts page itself, not the
+		// (static) front page — merging them drops /blog/ from the index.
 		$paged = (int) get_query_var( 'paged' );
 		if ( $paged > 1 ) {
 			$url = get_pagenum_link( $paged );
 		} else {
-			$url = home_url( '/' );
+			$posts_page_id = (int) get_option( 'page_for_posts' );
+			$url           = $posts_page_id ? get_permalink( $posts_page_id ) : home_url( '/' );
 		}
 	} elseif ( is_category() || is_tag() || is_tax() ) {
 		$paged     = (int) get_query_var( 'paged' );
@@ -155,7 +211,8 @@ function blogpro_get_canonical_url() {
 		$paged = (int) get_query_var( 'paged' );
 		$url   = $paged > 1 ? get_pagenum_link( $paged ) : get_author_posts_url( get_queried_object_id() );
 	} elseif ( is_search() ) {
-		$url = get_search_link();
+		// No canonical for noindexed search results (print guard omits it).
+		$url = '';
 	} elseif ( is_post_type_archive() ) {
 		$paged = (int) get_query_var( 'paged' );
 		$url   = $paged > 1 ? get_pagenum_link( $paged ) : get_post_type_archive_link( get_post_type() );
@@ -292,12 +349,16 @@ function blogpro_output_meta_tags() {
 	$canonical   = esc_url( blogpro_get_canonical_url() );
 	$title       = esc_attr( blogpro_get_meta_title() );
 	$social      = blogpro_social_image_data();
+	// No forced banner fallback: the helper already returns the
+	// banner only when the file exists, so an empty URL stays empty
+	// instead of emitting a potentially-404 og:image.
 	$image       = $social['url'];
-	if ( ! $image ) $image = BLOGPRO_URI . '/assets/images/banner.png';
 	$site_name   = esc_attr( get_bloginfo( 'name' ) );
 
 	echo "\n<!-- Blog Pro SEO meta -->\n";
-	echo '<meta name="description" content="' . $description . '">' . "\n";
+	if ( $description ) {
+		echo '<meta name="description" content="' . $description . '">' . "\n";
+	}
 	if ( $canonical ) {
 		echo '<link rel="canonical" href="' . $canonical . '">' . "\n";
 	}
@@ -341,7 +402,9 @@ function blogpro_output_meta_tags() {
 	echo '<meta property="og:type" content="' . esc_attr( $og_type ) . '">' . "\n";
 	echo '<meta property="og:locale" content="' . esc_attr( get_locale() ) . '">' . "\n";
 	echo '<meta property="og:title" content="' . $title . '">' . "\n";
-	echo '<meta property="og:description" content="' . $description . '">' . "\n";
+	if ( $description ) {
+		echo '<meta property="og:description" content="' . $description . '">' . "\n";
+	}
 	if ( $canonical ) {
 		echo '<meta property="og:url" content="' . $canonical . '">' . "\n";
 	}
@@ -361,9 +424,11 @@ function blogpro_output_meta_tags() {
 	}
 	if ( $image ) {
 		echo '<meta property="og:image" content="' . esc_url( $image ) . '">' . "\n";
-		// og:image:secure_url — Facebook and LinkedIn crawlers prefer this
-		// explicit HTTPS variant alongside og:image for HTTPS-only sites.
-		echo '<meta property="og:image:secure_url" content="' . esc_url( set_url_scheme( $image, 'https' ) ) . '">' . "\n";
+		// og:image:secure_url — only when the image URL is actually
+		// HTTPS (forcing the scheme on HTTP sites emits a dead URL).
+		if ( 0 === strpos( $image, 'https://' ) ) {
+			echo '<meta property="og:image:secure_url" content="' . esc_url( $image ) . '">' . "\n";
+		}
 		// Dimensions + alt help Facebook/X prefetch the right rendition and
 		// stop them reserving layout (bigger, less-cropped cards).
 		if ( $social['w'] && $social['h'] ) {
@@ -392,7 +457,8 @@ function blogpro_output_meta_tags() {
 	if ( is_singular( 'post' ) ) {
 		echo '<meta property="article:published_time" content="' . esc_attr( get_the_date( 'c' ) ) . '">' . "\n";
 		echo '<meta property="article:modified_time" content="' . esc_attr( get_the_modified_date( 'c' ) ) . '">' . "\n";
-		echo '<meta property="article:author" content="' . esc_url( get_author_posts_url( get_the_author_meta( 'ID' ) ) ) . '">' . "\n";
+		// article:author expects a Facebook profile URL, not the author
+		// archive — omitted rather than mislabelled (the archive URL).
 		// article:publisher must be a Facebook Page URL, not the site home URL.
 		// Emit only when a Facebook profile is configured in Profile Links.
 		$fb_page = function_exists( 'blogpro_entity_same_as' )
@@ -426,6 +492,7 @@ function blogpro_output_meta_tags() {
 	echo '<meta name="twitter:card" content="' . ( $image ? 'summary_large_image' : 'summary' ) . '">' . "\n";
 	$twitter_site = get_theme_mod( 'blogpro_twitter_site', '' );
 	if ( $twitter_site ) {
+		$twitter_site = '@' . ltrim( trim( (string) $twitter_site ), '@' );
 		echo '<meta name="twitter:site" content="' . esc_attr( $twitter_site ) . '">' . "\n";
 	}
 	// Per-post author Twitter handle (stored in user meta `twitter` or `_blogpro_twitter`).
@@ -442,7 +509,9 @@ function blogpro_output_meta_tags() {
 		}
 	}
 	echo '<meta name="twitter:title" content="' . $title . '">' . "\n";
-	echo '<meta name="twitter:description" content="' . $description . '">' . "\n";
+	if ( $description ) {
+		echo '<meta name="twitter:description" content="' . $description . '">' . "\n";
+	}
 	if ( $image ) {
 		echo '<meta name="twitter:image" content="' . esc_url( $image ) . '">' . "\n";
 		$img_alt = blogpro_social_image_alt();
@@ -463,21 +532,29 @@ add_action( 'send_headers', function () {
 } );
 
 // Single source for the robots meta (core emits it via wp_robots).
+// Merges with core's incoming directives instead of replacing them:
+// blog_public=0, embed noindex, and comment-preview noindex set by
+// core earlier in the chain must survive. Runs at priority 20 so
+// core's priority-10 handlers have already populated $robots.
 add_filter( 'wp_robots', function ( $robots ) {
+	if ( ! get_option( 'blog_public' ) ) {
+		return array( 'noindex' => true, 'follow' => true );
+	}
 	if ( blogpro_is_noindex_context() ) {
 		return array( 'noindex' => true, 'follow' => true );
 	}
-	$robots = array(
-		'index'             => true,
-		'follow'            => true,
+	if ( ! empty( $robots['noindex'] ) ) {
+		return array(
+			'noindex' => true,
+			'follow'  => ! empty( $robots['follow'] ),
+		);
+	}
+	// No explicit "index" directive: absence already means indexable.
+	return array(
 		'max-image-preview' => 'large',
 		'max-snippet'       => '-1',
 	);
-	if ( is_paged() ) {
-		$robots['noarchive'] = true;
-	}
-	return $robots;
-} );
+}, 20 );
 
 /**
  * Noindex RSS/Atom feeds via X-Robots-Tag HTTP header.
@@ -545,6 +622,15 @@ function blogpro_serve_opensearch() {
 	exit;
 }
 add_action( 'template_redirect', 'blogpro_serve_opensearch', 1 );
+
+/** Self-repair the opensearch rewrite rule after upgrades. */
+function blogpro_opensearch_maybe_flush() {
+	$rules = get_option( 'rewrite_rules' );
+	if ( ! is_array( $rules ) || ! isset( $rules['^opensearch\.xml$'] ) ) {
+		flush_rewrite_rules( false );
+	}
+}
+add_action( 'wp_loaded', 'blogpro_opensearch_maybe_flush' );
 
 /**
  * Favicon / icon fallback.
@@ -640,15 +726,20 @@ function blogpro_filename_to_label( $filename ) {
 
 /**
  * Add missing accessibility attributes to media and links in content:
- * - <img> without alt/title -> alt + (img)title set to a readable filename
- * - <img> with empty alt="" -> title filled with filename (keep explicit
- *   empty alt — that's a deliberate decorative-image marker)
- * - <a> without distinguishable label/aria -> aria-label from link text or
- *   link text or fallback
+ * - <img> without alt -> alt set to a readable filename label
+ *   (explicit alt="" decorative markers are respected; no title
+ *   attribute is fabricated — screen readers announce it inconsistently)
+ * - <a> without distinguishable label/aria -> aria-label fallback
  */
 function blogpro_fix_content_attributes( $content ) {
 	if ( ! $content ) {
 		return $content;
+	}
+
+	// One H1 per page: demote in-content H1s on singular views (the
+	// template already emits the post title as the page H1).
+	if ( is_singular() ) {
+		$content = preg_replace( '/<(\/?)h1(\s|>)/i', '<$1h2$2', $content );
 	}
 
 	// Images: alt/title fallback from filename.
@@ -664,19 +755,11 @@ function blogpro_fix_content_attributes( $content ) {
 			$src = $m[2];
 			$label = blogpro_filename_to_label( basename( parse_url( $src, PHP_URL_PATH ) ) );
 
-			$has_alt = preg_match( '/\balt=/i', $img );
-			$has_title = preg_match( '/\btitle=/i', $img );
-			$alt_empty = preg_match( '/\balt\s*=\s*(["\'])\1/i', $img );
-
-			if ( ! $has_alt ) {
+			// Fill alt only when the attribute is entirely missing.
+			// An explicit alt="" is a deliberate decorative marker
+			// and is respected as-is.
+			if ( ! preg_match( '/\balt=/i', $img ) ) {
 				$img = preg_replace( '/<img/i', '<img alt="' . esc_attr( $label ) . '"', $img, 1 );
-			} elseif ( $alt_empty ) {
-				// Decorative image — keep alt="", but add a title for hover.
-				if ( ! $has_title ) {
-					$img = preg_replace( '/<img/i', '<img title="' . esc_attr( $label ) . '"', $img, 1 );
-				}
-			} elseif ( ! $has_title ) {
-				$img = preg_replace( '/<img/i', '<img title="' . esc_attr( $label ) . '"', $img, 1 );
 			}
 
 			return $img;
@@ -734,6 +817,16 @@ function blogpro_fix_buffer_attributes( $buffer ) {
 		return $buffer;
 	}
 
+	// Scan only the body region: the <head> (meta, links, JSON-LD)
+	// never needs attribute fixups, and skipping it avoids running
+	// the regex passes over head markup on every response.
+	$body_pos  = stripos( $buffer, '</head>' );
+	$head_part = '';
+	if ( false !== $body_pos ) {
+		$head_part = substr( $buffer, 0, $body_pos + 7 );
+		$buffer    = substr( $buffer, $body_pos + 7 );
+	}
+
 	// Images.
 	$buffer = preg_replace_callback(
 		'/<img\b[^>]*>/i',
@@ -746,9 +839,7 @@ function blogpro_fix_buffer_attributes( $buffer ) {
 			if ( ! preg_match( '/\balt=/i', $img ) ) {
 				$img = preg_replace( '/<img/i', '<img alt="' . esc_attr( $label ) . '"', $img, 1 );
 			}
-			if ( ! preg_match( '/\btitle=/i', $img ) ) {
-				$img = preg_replace( '/<img/i', '<img title="' . esc_attr( $label ) . '"', $img, 1 );
-			}
+			// No title attribute is fabricated (see content filter).
 			return $img;
 		},
 		$buffer
@@ -813,7 +904,7 @@ function blogpro_fix_buffer_attributes( $buffer ) {
 			// No header/body found — fall back to before </body>.
 			$buffer = str_replace( '</body>', '</main></body>', $buffer );
 			$buffer = str_replace( '<body', '<body><main id="main">', $buffer, 1 );
-			return $buffer;
+			return $head_part . $buffer;
 		}
 
 		// Content end: before the first <script> after content start.
@@ -825,7 +916,7 @@ function blogpro_fix_buffer_attributes( $buffer ) {
 		$buffer = substr_replace( $buffer, '</main>', $content_end + strlen( $main_open ), 0 );
 	}
 
-	return $buffer;
+	return $head_part . $buffer;
 }
 
 function blogpro_fix_buffer_start() {
