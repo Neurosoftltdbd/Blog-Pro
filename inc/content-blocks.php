@@ -322,21 +322,43 @@ function blogpro_wrap_tables( $content ) {
 	if ( false === stripos( (string) $content, '<table' ) ) {
 		return $content;
 	}
+	// Unwrap .bp-table-scroll divs an earlier pass (or a past save of
+	// rendered HTML) left around a table, so this filter is idempotent:
+	// re-running it must not nest the wrapper around itself — each layer
+	// stacks its own margin, border and shadow, leaving the visible
+	// inner wrapper without role/tabindex. One pass removes the whole
+	// stack: N opens before <table>, N closes after </table>.
+	$content = (string) $content;
+	$content = preg_replace_callback(
+		'/((?:<div\b[^>]*\bbp-table-scroll\b[^>]*>\s*)+)(<table\b.*?<\/table>)((?:\s*<\/div>)+)/is',
+		function ( $m ) {
+			$opens  = substr_count( $m[1], '<div' );
+			$closes = substr_count( $m[3], '</div>' );
+			$keep   = min( $opens, $closes );
+			// Re-wrap below adds one fresh wrapper; keep none of the old.
+			return $m[2] . str_repeat( '</div>', max( 0, $closes - $opens ) );
+		},
+		$content
+	);
 	// Whole table pairs at once — wrapping opens/closes in the same pass,
 	// so the count always balances. Tables aren't nested, so the lazy
-	// non-greedy match ends at the correct </table>.
+	// non-greedy match ends at the correct </table>. The prefix group
+	// catches a Gutenberg <figure class="wp-block-table"> wrapping the
+	// table: the block class lives on the figure, not the <table>, so
+	// checking only the table's own attributes wrapped block tables a
+	// second time inside their figure.
 	return preg_replace_callback(
-		'/(<table\b([^>]*)>.*?<\/table>)/is',
+		'/((?:<figure\b[^>]*\bwp-block-table\b[^>]*>\s*)?)(<table\b([^>]*)>.*?<\/table>)/is',
 		function ( $m ) {
-			if ( false !== stripos( $m[2], 'wp-block-table' ) ) {
-				return $m[1]; // Gutenberg wraps these itself
+			if ( '' !== $m[1] || false !== stripos( $m[3], 'wp-block-table' ) ) {
+				return $m[1] . $m[2]; // Gutenberg wraps these itself
 			}
 			// A scrollable region is only reachable by keyboard if it is
 			// focusable and labelled — otherwise the table can be cut off
 			// with no way to scroll it without a mouse or touch gesture.
 			return '<div class="bp-table-scroll overflow-x-auto" role="region" tabindex="0" aria-label="'
 				. esc_attr__( 'Scrollable table', 'blog-pro' )
-				. '">' . $m[1] . '</div>';
+				. '">' . $m[2] . '</div>';
 		},
 		$content
 	);

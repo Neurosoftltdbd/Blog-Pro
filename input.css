@@ -366,8 +366,6 @@
         @apply w-full min-w-full my-0 text-left text-sm md:text-base bg-white;
         border-collapse: separate !important;
         border-spacing: 0 !important;
-        /* Digits line up column-wise in data tables, so numbers can be
-           compared down a column at a glance. */
         font-variant-numeric: tabular-nums;
       }
 
@@ -435,14 +433,18 @@
       background-color: transparent !important;
       background-image: none !important;
       color: #ffffff !important;
-      font-weight: 600;
-      font-size: 0.75rem;
-      line-height: 1.4;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      /* Matches td, so a label sits on the same line as its column. */
+      /* The prose plugin (utilities layer) outranks components on
+         font-weight alone, so without this pin its 600 and our 600
+         resolve by layer, not intent — pin every header trait. */
+      font-weight: 600 !important;
+      font-size: 0.75rem !important;
+      line-height: 1.4 !important;
+      text-transform: uppercase !important;
+      letter-spacing: 0.06em !important;
+      /* Matches td, so a label sits on the same line as its column.
+         Prose sets vertical-align: bottom on thead th — pinned above. */
       vertical-align: middle !important;
-      text-align: left;
+      text-align: left !important;
       border: 0;
       border-bottom: 0 !important;
     }
@@ -525,11 +527,16 @@
     td {
       @apply text-slate-600 leading-6 align-middle text-sm;
       overflow-wrap: break-word;
+      /* Prose sets vertical-align: baseline on tbody td and top on
+         tfoot td (utilities layer) — pin middle here so cells in a row
+         share one baseline grid regardless of layer order. */
+      vertical-align: middle !important;
     }
     /* Row labels — a light treatment, never the gradient header fill. */
     tbody th {
       @apply text-left align-middle text-sm font-semibold text-slate-900 bg-slate-50/80;
       overflow-wrap: break-word;
+      vertical-align: middle !important;
     }
     /* First column reads as the row's label. */
     tbody td:first-child {
@@ -575,6 +582,7 @@
     tfoot td {
       @apply text-sm font-semibold text-left align-middle bg-transparent;
       border-bottom: 0 !important;
+      vertical-align: middle !important;
     }
     tfoot tr:last-child th,
     tfoot tr:last-child td {
