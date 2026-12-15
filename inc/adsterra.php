@@ -180,7 +180,7 @@ function blogpro_adsterra_get_slot( $slot_name ) {
 	$disclosure   = '';
 
 	if ( '1' === $settings['show_disclosure'] ) {
-		$disclosure = '<span class="block text-[11px] uppercase tracking-wider font-medium text-gray-400 mb-1.5 select-none" aria-label="' . esc_attr__( 'Advertisement', 'blog-pro' ) . '">' . esc_html__( 'Advertisement', 'blog-pro' ) . '</span>';
+		$disclosure = '<span class="block text-[12px] uppercase tracking-wider font-medium text-gray-600 mb-1.5 select-none" aria-label="' . esc_attr__( 'Advertisement', 'blog-pro' ) . '">' . esc_html__( 'Advertisement', 'blog-pro' ) . '</span>';
 	}
 
 	// Determine if this slot should be lazy-loaded on scroll (below-the-fold units).

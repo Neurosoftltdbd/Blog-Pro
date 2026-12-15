@@ -1,19 +1,29 @@
 {
   "name": "blog-pro",
   "version": "1.0.0",
-  "description": "",
+  "description": "BLOG PRO — a plugin-free, speed-first WordPress blogging theme\r ================================================================",
   "main": "index.js",
   "scripts": {
     "dev": "tailwindcss -i ./input.css -o ./assets/css/tailwind.css --watch",
-    "build": "tailwindcss -i ./input.css -o ./assets/css/tailwind.css --minify && node build.js"
+    "css": "tailwindcss -i ./input.css -o ./assets/css/tailwind-full.css && node build-css-split.js",
+    "build": "tailwindcss -i ./input.css -o ./assets/css/tailwind-full.css && node build-css-split.js && node build.js"
   },
   "keywords": [],
-  "author": "",
   "license": "ISC",
   "type": "commonjs",
   "devDependencies": {
     "@tailwindcss/cli": "^4.3.3",
     "@tailwindcss/typography": "^0.5.20",
+    "lightningcss": "^1.33.0",
+    "postcss": "^8.5.35",
     "tailwindcss": "^4.3.3"
-  }
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Neurosoftltdbd/Blog-Pro.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Neurosoftltdbd/Blog-Pro/issues"
+  },
+  "homepage": "https://github.com/Neurosoftltdbd/Blog-Pro#readme"
 }

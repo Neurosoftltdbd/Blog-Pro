@@ -11,8 +11,15 @@ if ( ! defined( 'BLOGPRO_WEBP_QUALITY' ) ) {
 	define( 'BLOGPRO_WEBP_QUALITY', 82 );
 }
 
+/** Responsive variants are downloaded at display size, so they can go
+ *  slightly lower than masters with no visible difference (PSI calls
+ *  this out as image-delivery savings). */
+if ( ! defined( 'BLOGPRO_WEBP_VARIANT_QUALITY' ) ) {
+	define( 'BLOGPRO_WEBP_VARIANT_QUALITY', 78 );
+}
+
 /** Widths of the responsive WebP variants (full size is always written). */
-define( 'BLOGPRO_WEBP_WIDTHS', array( 160, 320, 640, 1024 ) );
+define( 'BLOGPRO_WEBP_WIDTHS', array( 160, 320, 640, 768, 1024 ) );
 
 /* 1. Core quality for JPEG/PNG sub-sizes WordPress still writes. */
 add_filter( 'wp_editor_set_quality', function ( $quality, $mime ) {
@@ -354,7 +361,7 @@ function blogpro_generate_responsive_webp( $file, $mime ) {
 		imagecopyresampled( $dst, $src, 0, 0, 0, 0, $width, $height, $orig_w, $orig_h );
 		imagedestroy( $src );
 
-		$ok = imagewebp( $dst, $dest, BLOGPRO_WEBP_QUALITY );
+		$ok = imagewebp( $dst, $dest, BLOGPRO_WEBP_VARIANT_QUALITY );
 		imagedestroy( $dst );
 		ini_set( 'memory_limit', $old_limit );
 
@@ -436,7 +443,7 @@ add_filter( 'wp_get_attachment_image_attributes', 'blogpro_add_img_attributes', 
 
 /** Widths of the responsive WebP variants. The full-size file is always written too. */
 function blogpro_responsive_widths() {
-	return array( 160, 320, 640, 1024 );
+	return array( 160, 320, 640, 768, 1024 );
 }
 
 /** Public URL for a file inside wp-content/uploads. */

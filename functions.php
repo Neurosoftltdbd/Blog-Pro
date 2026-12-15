@@ -81,6 +81,17 @@ function blogpro_assets() {
     $tw_ver  = file_exists( $tw_file ) ? (string) filemtime( $tw_file ) : BLOGPRO_VERSION;
     wp_enqueue_style( 'blogpro-tailwind', BLOGPRO_URI . '/assets/css/tailwind.css', array(), $tw_ver );
 
+    // Article-body CSS (typography plugin + .entry-content, ~2/3 of
+    // the bundle) is only needed on singular views and is not
+    // above-the-fold critical: load it deferred (media=print swap,
+    // see the style_loader_tag filter below) and not at all elsewhere.
+    if ( is_singular() ) {
+        $twc_file = BLOGPRO_DIR . '/assets/css/tailwind-content.css';
+        if ( file_exists( $twc_file ) ) {
+            wp_enqueue_style( 'blogpro-tailwind-content', BLOGPRO_URI . '/assets/css/tailwind-content.css', array( 'blogpro-tailwind' ), (string) filemtime( $twc_file ), 'print' );
+        }
+    }
+
     wp_enqueue_script( 'blogpro-main', BLOGPRO_URI . '/assets/js/main.js', array(), BLOGPRO_VERSION, true );
     wp_script_add_data( 'blogpro-main', 'defer', true );
 
@@ -89,6 +100,24 @@ function blogpro_assets() {
     }
 }
 add_action( 'wp_enqueue_scripts', 'blogpro_assets' );
+
+/* Deferred swap for the content stylesheet: media=print keeps it off
+ * the render-blocking path; onload flips it to all. Noscript gets a
+ * plain stylesheet link (same URL, versioned identically). */
+add_filter( 'style_loader_tag', function ( $tag, $handle ) {
+	if ( 'blogpro-tailwind-content' === $handle ) {
+		$tag = str_replace( "media='print'", "media='print' onload=\"this.media='all'\"", $tag );
+	}
+	return $tag;
+}, 10, 2 );
+
+add_action( 'wp_head', function () {
+	if ( ! is_singular() ) return;
+	$twc_file = BLOGPRO_DIR . '/assets/css/tailwind-content.css';
+	if ( ! file_exists( $twc_file ) ) return;
+	$twc_ver = (string) filemtime( $twc_file );
+	echo '<noscript><link rel="stylesheet" href="' . esc_url( BLOGPRO_URI . '/assets/css/tailwind-content.css?ver=' . $twc_ver ) . '"></noscript>' . "\n";
+}, 8 );
 
 /**
  * Neutralize spreadsheet formula injection in CSV export cells: a

@@ -3,7 +3,7 @@ if ( ! defined( 'ABSPATH' ) ) exit;
 get_header();
 while ( have_posts() ) : the_post();
 ?>
-<article <?php post_class( 'w-full flex flex-col items-center px-4 md:px-0 pt-2 pb-8 overflow-hidden' ); ?>>
+<article <?php post_class( 'w-full flex flex-col items-center px-4 md:px-0 pt-2 pb-8 overflow-x-clip' ); ?>>
 	<div class="w-full max-w-7xl">
 		<?php blogpro_breadcrumbs(); ?>
 	</div>

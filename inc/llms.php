@@ -242,7 +242,10 @@ function blogpro_serve_dynamic_llm() {
 	echo $output; // phpcs:ignore WordPress.Security.EscapeOutput -- static markdown index for AI crawlers.
 	exit;
 }
-add_action( 'template_redirect', 'blogpro_serve_dynamic_llm' );
+// Priority 0: must run BEFORE core's redirect_canonical (default 10),
+// which otherwise 301s /llms.txt to /llms.txt/ (same race the sitemap
+// handler already avoids).
+add_action( 'template_redirect', 'blogpro_serve_dynamic_llm', 0 );
 
 /**
  * Bust the cache whenever content changes (cheap invalidation — rebuild

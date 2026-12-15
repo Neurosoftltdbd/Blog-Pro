@@ -99,6 +99,7 @@ const tempDir = fs.realpathSync(tempDirShort);
 const excludeSet = new Set([
   "node_modules",
   "build.js",
+  "build-css-split.js",
   "package-lock.json",
   "package.json",
   "input.css",
