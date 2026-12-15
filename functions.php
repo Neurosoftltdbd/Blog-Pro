@@ -81,6 +81,58 @@ function blogpro_assets() {
 }
 add_action( 'wp_enqueue_scripts', 'blogpro_assets' );
 
+/* ------------------------------------------------------------
+ * Exclude WordPress core CSS on the front end.
+ *
+ * This theme is styled entirely with Tailwind (inlined in <head>
+ * by blogpro_inline_styles), so core's stylesheets — the block
+ * library, the per-block wp-block-* styles, and global styles —
+ * only fight it. They are unlayered, which outranks Tailwind's
+ * layered CSS at any specificity: core's table rules alone forced
+ * border-collapse:collapse, .5em cell padding, and
+ * overflow-wrap:anywhere on fixed-layout cells (words breaking
+ * mid-character on mobile). Whatever core styled that post
+ * content still needs is reimplemented in input.css (.entry-content
+ * covers tables, embeds, galleries, columns, buttons, quotes…).
+ *
+ * Priority 100 so this runs after core enqueues the block assets
+ * for the queried post (wp_enqueue_scripts, priority 10). Handles
+ * are deregistered, not just dequeued, so a block style re-enqueued
+ * during rendering cannot come back. Front end only — the editor
+ * keeps its core CSS. The admin bar stylesheet is deliberately
+ * kept: without it the logged-in admin bar renders unstyled.
+ *
+ * Global styles need the extra step below: core hooks
+ * wp_enqueue_global_styles to wp_footer as well, and what it
+ * enqueues there is captured and hoisted into <head>,
+ * resurrecting the handle after the sweep above. Unhooking it at
+ * init (before either action fires) ends that loop.
+ * ------------------------------------------------------------ */
+add_action(
+	'init',
+	static function () {
+		remove_action( 'wp_enqueue_scripts', 'wp_enqueue_global_styles' );
+		remove_action( 'wp_footer', 'wp_enqueue_global_styles', 1 );
+	}
+);
+function blogpro_exclude_wp_css() {
+	$explicit = array( 'global-styles', 'classic-theme-styles', 'wp-block-library', 'wp-block-library-theme', 'wp-img-auto-sizes-contain' );
+	foreach ( $explicit as $handle ) {
+		wp_dequeue_style( $handle );
+		wp_deregister_style( $handle );
+	}
+	global $wp_styles;
+	if ( $wp_styles && ! empty( $wp_styles->registered ) ) {
+		foreach ( array_keys( $wp_styles->registered ) as $handle ) {
+			if ( 0 === strpos( $handle, 'wp-block-' ) ) {
+				wp_dequeue_style( $handle );
+				wp_deregister_style( $handle );
+			}
+		}
+	}
+}
+add_action( 'wp_enqueue_scripts', 'blogpro_exclude_wp_css', 100 );
+
 /* Inline style.css (~1 KiB) & tailwind.css (~17 KiB compressed) directly into <head>.
  * This completely eliminates render-blocking CSS network requests with ZERO layout shift. */
 function blogpro_inline_styles() {

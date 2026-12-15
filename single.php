@@ -3,16 +3,16 @@ if ( ! defined( 'ABSPATH' ) ) exit;
 get_header();
 while ( have_posts() ) : the_post();
 ?>
-<article <?php post_class( 'w-full flex flex-col items-center px-4 md:px-0 py-12' ); ?>>
+<article <?php post_class( 'w-full flex flex-col items-center px-4 md:px-0 py-8' ); ?>>
 	<div class="w-full max-w-7xl">
 		<?php blogpro_breadcrumbs(); ?>
 	</div>
 	<?php $blogpro_toc_on = function_exists( 'blogpro_toc_auto_enabled' ) && blogpro_toc_auto_enabled( get_the_ID() ); ?>
-	<div class="w-full <?php echo $blogpro_toc_on ? 'max-w-5xl xl:max-w-6xl' : 'max-w-4xl'; ?> mx-auto py-4 md:py-12">
-		<h1 class="entry-title text-2xl md:text-5xl text-center font-extrabold tracking-tight text-gray-900 py-4 md:py-8 leading-tight"><?php the_title(); ?></h1>
+	<div class="w-full <?php echo $blogpro_toc_on ? 'max-w-5xl xl:max-w-6xl' : 'max-w-4xl'; ?> mx-auto py-4 md:py-6">
+		<h1 class="entry-title text-2xl md:text-5xl text-center font-extrabold tracking-tight text-gray-900 py-4 leading-tight"><?php the_title(); ?></h1>
 		
 		<?php if ( has_post_thumbnail() ) : ?>
-			<div class="w-full rounded-lg overflow-hidden my-12 bg-gray-100">
+			<div class="w-full rounded-lg overflow-hidden my-8 bg-gray-100">
 				<?php echo blogpro_responsive_img( get_post_thumbnail_id(), array( 'alt' => esc_attr( get_the_title() ), 'class' => 'w-full h-full object-cover aspect-video rounded-lg', 'sizes' => '(max-width: 820px) calc(100vw - 2rem), 665px', 'loading' => 'eager' ) ); ?>
 			</div>
 		<?php endif; ?>
