@@ -220,9 +220,9 @@ function blogpro_it_site_audit( $post_stats ) {
 		);
 	}
 
-	$ai_bots = apply_filters( 'blogpro_robots_ai_bots', array(
-		'GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'ClaudeBot', 'Claude-User', 'PerplexityBot', 'Google-Extended',
-	) );
+	$ai_bots = function_exists( 'blogpro_robots_groups' )
+		? blogpro_robots_groups()['ai']
+		: array( 'GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'ClaudeBot', 'Claude-User', 'PerplexityBot', 'Google-Extended' );
 	$blocked_ai = array();
 	$missing_ai = array();
 	foreach ( $ai_bots as $bot ) {
