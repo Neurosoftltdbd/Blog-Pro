@@ -49,11 +49,28 @@ get_header();
 		<!-- Left Side: Slider (5 latest posts) -->
 		<div class="lg:col-span-2 relative">
 			<?php
+			// Hero slider + Must Read list share one cached ID pool (1h):
+			// two fresh WP_Queries per homepage render used to run even
+			// though featured/category sections are transient-cached.
+			$hero_ids = get_transient( 'blogpro_home_hero_ids' );
+			if ( ! is_array( $hero_ids ) ) {
+				$hero_q = new WP_Query( array(
+					'post_type'      => 'post',
+					'posts_per_page' => 10,
+					'orderby'        => 'date',
+					'no_found_rows'  => true,
+					'fields'         => 'ids',
+				) );
+				$hero_ids = $hero_q->posts;
+				set_transient( 'blogpro_home_hero_ids', $hero_ids, HOUR_IN_SECONDS );
+			}
+			$slider_ids = array_slice( $hero_ids, 0, 5 );
 			$slider_query = new WP_Query( array(
-				'post_type'      => 'post',
-				'posts_per_page' => 5,
-				'orderby'        => 'date',
-				'no_found_rows'  => true
+				'post__in'           => $slider_ids,
+				'posts_per_page'     => count( $slider_ids ),
+				'orderby'            => 'post__in',
+				'ignore_sticky_posts' => true,
+				'no_found_rows'      => true,
 			) );
 			if ( $slider_query->have_posts() ) :
 			?>
@@ -98,12 +115,13 @@ echo $slide_img_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotE
 		<div class="lg:col-span-1">
 			<h2 class="text-xl font-bold text-gray-900 mb-6"><?php esc_html_e('Must Read', 'blog-pro'); ?></h2>
 			<?php
+			$list_ids = array_slice( $hero_ids, 5, 5 );
 			$list_query = new WP_Query( array(
-				'post_type'      => 'post',
-				'posts_per_page' => 5,
-				'offset'         => 5,
-				'orderby'        => 'date',
-				'no_found_rows'  => true
+				'post__in'           => $list_ids,
+				'posts_per_page'     => count( $list_ids ),
+				'orderby'            => 'post__in',
+				'ignore_sticky_posts' => true,
+				'no_found_rows'      => true,
 			) );
 			if ( $list_query->have_posts() ) :
 			?>

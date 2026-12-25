@@ -625,17 +625,14 @@ function blogpro_analytics_handle_hit( $request ) {
 
 	// Flood guard: 240 hits/hour per connection IP (keyed on IP, not
 	// the visitor hash — UA rotation must not reset the limit). The
-	// counter is persisted every 20th hit to bound DB writes, so the
-	// effective ceiling is ~240-259/hour.
+	// counter persists on every hit so the effective ceiling matches
+	// the configured threshold (no ~19-hit persistence lag).
 	$rate_key = 'bp_an_rl_' . md5( $ip );
 	$hits     = (int) get_transient( $rate_key );
 	if ( $hits > 240 ) {
 		return new WP_REST_Response( array( 'tracked' => false, 'reason' => 'rate_limited' ), 429 );
 	}
-	$hits++;
-	if ( 1 === $hits || $hits % 20 === 0 ) {
-		set_transient( $rate_key, $hits, HOUR_IN_SECONDS );
-	}
+	set_transient( $rate_key, $hits + 1, HOUR_IN_SECONDS );
 
 	$post_id   = (int) $request->get_param( 'postId' );
 	$post_type = '';

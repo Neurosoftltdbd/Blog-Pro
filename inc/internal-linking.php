@@ -140,9 +140,25 @@ function blogpro_il_auto_rules( $post_id ) {
 }
 
 // Invalidate auto internal link cache whenever a post is published, saved, deleted, or status changes.
-add_action( 'save_post', function () { delete_transient( 'blogpro_il_auto_titles' ); } );
-add_action( 'delete_post', function () { delete_transient( 'blogpro_il_auto_titles' ); } );
-add_action( 'transition_post_status', function () { delete_transient( 'blogpro_il_auto_titles' ); } );
+// Autosaves/revisions must NOT bust it: Gutenberg fires save_post on every
+// autosave, and the rebuild is a full posts-table scan + cache-prime over
+// every published post — a large-site query storm. Mirrors the sitemap
+// module's guard (inc/sitemap.php).
+function blogpro_il_bust_auto_titles( $post_id = 0 ) {
+	if ( $post_id && ( wp_is_post_revision( $post_id ) || wp_is_post_autosave( $post_id ) ) ) {
+		return;
+	}
+	delete_transient( 'blogpro_il_auto_titles' );
+}
+add_action( 'save_post', 'blogpro_il_bust_auto_titles' );
+add_action( 'delete_post', 'blogpro_il_bust_auto_titles' );
+add_action( 'transition_post_status', function ( $new_status, $old_status, $post ) {
+	if ( $post instanceof WP_Post ) {
+		blogpro_il_bust_auto_titles( $post->ID );
+	} else {
+		blogpro_il_bust_auto_titles();
+	}
+}, 10, 3 );
 
 /**
  * A full title rarely appears verbatim in body text. Generate 2-3 word

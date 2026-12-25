@@ -38,12 +38,17 @@ function blogpro_no_self_pingbacks( &$links ) {
 }
 add_action( 'pre_ping', 'blogpro_no_self_pingbacks' );
 
-/* 4. Remove querystring version args from static assets — better proxy/CDN caching.
- * Theme-owned (blogpro-*) assets are exempt: their filenames are fixed,
- * so stripping ver would strand returning visitors on stale JS/CSS for
- * the immutable-cache lifetime. Their versions are meaningful. */
+/* 4. Remove querystring version args ONLY from theme-owned assets.
+ * Non-theme assets (WP core, plugins) have stable filenames: the ?ver=
+ * query arg is their only cache-buster, and .htaccess serves every
+ * .css/.js with `immutable, max-age=31536000`. Stripping their ver
+ * would strand visitors (and CDN edges) on stale — potentially
+ * vulnerable — files for up to a year after an update.
+ * Theme-owned (blogpro-*) assets are exempt from stripping: they carry
+ * a filemtime version, so their URL changes when the file changes and
+ * stripping is what makes them proxy/CDN-cacheable. */
 function blogpro_remove_asset_versioning( $src, $handle = '' ) {
-	if ( 0 === strpos( (string) $handle, 'blogpro-' ) ) {
+	if ( 0 !== strpos( (string) $handle, 'blogpro-' ) ) {
 		return $src;
 	}
 	if ( false !== strpos( $src, 'ver=' ) ) {
@@ -54,15 +59,9 @@ function blogpro_remove_asset_versioning( $src, $handle = '' ) {
 add_filter( 'style_loader_src', 'blogpro_remove_asset_versioning', 9999, 2 );
 add_filter( 'script_loader_src', 'blogpro_remove_asset_versioning', 9999, 2 );
 
-/* 5. Dequeue block-library / global-styles CSS injected by core on classic themes
-      that don't use full-site editing — this theme ships its own compact CSS. */
-function blogpro_dequeue_block_assets() {
-	wp_dequeue_style( 'wp-block-library' );
-	wp_dequeue_style( 'wp-block-library-theme' );
-	wp_dequeue_style( 'global-styles' );
-	wp_dequeue_style( 'classic-theme-styles' );
-}
-add_action( 'wp_enqueue_scripts', 'blogpro_dequeue_block_assets', 100 );
+/* 5. (Removed) Dequeue block-library / global-styles CSS — superseded by
+ * blogpro_exclude_wp_css() in functions.php, which dequeues AND
+ * deregisters the same aggregate handles (plus wp-block-* handling). */
 
 /* 6. Limit Heartbeat API (admin only anyway, but keep it light). */
 add_filter( 'heartbeat_settings', function ( $settings ) {
@@ -173,6 +172,8 @@ function blogpro_speculation_rules() {
 		'/blogpro-img/*',
 		'/wp-json/*',
 		'/*add-to-cart=*',
+		'/page/*',
+		'/search/*',
 		'/*.pdf',
 		'/*.jpg',
 		'/*.jpeg',
@@ -266,6 +267,7 @@ if ( ! function_exists( 'blogpro_home_category_cache_bust' ) ) {
 	function blogpro_home_category_cache_bust() {
 		delete_transient( 'blogpro_home_category_html' );
 		delete_transient( 'blogpro_home_featured_ids' );
+		delete_transient( 'blogpro_home_hero_ids' );
 	}
 	add_action( 'save_post', 'blogpro_home_category_cache_bust' );
 	add_action( 'deleted_post', 'blogpro_home_category_cache_bust' );

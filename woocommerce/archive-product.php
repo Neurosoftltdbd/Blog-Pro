@@ -432,7 +432,7 @@ if ( ! is_wp_error( $bp_cats ) && ! empty( $bp_cats ) ) :
 									?>
 									<a href="<?php echo esc_url( $bp_toggle_url( $bp_t->slug ) ); ?>"
 									   aria-pressed="<?php echo $on ? 'true' : 'false'; ?>"
-									   class="min-w-10 inline-flex items-center justify-center rounded-lg border px-3 py-1.5 text-sm font-medium no-underline transition-colors <?php echo $on ? 'bg-indigo-600 border-indigo-600 text-white shadow-sm' : 'bg-white border-gray-200 text-gray-700 hover:border-indigo-300 hover:text-indigo-600'; ?>">
+									   class="min-w-10 inline-flex items-center justify-center rounded-lg border px-3 py-1.5 text-sm font-medium no-underline transition-colors <?php echo $on ? 'bg-indigo-600 border-indigo-600 text-white shadow-sm' : 'bg-white hover:border-indigo-300 hover:text-indigo-600'; ?>">
 										<?php echo esc_html( $bp_t->name ); ?>
 									</a>
 								<?php endforeach; ?>

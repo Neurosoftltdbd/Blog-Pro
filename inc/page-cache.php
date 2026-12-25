@@ -60,6 +60,13 @@ function blogpro_page_cache_allowed() {
 	$path = isset( $_SERVER['REQUEST_URI'] ) ? strtok( $_SERVER['REQUEST_URI'], '?' ) : '';
 	if ( preg_match( '#/sitemap(?:-[a-z0-9-]+)?\.xml$#i', $path ) ) return false;
 
+	// Feed URLs (/feed/, /comments/feed/, /?feed=rss2): XML, not HTML.
+	// The store callback's '</html>' guard keeps them out today, but that
+	// is a content heuristic — exclude explicitly so a feed rendered as
+	// HTML (RSS-in-HTML wrappers, ?feed= with a formatting plugin) can
+	// never be stored and replayed to subsequent feed readers.
+	if ( preg_match( '#/feed/?$#i', $path ) || preg_match( '/[?&]feed=/i', $path ) ) return false;
+
 	// Cart and checkout are only known after the query runs. Checked again at store time.
 	return true;
 }
@@ -121,6 +128,11 @@ function blogpro_page_cache_serve() {
 	if ( ! is_readable( $file ) ) return;
 
 	if ( blogpro_page_cache_is_fresh( $file ) ) {
+		// Never replay a cached page as 200 for a URL that now resolves to
+		// a non-200 response (e.g. a post deleted without a flush reaching
+		// the dirty marker): serving it would be a soft-404. The store path
+		// only ever writes 200s, so this gate is a safety net, not a filter.
+		if ( 200 !== http_response_code() ) return;
 		header( 'X-Blogpro-Cache: HIT' );
 		header( 'Cache-Control: public, max-age=300' );
 		readfile( $file );

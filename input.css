@@ -193,36 +193,96 @@
   /* Global-styles preset utilities, reimplemented because core CSS
      is excluded site-wide: block alignment + WP default palette.
      (Table-cell alignment lives in .entry-content below.) */
-  .has-text-align-center { text-align: center; }
-  .has-text-align-right { text-align: right; }
-  .has-text-align-left { text-align: left; }
-  .has-small-font-size { font-size: 0.8125rem; }
-  .has-medium-font-size { font-size: 1.25rem; }
-  .has-large-font-size { font-size: 2.25rem; }
-  .has-x-large-font-size { font-size: 2.625rem; }
-  .has-xx-large-font-size { font-size: 3rem; }
-  .has-black-color { color: #000; }
-  .has-black-background-color { background-color: #000; }
-  .has-white-color { color: #fff; }
-  .has-white-background-color { background-color: #fff; }
-  .has-vivid-red-color { color: #cf2e2e; }
-  .has-vivid-red-background-color { background-color: #cf2e2e; }
-  .has-vivid-orange-color { color: #ff6900; }
-  .has-vivid-orange-background-color { background-color: #ff6900; }
-  .has-vivid-amber-color { color: #fcb900; }
-  .has-vivid-amber-background-color { background-color: #fcb900; }
-  .has-light-green-color { color: #7bdcb5; }
-  .has-light-green-background-color { background-color: #7bdcb5; }
-  .has-vivid-green-color { color: #00d084; }
-  .has-vivid-green-background-color { background-color: #00d084; }
-  .has-pale-cyan-blue-color { color: #8ed0ff; }
-  .has-pale-cyan-blue-background-color { background-color: #8ed0ff; }
-  .has-vivid-cyan-blue-color { color: #0693e3; }
-  .has-vivid-cyan-blue-background-color { background-color: #0693e3; }
-  .has-vivid-purple-color { color: #9b51e0; }
-  .has-vivid-purple-background-color { background-color: #9b51e0; }
-  .has-cyan-bluish-gray-color { color: #abb8c3; }
-  .has-cyan-bluish-gray-background-color { background-color: #abb8c3; }
+  .has-text-align-center {
+    text-align: center;
+  }
+  .has-text-align-right {
+    text-align: right;
+  }
+  .has-text-align-left {
+    text-align: left;
+  }
+  .has-small-font-size {
+    font-size: 0.8125rem;
+  }
+  .has-medium-font-size {
+    font-size: 1.25rem;
+  }
+  .has-large-font-size {
+    font-size: 2.25rem;
+  }
+  .has-x-large-font-size {
+    font-size: 2.625rem;
+  }
+  .has-xx-large-font-size {
+    font-size: 3rem;
+  }
+  .has-black-color {
+    color: #000;
+  }
+  .has-black-background-color {
+    background-color: #000;
+  }
+  .has-white-color {
+    color: #fff;
+  }
+  .has-white-background-color {
+    background-color: #fff;
+  }
+  .has-vivid-red-color {
+    color: #cf2e2e;
+  }
+  .has-vivid-red-background-color {
+    background-color: #cf2e2e;
+  }
+  .has-vivid-orange-color {
+    color: #ff6900;
+  }
+  .has-vivid-orange-background-color {
+    background-color: #ff6900;
+  }
+  .has-vivid-amber-color {
+    color: #fcb900;
+  }
+  .has-vivid-amber-background-color {
+    background-color: #fcb900;
+  }
+  .has-light-green-color {
+    color: #7bdcb5;
+  }
+  .has-light-green-background-color {
+    background-color: #7bdcb5;
+  }
+  .has-vivid-green-color {
+    color: #00d084;
+  }
+  .has-vivid-green-background-color {
+    background-color: #00d084;
+  }
+  .has-pale-cyan-blue-color {
+    color: #8ed0ff;
+  }
+  .has-pale-cyan-blue-background-color {
+    background-color: #8ed0ff;
+  }
+  .has-vivid-cyan-blue-color {
+    color: #0693e3;
+  }
+  .has-vivid-cyan-blue-background-color {
+    background-color: #0693e3;
+  }
+  .has-vivid-purple-color {
+    color: #9b51e0;
+  }
+  .has-vivid-purple-background-color {
+    background-color: #9b51e0;
+  }
+  .has-cyan-bluish-gray-color {
+    color: #abb8c3;
+  }
+  .has-cyan-bluish-gray-background-color {
+    background-color: #abb8c3;
+  }
 }
 
 /* Post/page body typography and rich block fields. Shared by single.php and page.php. */
@@ -294,7 +354,7 @@
 
     /* Hyperlinks with accessible affordance and hover transitions */
     a {
-      @apply text-indigo-600 font-medium underline underline-offset-4 decoration-indigo-300 decoration-1 hover:text-indigo-800 hover:decoration-indigo-600 hover:decoration-2 transition-all duration-200 cursor-pointer wrap-break-word;
+      @apply text-indigo-600 font-medium decoration-indigo-300 decoration-1 hover:text-indigo-800 hover:decoration-indigo-600 hover:decoration-2 transition-all duration-200 cursor-pointer wrap-break-word;
     }
     a:focus-visible {
       @apply outline-none ring-2 ring-indigo-500 ring-offset-2 rounded-xs;
@@ -658,7 +718,11 @@
     /* !important: core's unlayered stripes rules (#f0f0f0) otherwise
        outrank this layer — banding and the hover above alike. */
     .wp-block-table.is-style-stripes tbody tr:nth-child(odd) {
-      background-color: color-mix(in srgb, var(--color-slate-50) 80%, transparent) !important;
+      background-color: color-mix(
+        in srgb,
+        var(--color-slate-50) 80%,
+        transparent
+      ) !important;
     }
     .wp-block-table.is-style-stripes tbody tr:nth-child(even) {
       background-color: #ffffff !important;
@@ -888,14 +952,30 @@
     }
     /* Editor column counts (core classes) at >=640px; 2 cols on phones. */
     @media (min-width: 640px) {
-      .wp-block-gallery.has-n-columns-1 { @apply grid-cols-1; }
-      .wp-block-gallery.has-n-columns-2 { @apply grid-cols-2; }
-      .wp-block-gallery.has-n-columns-3 { @apply grid-cols-3; }
-      .wp-block-gallery.has-n-columns-4 { @apply grid-cols-4; }
-      .wp-block-gallery.has-n-columns-5 { @apply grid-cols-5; }
-      .wp-block-gallery.has-n-columns-6 { @apply grid-cols-6; }
-      .wp-block-gallery.has-n-columns-7 { @apply grid-cols-7; }
-      .wp-block-gallery.has-n-columns-8 { @apply grid-cols-8; }
+      .wp-block-gallery.has-n-columns-1 {
+        @apply grid-cols-1;
+      }
+      .wp-block-gallery.has-n-columns-2 {
+        @apply grid-cols-2;
+      }
+      .wp-block-gallery.has-n-columns-3 {
+        @apply grid-cols-3;
+      }
+      .wp-block-gallery.has-n-columns-4 {
+        @apply grid-cols-4;
+      }
+      .wp-block-gallery.has-n-columns-5 {
+        @apply grid-cols-5;
+      }
+      .wp-block-gallery.has-n-columns-6 {
+        @apply grid-cols-6;
+      }
+      .wp-block-gallery.has-n-columns-7 {
+        @apply grid-cols-7;
+      }
+      .wp-block-gallery.has-n-columns-8 {
+        @apply grid-cols-8;
+      }
     }
     .wp-block-gallery figure {
       @apply my-0;

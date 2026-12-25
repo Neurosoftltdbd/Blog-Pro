@@ -20,10 +20,31 @@ class BlogPro_Popular_Posts_Widget extends WP_Widget {
 		$title = ! empty( $instance['title'] ) ? $instance['title'] : __( 'Popular Posts', 'blog-pro' );
 		$count = min( 10, ! empty( $instance['count'] ) ? absint( $instance['count'] ) : 5 );
 
+		// Cache the queried IDs (1h) — ORDER BY comment_count is a filesort
+		// over the posts table and the footer widget runs on every pageview
+		// for every visitor. Result is identical until comments change.
+		$ids = get_transient( 'blogpro_popular_ids' );
+		if ( ! is_array( $ids ) || count( $ids ) < $count ) {
+			$q = new WP_Query( array(
+				'posts_per_page'      => $count,
+				'orderby'             => 'comment_count',
+				'order'               => 'DESC',
+				'ignore_sticky_posts' => true,
+				'no_found_rows'       => true,
+				'fields'              => 'ids',
+			) );
+			$ids = $q->posts;
+			set_transient( 'blogpro_popular_ids', $ids, HOUR_IN_SECONDS );
+		}
+
+		if ( empty( $ids ) ) {
+			return;
+		}
+
 		$q = new WP_Query( array(
-			'posts_per_page'      => $count,
-			'orderby'             => 'comment_count',
-			'order'               => 'DESC',
+			'post__in'            => $ids,
+			'posts_per_page'      => count( $ids ),
+			'orderby'             => 'post__in',
 			'ignore_sticky_posts' => true,
 			'no_found_rows'       => true,
 		) );
@@ -73,3 +94,16 @@ class BlogPro_Popular_Posts_Widget extends WP_Widget {
 		);
 	}
 }
+
+/**
+ * Bust the cached popular-post IDs when comments or posts change.
+ * ORDER BY comment_count results only change when comment counts do.
+ */
+function blogpro_popular_ids_cache_bust() {
+	delete_transient( 'blogpro_popular_ids' );
+}
+add_action( 'wp_insert_comment', 'blogpro_popular_ids_cache_bust' );
+add_action( 'wp_set_comment_status', 'blogpro_popular_ids_cache_bust' );
+add_action( 'delete_comment', 'blogpro_popular_ids_cache_bust' );
+add_action( 'save_post', 'blogpro_popular_ids_cache_bust' );
+add_action( 'deleted_post', 'blogpro_popular_ids_cache_bust' );

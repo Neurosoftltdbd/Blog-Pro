@@ -56,7 +56,11 @@ function blogpro_htaccess_rules() {
 		"\tHeader set Referrer-Policy \"strict-origin-when-cross-origin\"",
 		// Strict-Transport-Security: tells browsers to always use HTTPS for 1 year.
 		// No preload: it is hard to walk back and can break HTTP-only subdomains.
-		"\tHeader always set Strict-Transport-Security \"max-age=31536000; includeSubDomains\" env=HTTPS",
+		// Set on the HTTPS response itself (expr=%{HTTPS} == 'on'), not via
+		// env=HTTPS: the HTTP->HTTPS 301 redirect below has no HSTS (browsers
+		// only store HSTS from HTTPS responses), so seeding on the redirect
+		// would leave the header dead for the primary first-connection path.
+		"\tHeader always set Strict-Transport-Security \"max-age=31536000; includeSubDomains\" \"expr=%{HTTPS} == 'on'\"",
 		// X-Frame-Options: prevents clickjacking and is a positive trust
 		// signal in Google's quality algorithms.
 		"\tHeader set X-Frame-Options \"SAMEORIGIN\"",

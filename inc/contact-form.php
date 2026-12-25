@@ -70,7 +70,17 @@ function blogpro_handle_contact_form() {
 
 	// Per-IP rate limit: the public nonce is fetchable by bots, so
 	// accepted submissions are capped per connection IP per hour.
-	$rate_key   = 'blogpro_contact_rl_' . md5( isset( $_SERVER['REMOTE_ADDR'] ) ? (string) $_SERVER['REMOTE_ADDR'] : 'anon' );
+	// Use the proxy-aware client-IP resolver (shared with the analytics
+	// module) so a site behind Cloudflare/reverse proxy doesn't throttle
+	// every visitor to the edge IP's 5-submission shared budget.
+	$rate_ip = '';
+	if ( function_exists( 'blogpro_analytics_client_ip' ) ) {
+		$rate_ip = blogpro_analytics_client_ip();
+	}
+	if ( '' === $rate_ip && ! empty( $_SERVER['REMOTE_ADDR'] ) ) {
+		$rate_ip = filter_var( (string) wp_unslash( $_SERVER['REMOTE_ADDR'] ), FILTER_VALIDATE_IP ) ? (string) $_SERVER['REMOTE_ADDR'] : '';
+	}
+	$rate_key   = 'blogpro_contact_rl_' . md5( $rate_ip ?: 'anon' );
 	$rate_limit = (int) apply_filters( 'blogpro_contact_rate_limit', 5 );
 	$sent       = (int) get_transient( $rate_key );
 	if ( $sent >= max( 1, $rate_limit ) ) {

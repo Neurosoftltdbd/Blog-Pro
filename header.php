@@ -14,7 +14,7 @@
 
 <header class="w-full h-15 bg-white/80 backdrop-blur-md border-b border-gray-100 sticky top-0 z-50">
 	<div class="w-full max-w-7xl h-full mx-auto flex justify-between items-center px-4">
-		<div class="site-branding min-w-0 max-w-[180px]">
+		<div class="site-branding min-w-0 max-w-45">
 			<?php
 			$logo_id = get_theme_mod( 'custom_logo' );
 			if ( $logo_id ) :

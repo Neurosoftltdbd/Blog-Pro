@@ -468,10 +468,19 @@ function blogpro_lc_check_url_http( $url ) {
 	}
 
 	$is_internal = blogpro_lc_is_internal_url( $check_target );
+	$site_host   = blogpro_lc_norm_host( wp_parse_url( home_url(), PHP_URL_HOST ) );
+	// Only a genuinely local/dev install (localhost / .local / .test) may
+	// probe its own host with the non-safe transports. On any real site,
+	// every hop — including same-hostname hops, which could resolve to
+	// loopback/private IPs behind a reverse proxy — goes through the
+	// wp_safe_remote_* variants so redirects cannot bounce the checker
+	// into the private/reserved network (SSRF via author-controlled URLs).
+	$is_local_site = in_array( $site_host, array( 'localhost', '127.0.0.1', '::1' ), true )
+		|| (bool) preg_match( '/\.(local|test|localhost)$/i', $site_host );
 	$base_args   = array(
 		'timeout'     => $is_internal ? 4 : 6,
 		'redirection' => 0,
-		'sslverify'   => $is_internal ? (bool) apply_filters( 'https_local_ssl_verify', false ) : true,
+		'sslverify'   => $is_local_site ? (bool) apply_filters( 'https_local_ssl_verify', false ) : true,
 		'user-agent'  => 'BlogProLinkChecker/1.0 (+' . home_url( '/' ) . ')',
 	);
 
@@ -483,23 +492,21 @@ function blogpro_lc_check_url_http( $url ) {
 	$error_message = '';
 
 	while ( $hops <= $max_hops ) {
-		// Per-hop transport: own-host targets may use the regular API
-		// (dev/localhost); everything else goes through the safe
-		// variants so redirects cannot bounce the checker into the
-		// private/reserved network (SSRF via author-controlled URLs).
-		$hop_internal = blogpro_lc_is_internal_url( $current );
+		// Per-hop transport: only a local/dev install uses the regular
+		// API (its own host may be loopback). Every other deployment
+		// uses the safe variants on every hop so redirects cannot bounce
+		// the checker into the private/reserved network (SSRF).
 		$hop_args     = $base_args;
-		$hop_args['timeout']   = $hop_internal ? 4 : 6;
-		$hop_args['sslverify'] = $hop_internal ? (bool) apply_filters( 'https_local_ssl_verify', false ) : true;
+		$hop_args['timeout']   = $is_internal ? 4 : 6;
 
-		$res  = $hop_internal ? wp_remote_head( $current, $hop_args ) : wp_safe_remote_head( $current, $hop_args );
+		$res  = $is_local_site ? wp_remote_head( $current, $hop_args ) : wp_safe_remote_head( $current, $hop_args );
 		$code = is_wp_error( $res ) ? 0 : (int) wp_remote_retrieve_response_code( $res );
 
 		// Many CDNs/servers block HEAD (400/403/405/501) or fail TLS handshake differently; verify with lightweight GET.
 		if ( is_wp_error( $res ) || in_array( $code, array( 400, 403, 405, 501 ), true ) || 0 === $code ) {
 			$get_args    = $hop_args;
 			$get_args['limit_response_size'] = 32768;
-			$res  = $hop_internal ? wp_remote_get( $current, $get_args ) : wp_safe_remote_get( $current, $get_args );
+			$res  = $is_local_site ? wp_remote_get( $current, $get_args ) : wp_safe_remote_get( $current, $get_args );
 			$code = is_wp_error( $res ) ? 0 : (int) wp_remote_retrieve_response_code( $res );
 		}
 

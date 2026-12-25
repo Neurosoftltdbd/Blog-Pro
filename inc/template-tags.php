@@ -163,13 +163,51 @@ function blogpro_pagination_item( $raw ) {
 function blogpro_related_posts( $post_id, $limit = 3 ) {
 	$cats = wp_get_post_categories( $post_id );
 	if ( empty( $cats ) ) return new WP_Query();
+
+	// Cache the related IDs per source post (transient, 1h) so single.php
+	// and the Related Posts widget share one lookup instead of running the
+	// identical category__in query twice per pageview. Busted on save/delete.
+	$cache_key = 'blogpro_related_' . (int) $post_id;
+	$related   = get_transient( $cache_key );
+	if ( ! is_array( $related ) || empty( $related ) ) {
+		$q = new WP_Query( array(
+			'category__in'   => $cats,
+			'post__not_in'   => array( $post_id ),
+			'posts_per_page' => $limit,
+			'ignore_sticky_posts' => true,
+			'no_found_rows'  => true,
+			'fields'         => 'ids',
+		) );
+		$related = $q->posts;
+		set_transient( $cache_key, $related, HOUR_IN_SECONDS );
+	}
+
+	// Trim to the requested limit (the widget may ask for fewer than cached).
+	if ( count( $related ) > $limit ) {
+		$related = array_slice( $related, 0, $limit );
+	}
+
 	return new WP_Query( array(
-		'category__in'   => $cats,
-		'post__not_in'   => array( $post_id ),
-		'posts_per_page' => $limit,
+		'post__in'           => $related,
+		'posts_per_page'     => count( $related ),
+		'orderby'            => 'post__in',
 		'ignore_sticky_posts' => true,
-		'no_found_rows'  => true,
+		'no_found_rows'      => true,
 	) );
+}
+
+/**
+ * Bust the related-posts transient when the source post changes.
+ */
+if ( ! function_exists( 'blogpro_related_cache_bust' ) ) {
+	function blogpro_related_cache_bust( $post_id ) {
+		if ( $post_id && ( wp_is_post_revision( $post_id ) || wp_is_post_autosave( $post_id ) ) ) {
+			return;
+		}
+		delete_transient( 'blogpro_related_' . (int) $post_id );
+	}
+	add_action( 'save_post', 'blogpro_related_cache_bust' );
+	add_action( 'deleted_post', 'blogpro_related_cache_bust' );
 }
 
 /**

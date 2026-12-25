@@ -242,14 +242,15 @@ function blogpro_register_rest_routes() {
 			'tag'             => array( 'default' => '', 'sanitize_callback' => 'sanitize_text_field' ),
 			'search'          => array( 'default' => '', 'sanitize_callback' => 'sanitize_text_field' ),
 			'slug'            => array( 'default' => '', 'sanitize_callback' => 'sanitize_title' ),
-			// Content is opt-in: rendering full HTML for up to 50 posts
-			// per anonymous request is a CPU amplifier.
+			// Content is opt-in AND logged-in only: rendering full HTML for
+			// many posts per anonymous request is a CPU amplifier, so the
+			// list endpoint stays lean for anonymous crawlers.
 			'include_content' => array( 'default' => false, 'sanitize_callback' => 'rest_sanitize_boolean' ),
 		),
 		'callback' => function ( $request ) {
 			$page            = max( 1, (int) $request['page'] );
-			$per_page        = max( 1, min( 50, (int) $request['per_page'] ) );
-			$include_content = (bool) $request['include_content'];
+			$per_page        = max( 1, min( 10, (int) $request['per_page'] ) );
+			$include_content = is_user_logged_in() && (bool) $request['include_content'];
 
 			$args = array(
 				'post_type'           => 'post',

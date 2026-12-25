@@ -292,32 +292,25 @@ function blogpro_schema_person( $user_id ) {
 	// knowsAbout — topics the author writes about, derived from the
 	// categories they have published posts in. AI engines use this to
 	// assess per-topic author authority (E-E-A-T expertise signal).
-	// Cached per author: this runs on every singular render and the per-category
-	// check below is N+1 queries. Refreshed daily.
+	// Cached per author; refreshed daily.
 	$knows_cache_key = 'blogpro_knows_about_' . (int) $user_id;
 	$knows           = get_transient( $knows_cache_key );
 	if ( false === $knows ) {
-		$knows       = array();
-		$author_cats = get_categories( array(
-			'hide_empty' => true,
-			'orderby'    => 'count',
-			'order'      => 'DESC',
-			'number'     => 10,
+		$knows = array();
+		// One author-post query + one object-terms query, instead of the
+		// old per-category N+1 (get_categories + get_posts per category).
+		$author_posts = get_posts( array(
+			'author'         => $user_id,
+			'post_status'    => 'publish',
+			'post_type'      => 'post',
+			'posts_per_page' => 50,
+			'no_found_rows'  => true,
+			'fields'         => 'ids',
 		) );
-		if ( $author_cats && ! is_wp_error( $author_cats ) ) {
-			foreach ( $author_cats as $cat ) {
-				if ( (int) $cat->count < 1 ) continue;
-				$check = get_posts( array(
-					'author'         => $user_id,
-					'category'       => $cat->term_id,
-					'posts_per_page' => 1,
-					'post_status'    => 'publish',
-					'no_found_rows'  => true,
-					'fields'         => 'ids',
-				) );
-				if ( $check ) {
-					$knows[] = $cat->name;
-				}
+		if ( $author_posts ) {
+			$author_cats = wp_get_object_terms( $author_posts, 'category', array( 'fields' => 'names' ) );
+			if ( $author_cats && ! is_wp_error( $author_cats ) ) {
+				$knows = array_slice( array_values( array_unique( $author_cats ) ), 0, 10 );
 			}
 		}
 		set_transient( $knows_cache_key, $knows, DAY_IN_SECONDS );

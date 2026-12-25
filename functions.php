@@ -175,15 +175,13 @@ function blogpro_exclude_wp_css() {
 		wp_dequeue_style( $handle );
 		wp_deregister_style( $handle );
 	}
-	global $wp_styles;
-	if ( $wp_styles && ! empty( $wp_styles->registered ) ) {
-		foreach ( array_keys( $wp_styles->registered ) as $handle ) {
-			if ( 0 === strpos( $handle, 'wp-block-' ) ) {
-				wp_dequeue_style( $handle );
-				wp_deregister_style( $handle );
-			}
-		}
-	}
+	// Per-block wp-block-* styles are deliberately KEPT: they are tiny,
+	// only load for blocks actually in use, and carry the per-block
+	// utility styling (custom palette colors, font-size tokens,
+	// is-style-* variants) that input.css does not fully re-implement.
+	// Removing the aggregate handles above handles the core-CSS conflict;
+	// sweeping every wp-block-* handle would break block pages that use
+	// custom colors/fonts from the editor.
 }
 add_action( 'wp_enqueue_scripts', 'blogpro_exclude_wp_css', 100 );
 

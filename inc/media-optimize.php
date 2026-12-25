@@ -496,7 +496,17 @@ function blogpro_webp_sources( $attachment_id ) {
 			}
 		}
 	}
-	$entries[] = esc_url( blogpro_upload_url( $full ) ) . ' ' . $orig_w . 'w';
+	// Cap the srcset at 2x the largest responsive variant (1024w). The
+	// full-size master used to be appended unconditionally, so a HiDPI
+	// retina phone rendering a 665px image fetched the ~4000px original.
+	// Keep the master as the src only when nothing larger than 1024w exists
+	// on disk (small/portrait images have no intermediate that fits).
+	$largest = blogpro_responsive_widths();
+	$max_w   = max( $largest );
+	if ( $orig_w <= $max_w || count( $entries ) === 0 ) {
+		$entries[] = esc_url( blogpro_upload_url( $full ) ) . ' ' . $orig_w . 'w';
+		$src_path  = $full;
+	}
 
 	$cache[ $attachment_id ] = array(
 		'src'    => esc_url( blogpro_upload_url( $src_path ) ),

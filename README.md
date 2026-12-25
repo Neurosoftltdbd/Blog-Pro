@@ -1,5 +1,4 @@
-BLOG PRO — a plugin-free, speed-first WordPress blogging theme
-================================================================
+# BLOG PRO — a plugin-free, speed-first WordPress blogging theme
 
 INSTALLATION
 
@@ -59,10 +58,10 @@ SEO — WHAT'S BUILT IN, NO PLUGIN NEEDED
   specific post (optional — good defaults are computed automatically).
 
 CUSTOM REST API (inc/rest-api.php)
-  GET /wp-json/blogpro/v1/posts?page=1&per_page=10&category=news&search=x
-  GET /wp-json/blogpro/v1/posts/{id}
-  GET /wp-json/blogpro/v1/posts/featured
-  GET /wp-json/blogpro/v1/categories
+GET /wp-json/blogpro/v1/posts?page=1&per_page=10&category=news&search=x
+GET /wp-json/blogpro/v1/posts/{id}
+GET /wp-json/blogpro/v1/posts/featured
+GET /wp-json/blogpro/v1/categories
 This returns a slimmer payload than WordPress core's /wp/v2/posts —
 purpose-built for a fast blog front end or a future headless/mobile app.
 
@@ -111,26 +110,26 @@ RECOMMENDED HOSTING-LEVEL ADDITIONS (outside theme scope)
   with a well-compressed source file still matters most.
 
 FILE MAP
-  functions.php            theme bootstrap — loads everything below
-  inc/performance.php       head cleanup, dequeues, resource hints
-  inc/seo-meta.php          meta tags
-  inc/schema.php             JSON-LD
-  inc/sitemap.php            /sitemap.xml
-  inc/robots.php             /robots.txt
-  inc/rest-api.php           /wp-json/blogpro/v1/*
-  inc/media-optimize.php     image/video optimization
-  inc/admin-tools.php         bulk-optimize existing images (Media → Optimize Images)
-  inc/template-tags.php      reading time, related posts, breadcrumbs
-  inc/contact-form.php       wp_mail()-based contact handler
-  header.php / footer.php    global chrome
-  front-page.php             home page
-  index.php                  blog listing / archives / search results
-  single.php / comments.php  single post + comment form
-  page.php                   generic page
-  page-about.php              About template
-  page-contact.php            Contact template
-  404.php                     not found
-  style.css                   all theme CSS (theme header lives here too)
-  js/main.js                  mobile nav toggle + lazy-load fallback
-  js/admin-optimize-images.js bulk image optimizer progress bar
-  .htaccess-blogpro           optional Apache/Nginx caching rules
+functions.php theme bootstrap — loads everything below
+inc/performance.php head cleanup, dequeues, resource hints
+inc/seo-meta.php meta tags
+inc/schema.php JSON-LD
+inc/sitemap.php /sitemap.xml
+inc/robots.php /robots.txt
+inc/rest-api.php /wp-json/blogpro/v1/\*
+inc/media-optimize.php image/video optimization
+inc/admin-tools.php bulk-optimize existing images (Media → Optimize Images)
+inc/template-tags.php reading time, related posts, breadcrumbs
+inc/contact-form.php wp_mail()-based contact handler
+header.php / footer.php global chrome
+front-page.php home page
+index.php blog listing / archives / search results
+single.php / comments.php single post + comment form
+page.php generic page
+page-about.php About template
+page-contact.php Contact template
+404.php not found
+style.css all theme CSS (theme header lives here too)
+js/main.js mobile nav toggle + lazy-load fallback
+js/admin-optimize-images.js bulk image optimizer progress bar
+.htaccess-blogpro optional Apache/Nginx caching rules
