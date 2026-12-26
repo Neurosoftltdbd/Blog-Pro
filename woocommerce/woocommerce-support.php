@@ -116,7 +116,7 @@ add_filter( 'woocommerce_add_to_cart_fragments', 'blogpro_wcom_cart_fragments' )
  * 7. Form fields — Tailwind classes via the WC field-args filter
  * ------------------------------------------------------------- */
 function blogpro_wcom_form_field_args( $args, $key, $value ) {
-    $input_base = 'block w-full rounded-lg border border-gray-200 bg-white px-3.5 py-2.5 text-sm text-gray-900 shadow-sm placeholder:text-gray-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 focus:outline-none transition-colors';
+    $input_base = 'block w-full rounded-lg border border-gray-200 bg-white px-3.5 py-2.5 text-sm text-gray-900 shadow-sm placeholder:text-gray-500 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 focus:outline-none transition-colors';
     $select     = $input_base; // native arrow kept — select2 replaces country/state anyway
     $label      = 'block text-sm font-medium text-gray-700 mb-1.5';
 

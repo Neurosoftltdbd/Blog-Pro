@@ -384,7 +384,13 @@ function blogpro_lc_check_internal_fast( $url, $source_post_id = 0 ) {
 		if ( '' !== $baseurl_path && 0 === strpos( $url_path, $baseurl_path ) ) {
 			$rel  = rawurldecode( substr( $url_path, strlen( $baseurl_path ) ) );
 			$file = wp_normalize_path( $uploads['basedir'] . $rel );
-			if ( file_exists( $file ) ) {
+			// Containment: resolve ".." segments and require the result to
+			// stay inside uploads/ — otherwise an author-crafted href like
+			// /uploads/../../wp-config.php turns this admin scan into a
+			// file-existence oracle for arbitrary paths.
+			$real_base = realpath( wp_normalize_path( $uploads['basedir'] ) );
+			$real_file = $real_base ? realpath( $file ) : false;
+			if ( $real_file && 0 === strpos( wp_normalize_path( $real_file ), wp_normalize_path( $real_base ) ) ) {
 				return array( 'status' => 'ok', 'http_code' => 200, 'final_url' => '', 'issue' => '' );
 			}
 			return array(

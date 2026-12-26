@@ -227,6 +227,30 @@ function blogpro_page_cache_flush() {
 			@unlink( $tmp );
 		}
 	}
+
+	// Eviction sweep (at most ~every 6h, gated by a marker mtime): URL
+	// files for pages nobody visits again otherwise accumulate forever.
+	// Anything older than 4× TTL can never be served fresh or within the
+	// stale-grace window, so deleting it is lossless.
+	$prune_marker = $dir . '/.prune';
+	$prune_mtime  = @filemtime( $prune_marker );
+	if ( false === $prune_mtime || $prune_mtime < time() - HOUR_IN_SECONDS * 6 ) {
+		@touch( $prune_marker );
+		$cutoff = time() - BLOGPRO_PAGE_CACHE_TTL * 4;
+		foreach ( glob( $dir . '/*.html' ) ?: array() as $old_file ) {
+			if ( basename( $old_file ) === 'index.html' ) continue;
+			$fm = @filemtime( $old_file );
+			if ( $fm && $fm < $cutoff ) {
+				@unlink( $old_file );
+			}
+		}
+		foreach ( glob( $dir . '/*.lock' ) ?: array() as $old_lock ) {
+			$fm = @filemtime( $old_lock );
+			if ( $fm && ( time() - $fm ) > HOUR_IN_SECONDS ) {
+				@unlink( $old_lock );
+			}
+		}
+	}
 }
 add_action( 'save_post', 'blogpro_page_cache_flush' );
 add_action( 'deleted_post', 'blogpro_page_cache_flush' );

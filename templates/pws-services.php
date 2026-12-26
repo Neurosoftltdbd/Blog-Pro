@@ -127,7 +127,7 @@ $status = function_exists( 'blogpro_contact_form_status' ) ? blogpro_contact_for
 								<label for="hero_name" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">
 									<?php esc_html_e( 'Full Name / Company Representative *', 'blog-pro' ); ?>
 								</label>
-								<input type="text" id="hero_name" name="name" required class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all placeholder:text-slate-400" placeholder="e.g. Tanvir Ahmed">
+								<input type="text" id="hero_name" name="name" required class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all placeholder:text-slate-500" placeholder="e.g. Tanvir Ahmed">
 							</div>
 
 							<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -135,13 +135,13 @@ $status = function_exists( 'blogpro_contact_form_status' ) ? blogpro_contact_for
 									<label for="hero_phone" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">
 										<?php esc_html_e( 'Mobile / WhatsApp *', 'blog-pro' ); ?>
 									</label>
-									<input type="tel" id="hero_phone" name="phone" required class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all placeholder:text-slate-400" placeholder="017XXXXXXXX">
+									<input type="tel" id="hero_phone" name="phone" required class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all placeholder:text-slate-500" placeholder="017XXXXXXXX">
 								</div>
 								<div>
 									<label for="hero_email" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">
 										<?php esc_html_e( 'Email Address *', 'blog-pro' ); ?>
 									</label>
-									<input type="email" id="hero_email" name="email" required class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all placeholder:text-slate-400" placeholder="tanvir@company.com">
+									<input type="email" id="hero_email" name="email" required class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all placeholder:text-slate-500" placeholder="tanvir@company.com">
 								</div>
 							</div>
 
@@ -164,7 +164,7 @@ $status = function_exists( 'blogpro_contact_form_status' ) ? blogpro_contact_for
 								<label for="hero_message" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">
 									<?php esc_html_e( 'Brief Requirements (Optional)', 'blog-pro' ); ?>
 								</label>
-								<textarea id="hero_message" name="message" rows="2" class="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all placeholder:text-slate-400" placeholder="Mention users count, branch locations, or specific features..."></textarea>
+								<textarea id="hero_message" name="message" rows="2" class="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all placeholder:text-slate-500" placeholder="Mention users count, branch locations, or specific features..."></textarea>
 							</div>
 
 							<button type="submit" class="w-full rounded-xl bg-indigo-600 px-4 py-3 text-sm font-bold text-white shadow-sm hover:bg-indigo-700 active:scale-98 transition-all duration-200 cursor-pointer">
@@ -760,13 +760,13 @@ $status = function_exists( 'blogpro_contact_form_status' ) ? blogpro_contact_for
 								<label for="quote_name" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">
 									<?php esc_html_e( 'Your Name *', 'blog-pro' ); ?>
 								</label>
-								<input type="text" id="quote_name" name="contact_name" required class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all placeholder:text-slate-400" placeholder="e.g. Shakib Al Hasan">
+								<input type="text" id="quote_name" name="contact_name" required class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all placeholder:text-slate-500" placeholder="e.g. Shakib Al Hasan">
 							</div>
 							<div>
 								<label for="quote_company" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">
 									<?php esc_html_e( 'Company / Business Name', 'blog-pro' ); ?>
 								</label>
-								<input type="text" id="quote_company" name="company" class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all placeholder:text-slate-400" placeholder="e.g. PWS Trading Dhaka">
+								<input type="text" id="quote_company" name="company" class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all placeholder:text-slate-500" placeholder="e.g. PWS Trading Dhaka">
 							</div>
 						</div>
 
@@ -775,13 +775,13 @@ $status = function_exists( 'blogpro_contact_form_status' ) ? blogpro_contact_for
 								<label for="quote_phone" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">
 									<?php esc_html_e( 'Mobile / WhatsApp (BD) *', 'blog-pro' ); ?>
 								</label>
-								<input type="tel" id="quote_phone" name="contact_phone" required class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all placeholder:text-slate-400" placeholder="01XXXXXXXXX">
+								<input type="tel" id="quote_phone" name="contact_phone" required class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all placeholder:text-slate-500" placeholder="01XXXXXXXXX">
 							</div>
 							<div>
 								<label for="quote_email" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">
 									<?php esc_html_e( 'Email Address *', 'blog-pro' ); ?>
 								</label>
-								<input type="email" id="quote_email" name="contact_email" required class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all placeholder:text-slate-400" placeholder="shakib@company.com">
+								<input type="email" id="quote_email" name="contact_email" required class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all placeholder:text-slate-500" placeholder="shakib@company.com">
 							</div>
 						</div>
 
@@ -819,7 +819,7 @@ $status = function_exists( 'blogpro_contact_form_status' ) ? blogpro_contact_for
 							<label for="quote_message" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">
 								<?php esc_html_e( 'Project Requirements & Notes *', 'blog-pro' ); ?>
 							</label>
-							<textarea id="quote_message" name="contact_message" rows="4" required class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all placeholder:text-slate-400" placeholder="Please describe your current setup, expected features, number of users, or any specific problem you want solved..."></textarea>
+							<textarea id="quote_message" name="contact_message" rows="4" required class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all placeholder:text-slate-500" placeholder="Please describe your current setup, expected features, number of users, or any specific problem you want solved..."></textarea>
 						</div>
 
 						<div class="pt-2">

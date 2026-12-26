@@ -6,9 +6,7 @@
  * WordPress page templates. When a page uses one, it renders the file
  * wrapped in get_header() / get_footer() — regardless of file type.
  *
- * How to use:
- *   require_once get_template_directory() . '/template-loader.php';
- *   (add that line inside functions.php)
+ * Loaded automatically via inc/inc.php.
  *
  * @package BlogPro
  */
@@ -56,12 +54,12 @@ function blogpro_scan_templates() {
 
         // For .php files WordPress can read the "Template Name:" header comment.
         // Pull it so user-defined names are respected.
-        // if ( pathinfo( $filename, PATHINFO_EXTENSION ) === 'php' ) {
-        //     $headers = get_file_data( $file, [ 'TemplateName' => 'Template Name' ] );
-        //     if ( ! empty( $headers['TemplateName'] ) ) {
-        //         $name = $headers['TemplateName'];
-        //     }
-        // }
+        if ( pathinfo( $filename, PATHINFO_EXTENSION ) === 'php' ) {
+            $headers = get_file_data( $file, [ 'TemplateName' => 'Template Name' ] );
+            if ( ! empty( $headers['TemplateName'] ) ) {
+                $name = $headers['TemplateName'];
+            }
+        }
 
         $found[ $rel_path ] = $name;
     }

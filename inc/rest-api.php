@@ -50,65 +50,15 @@ function blogpro_rest_author_avatar( $author_id ) {
  * @return string
  */
 function blogpro_rest_annotate_headings( $content, $post_id ) {
-	if ( '' === trim( (string) $content ) || ! function_exists( 'blogpro_toc_headings' ) ) {
+	if ( '' === trim( (string) $content ) || ! function_exists( 'blogpro_toc_headings' ) || ! function_exists( 'blogpro_annotate_headings_html' ) ) {
 		return $content;
 	}
 	$heads = blogpro_toc_headings( $post_id );
 	if ( ! $heads ) {
 		return $content;
 	}
-
-	$spans = function_exists( 'blogpro_toc_details_spans' ) ? blogpro_toc_details_spans( $content ) : array();
-	if ( false !== stripos( $content, '<nav' ) ) {
-		$off = 0;
-		while ( ( $open = stripos( $content, '<nav', $off ) ) !== false ) {
-			$close = stripos( $content, '</nav>', $open );
-			if ( false === $close ) {
-				break;
-			}
-			$spans[] = array( $open, $close + 6 );
-			$off     = $close + 6;
-		}
-	}
-
-	$idx   = 0;
-	$count = count( $heads );
-	preg_match_all( '/<h([23])([^>]*)>(.*?)<\/h\1>/is', $content, $matches, PREG_SET_ORDER | PREG_OFFSET_CAPTURE );
-	$edits = array();
-
-	foreach ( $matches as $m ) {
-		$at   = (int) $m[0][1];
-		$skip = false;
-		foreach ( $spans as $span ) {
-			if ( $at >= $span[0] && $at < $span[1] ) {
-				$skip = true;
-				break;
-			}
-		}
-		if ( $skip || preg_match( '/\bid=/i', $m[2][0] ) ) {
-			continue;
-		}
-		$text = blogpro_rest_plain_text( $m[3][0] );
-		if ( '' === $text || $idx >= $count ) {
-			continue;
-		}
-
-		$heading = $heads[ $idx++ ];
-		$attrs   = $m[2][0];
-		if ( preg_match( '/class=(["\'])(.*?)\1/i', $attrs, $cm ) ) {
-			$attrs = str_replace( $cm[0], 'class=' . $cm[1] . 'scroll-mt-24 ' . $cm[2] . $cm[1], $attrs );
-		} else {
-			$attrs .= ' class="scroll-mt-24"';
-		}
-
-		$replacement = '<h' . $m[1][0] . ' id="' . esc_attr( $heading['id'] ) . '"' . $attrs . '>' . $m[3][0] . '</h' . $m[1][0] . '>';
-		$edits[]     = array( $at, strlen( $m[0][0] ), $replacement );
-	}
-
-	for ( $i = count( $edits ) - 1; $i >= 0; $i-- ) {
-		$content = substr_replace( $content, $edits[ $i ][2], $edits[ $i ][0], $edits[ $i ][1] );
-	}
-	return $content;
+	// Shared core with the the_content TOC annotator (one implementation).
+	return blogpro_annotate_headings_html( $content, $heads );
 }
 
 /**
@@ -312,7 +262,8 @@ function blogpro_register_rest_routes() {
 			'include_content' => array( 'default' => false, 'sanitize_callback' => 'rest_sanitize_boolean' ),
 		),
 		'callback'            => function ( $request ) {
-			$include_content = (bool) $request['include_content'];
+			// Mirror the list endpoint: full HTML is a CPU amplifier, logged-in only.
+			$include_content = is_user_logged_in() && (bool) $request['include_content'];
 			$query = new WP_Query( array(
 				'post_type'           => 'post',
 				'post_status'         => 'publish',

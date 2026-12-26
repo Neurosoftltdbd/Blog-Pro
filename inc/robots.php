@@ -135,7 +135,7 @@ add_action( 'parse_request', 'blogpro_serve_robots' );
  * marker is missing.
  */
 function blogpro_robots_maybe_flush() {
-	$rules = get_option( 'rewrite_rules' );
+	$rules = blogpro_rewrite_rules_cached();
 	if ( ! is_array( $rules ) || ! isset( $rules['^robots\.txt$'] ) ) {
 		flush_rewrite_rules( false );
 	}

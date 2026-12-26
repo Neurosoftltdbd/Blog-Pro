@@ -129,10 +129,114 @@ add_action( 'wp_head', function () {
  */
 function blogpro_csv_safe( $value ) {
 	$value = (string) $value;
-	if ( '' !== $value && false !== strpos( "=+-@\t\r", $value[0] ) ) {
+	// Spreadsheet apps skip leading whitespace/tabs before evaluating a
+	// formula, so check the first significant character, not byte 0.
+	$probe = ltrim( $value, " \t\r\n" );
+	if ( '' !== $probe && false !== strpos( "=+-@|%", $probe[0] ) ) {
 		$value = "'" . $value;
 	}
 	return $value;
+}
+
+/**
+ * Cached rewrite_rules option: six modules check "is my rule flushed?"
+ * on wp_loaded; without an object cache each re-read + unserialized the
+ * large rules array. One fetch per request.
+ *
+ * @return array|false
+ */
+function blogpro_rewrite_rules_cached() {
+	static $rules = null;
+	if ( null === $rules ) {
+		$rules = get_option( 'rewrite_rules' );
+	}
+	return $rules;
+}
+
+/**
+ * Atomic fixed-window rate limiter (read-modify-write under flock).
+ *
+ * WP transients have no compare-and-swap: concurrent bursts all read
+ * the same counter before any write lands, overshooting the limit.
+ * A tiny JSON counter file per key, incremented under an exclusive
+ * lock, makes the check-and-increment atomic on a single host (the
+ * deployment model this theme targets) and cheaper than two DB option
+ * writes per hit. Falls back to the transient read/set when the cache
+ * dir is not writable (still better than nothing).
+ *
+ * @param string $key    Limiter identity (already scoped, e.g. per-IP hash).
+ * @param int    $limit  Max hits allowed per window (>=1).
+ * @param int    $window Window length in seconds.
+ * @return bool True when this hit is within the limit (and counted).
+ */
+function blogpro_rate_limit_allow( $key, $limit, $window ) {
+	$limit  = max( 1, (int) $limit );
+	$window = max( 1, (int) $window );
+	$dir    = '';
+	if ( defined( 'WP_CONTENT_DIR' ) ) {
+		$dir = WP_CONTENT_DIR . '/cache/blogpro-rate';
+		if ( ! is_dir( $dir ) ) {
+			@mkdir( $dir, 0775, true ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_mkdir
+		}
+	}
+
+	if ( '' === $dir || ! is_dir( $dir ) || ! is_writable( $dir ) ) {
+		$tkey   = 'blogpro_rl_' . md5( $key );
+		$count  = (int) get_transient( $tkey );
+		if ( $count >= $limit ) return false;
+		set_transient( $tkey, $count + 1, $window );
+		return true;
+	}
+
+	// Hourly sweep of expired counter files keeps the dir from growing
+	// unbounded on busy sites (stat of one marker file per hit).
+	$sweep = $dir . '/.sweep';
+	$sweep_mtime = @filemtime( $sweep ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_filemtime
+	if ( false === $sweep_mtime || $sweep_mtime < time() - HOUR_IN_SECONDS ) {
+		@touch( $sweep ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_touch
+		foreach ( (array) @glob( $dir . '/*.json' ) as $old ) { // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_glob
+			$json = @file_get_contents( $old ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
+			$data = $json ? json_decode( $json, true ) : null;
+			if ( ! is_array( $data ) || empty( $data['reset'] ) || (int) $data['reset'] < time() ) {
+				@unlink( $old ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_unlink
+			}
+		}
+	}
+
+	$file = $dir . '/' . md5( $key ) . '.json';
+	$fh   = @fopen( $file, 'c+' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_read_fopen
+	if ( ! $fh ) {
+		$tkey   = 'blogpro_rl_' . md5( $key );
+		$count  = (int) get_transient( $tkey );
+		if ( $count >= $limit ) return false;
+		set_transient( $tkey, $count + 1, $window );
+		return true;
+	}
+
+	$allowed = false;
+	$locked  = flock( $fh, LOCK_EX );
+	if ( $locked ) {
+		$raw  = stream_get_contents( $fh );
+		$data = $raw ? json_decode( $raw, true ) : null;
+		$now  = time();
+		if ( ! is_array( $data ) || empty( $data['reset'] ) || (int) $data['reset'] <= $now ) {
+			$data = array( 'count' => 0, 'reset' => $now + $window );
+		}
+		if ( (int) $data['count'] < $limit ) {
+			$data['count'] = (int) $data['count'] + 1;
+			$allowed       = true;
+		}
+		rewind( $fh );
+		ftruncate( $fh, 0 );
+		fwrite( $fh, wp_json_encode( $data ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fwrite
+		fflush( $fh );
+		flock( $fh, LOCK_UN );
+	}
+	fclose( $fh );
+
+	// Lock failure is vanishingly rare; fail open rather than dropping
+	// legitimate contact submissions / analytics hits.
+	return $locked ? $allowed : true;
 }
 
 /* ------------------------------------------------------------

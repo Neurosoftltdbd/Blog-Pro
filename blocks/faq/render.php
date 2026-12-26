@@ -69,7 +69,7 @@ $block_id = wp_unique_id( 'bp-faq-' );
 ?>
 
 
-<section <?php echo $wrapper; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>>
+<section <?php echo $wrapper; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?><?php echo $title ? ' aria-labelledby="' . esc_attr( $block_id ) . '"' : ''; ?>>
 
 	<div class="bg-white border border-slate-200 rounded-2xl shadow-xs overflow-hidden">
 
@@ -104,7 +104,7 @@ $block_id = wp_unique_id( 'bp-faq-' );
 			>
 				<summary class="flex items-center gap-3 w-full px-5 py-4 cursor-pointer select-none list-none [&::-webkit-details-marker]:hidden hover:bg-slate-50 group-open:bg-indigo-50/50 transition-colors duration-150">
 					<span class="shrink-0 w-6 h-6 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center text-[11px] font-black group-open:bg-indigo-600 group-open:text-white transition-colors duration-200" aria-hidden="true"><?php echo $index + 1; ?></span>
-					<h2 class="flex-1 text-base text-slate-800 group-open:text-indigo-700 leading-snug text-left"><?php echo esc_html( $question ); ?></h2>
+					<h3 class="flex-1 text-base text-slate-800 group-open:text-indigo-700 leading-snug text-left"><?php echo esc_html( $question ); ?></h3>
 					<svg class="shrink-0 w-4.5 h-4.5 text-slate-400 group-open:text-indigo-500 transition-transform duration-200 group-open:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
 				</summary>
 				<div class="px-4 pt-0 pb-4 pl-14 pr-4 text-base text-slate-600 leading-relaxed">

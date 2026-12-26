@@ -84,9 +84,17 @@ function blogpro_il_settings( $post_id ) {
  * @return array<int, array{phrase: string, url: string}>
  */
 function blogpro_il_auto_rules( $post_id ) {
-	$titles = get_transient( 'blogpro_il_auto_titles' );
+	// Cache the EXPANDED rulebook (all phrase variants per title, tagged
+	// with the source post ID), not just base titles. Previously every
+	// singular request re-tokenised + stopword-filtered every published
+	// title to regenerate ~5-10 phrases each — the dominant per-article
+	// CPU cost at catalogue scale. Per-request work is now a self-filter
+	// loop; dedupe/sort already happens downstream in
+	// blogpro_internal_links()/blogpro_il_apply_links() (stable sort, so
+	// equal-length phrase priority = stored title order, as before).
+	$expanded = get_transient( 'blogpro_il_auto_rules_v2' );
 
-	if ( false === $titles ) {
+	if ( false === $expanded ) {
 		// get_posts + primed post/meta caches: get_permalink() and
 		// get_the_title() below are then cache hits instead of one
 		// query per published post.
@@ -123,12 +131,19 @@ function blogpro_il_auto_rules( $post_id ) {
 			return mb_strlen( $b['phrase'] ) <=> mb_strlen( $a['phrase'] );
 		} );
 
-		set_transient( 'blogpro_il_auto_titles', $titles, 12 * HOUR_IN_SECONDS );
+		$expanded = array();
+		foreach ( $titles as $title_rule ) {
+			foreach ( blogpro_il_expand_one_title( $title_rule ) as $candidate ) {
+				$expanded[] = $candidate;
+			}
+		}
+
+		set_transient( 'blogpro_il_auto_rules_v2', $expanded, 12 * HOUR_IN_SECONDS );
 	}
 
 	$rules = array();
-	foreach ( $titles as $rule ) {
-		if ( $rule['id'] === $post_id ) {
+	foreach ( (array) $expanded as $rule ) {
+		if ( (int) $rule['id'] === (int) $post_id ) {
 			continue; // never link a post to itself
 		}
 		$rules[] = array(
@@ -136,7 +151,7 @@ function blogpro_il_auto_rules( $post_id ) {
 			'url'    => $rule['url'],
 		);
 	}
-	return blogpro_il_expand_title_phrases( $rules );
+	return $rules;
 }
 
 // Invalidate auto internal link cache whenever a post is published, saved, deleted, or status changes.
@@ -148,7 +163,8 @@ function blogpro_il_bust_auto_titles( $post_id = 0 ) {
 	if ( $post_id && ( wp_is_post_revision( $post_id ) || wp_is_post_autosave( $post_id ) ) ) {
 		return;
 	}
-	delete_transient( 'blogpro_il_auto_titles' );
+	delete_transient( 'blogpro_il_auto_titles' ); // legacy v1 key
+	delete_transient( 'blogpro_il_auto_rules_v2' );
 }
 add_action( 'save_post', 'blogpro_il_bust_auto_titles' );
 add_action( 'delete_post', 'blogpro_il_bust_auto_titles' );
@@ -166,10 +182,11 @@ add_action( 'transition_post_status', function ( $new_status, $old_status, $post
  * so "Scan for internal links" actually finds matches. Longest phrases
  * win; duplicates across posts drop (first wins).
  *
- * @param array $rules base rules (phrase = full normalised title)
- * @return array<int, array{phrase: string, url: string}>
+ * @param array $rule base rule (phrase = full normalised title, plus id/url)
+ * @return array<int, array{phrase: string, url: string, id: int}>
  */
-function blogpro_il_expand_title_phrases( $rules ) {
+function blogpro_il_expand_one_title( $rule ) {
+	$rules = array( $rule ); // body below loops a one-rule list unchanged
 	$stopwords = array_flip( explode( ' ', 'the a an and or but in on at to of for with this that it its is are was were be been as by from not so if than too very can just have has had do does did will would should could may might must into over under again further then once here there when where why how all any both each few more most other some such no nor only own same now also about which what who whom whose while during before after up down out off above below between among through you your yours our ours us we they them their theirs he she it him her' ) );
 
 	$out  = array();
@@ -232,6 +249,7 @@ function blogpro_il_expand_title_phrases( $rules ) {
 			$out[] = array(
 				'phrase' => $phrase,
 				'url'    => $rule['url'],
+				'id'     => isset( $rule['id'] ) ? (int) $rule['id'] : 0,
 			);
 		}
 
@@ -246,6 +264,7 @@ function blogpro_il_expand_title_phrases( $rules ) {
 					$out[] = array(
 						'phrase' => $w,
 						'url'    => $rule['url'],
+						'id'     => isset( $rule['id'] ) ? (int) $rule['id'] : 0,
 					);
 				}
 			}

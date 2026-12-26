@@ -197,4 +197,19 @@
       });
     }
   }
+
+  /* Form submit-pending state: disable submit buttons on submit so a
+   * slow connection can't produce double posts (contact + comments).
+   * The page reloads after submit, so no re-enable path is needed. */
+  document.addEventListener("submit", function (event) {
+    var form = event.target;
+    if (!form || form.tagName !== "FORM") return;
+    var isContact = form.classList.contains("blogpro-contact-form") || !!form.querySelector('[name="blogpro_contact_nonce"]');
+    var isComment = form.id === "commentform";
+    if (!isContact && !isComment) return;
+    form.setAttribute("aria-busy", "true");
+    form.querySelectorAll('button[type="submit"], input[type="submit"]').forEach(function (btn) {
+      btn.disabled = true;
+    });
+  });
 })();

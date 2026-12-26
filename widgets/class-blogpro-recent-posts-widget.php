@@ -32,25 +32,8 @@ class BlogPro_Recent_Posts_Widget extends WP_Widget {
 
 		echo $args['before_widget']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 		echo $args['before_title'] . esc_html( apply_filters( 'widget_title', $title, $instance, $this->id_base ) ) . $args['after_title']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+		blogpro_widget_post_list( $q );
 		?>
-		<ul class="space-y-4 list-none p-0 m-0">
-			<?php while ( $q->have_posts() ) : $q->the_post(); ?>
-				<li class="flex gap-3 items-start">
-					<a href="<?php the_permalink(); ?>" class="shrink-0 w-16 h-16 rounded-lg overflow-hidden block bg-gray-100">
-						<?php if ( has_post_thumbnail() ) : ?>
-							<?php echo blogpro_responsive_img( get_post_thumbnail_id(), array( 'class' => 'w-full h-full object-cover', 'sizes' => '64px' ) ); ?>
-						<?php endif; ?>
-					</a>
-					<div class="min-w-0 flex-1">
-						<h3 class="text-sm font-semibold leading-snug mb-1 line-clamp-2">
-							<a href="<?php the_permalink(); ?>" class="hover:text-indigo-400 transition-colors no-underline"><?php the_title(); ?></a>
-						</h3>
-						<span class="text-xs opacity-70"><?php echo esc_html( get_the_date() ); ?></span>
-					</div>
-				</li>
-			<?php endwhile; wp_reset_postdata(); ?>
-		</ul>
-		<?php
 		echo $args['after_widget']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 	}
 

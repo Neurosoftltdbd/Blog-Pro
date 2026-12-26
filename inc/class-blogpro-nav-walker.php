@@ -110,7 +110,7 @@ class Blogpro_Nav_Walker extends Walker_Nav_Menu {
 		$markup .= $this->build_link( $menu_item, $args, $depth, $has_children, $title );
 
 		if ( $has_children ) {
-			$markup .= $this->build_mobile_toggle( $this->pending_submenu_id );
+			$markup .= $this->build_mobile_toggle( $this->pending_submenu_id, $title );
 		}
 
 		$markup .= '</div>';
@@ -167,9 +167,14 @@ class Blogpro_Nav_Walker extends Walker_Nav_Menu {
 	/**
 	 * Builds the mobile-only submenu toggle button (hidden on desktop).
 	 */
-	private function build_mobile_toggle( $controls_id = '' ) {
+	private function build_mobile_toggle( $controls_id = '', $title = '' ) {
 		$controls = $controls_id ? ' aria-controls="' . esc_attr( $controls_id ) . '"' : '';
-		$button  = '<button class="submenu-toggle md:hidden p-2.5 ml-1 -mr-2.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500" aria-expanded="false"' . $controls . ' aria-label="' . esc_attr__( 'Toggle submenu', 'blog-pro' ) . '">';
+		// Name the parent item: a screen-reader button list of identical
+		// "Toggle submenu" labels gives no way to tell them apart.
+		$label    = '' !== trim( wp_strip_all_tags( $title ) )
+			? sprintf( __( 'Toggle submenu for %s', 'blog-pro' ), wp_strip_all_tags( $title ) )
+			: __( 'Toggle submenu', 'blog-pro' );
+		$button  = '<button class="submenu-toggle md:hidden p-2.5 ml-1 -mr-2.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500" aria-expanded="false"' . $controls . ' aria-label="' . esc_attr( $label ) . '">';
 		$button .= $this->chevron_icon( 'h-5 w-5 text-gray-600' );
 		$button .= '</button>';
 

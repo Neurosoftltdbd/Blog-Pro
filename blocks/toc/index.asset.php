@@ -5,6 +5,7 @@ return array(
 		'wp-element',
 		'wp-i18n',
 		'wp-block-editor',
+		'wp-components', // index.js uses wp.components (PanelBody/TextControl)
 	),
-	'version'      => defined( 'BLOGPRO_VERSION' ) ? BLOGPRO_VERSION : '1.0.0',
+	'version'      => filemtime( __DIR__ . '/index.js' ), // busts on editor-JS edits without a theme bump
 );

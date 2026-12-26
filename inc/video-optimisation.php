@@ -38,7 +38,7 @@ add_filter( 'shortcode_atts_video', 'blogpro_video_shortcode_atts', 10, 1 );
  */
 if ( ! function_exists( 'blogpro_howto_human_duration' ) ) {
 	function blogpro_howto_human_duration( $iso ) {
-		if ( ! preg_match( '/^PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$/', (string) $iso, $m ) ) {
+		if ( ! preg_match( '/^P(?:T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?)?$/', (string) $iso, $m ) ) {
 			return '';
 		}
 		$parts = array();

@@ -24,7 +24,7 @@ add_action( 'init', 'blogpro_add_llm_rewrite' );
  * without a Permalinks save would otherwise 404 on /llms.txt).
  */
 function blogpro_llm_maybe_flush() {
-	$rules = get_option( 'rewrite_rules' );
+	$rules = blogpro_rewrite_rules_cached();
 	if ( ! is_array( $rules ) || ! isset( $rules['^llms\.txt$'] ) ) {
 		flush_rewrite_rules( false );
 	}

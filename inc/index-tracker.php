@@ -62,7 +62,7 @@ function blogpro_it_finding( $pillar, $severity, $title, $detail, $measured = ''
  */
 function blogpro_it_site_audit( $post_stats ) {
 	$findings = array();
-	$rules    = get_option( 'rewrite_rules' );
+	$rules    = blogpro_rewrite_rules_cached();
 	$has_perm = '' !== (string) get_option( 'permalink_structure', '' );
 
 	/* -- A. Search Engine Indexing -------------------------------------- */
@@ -709,7 +709,11 @@ function blogpro_it_ajax_probe() {
 		'home'    => array( 'label' => 'Homepage HTML (Schema + Meta)', 'url' => home_url( '/' ) ),
 	);
 
-	$ssl_verify = (bool) apply_filters( 'https_local_ssl_verify', false );
+	// Verify TLS by default; only relax for genuinely local hosts (self-signed dev).
+	$probe_host   = (string) wp_parse_url( home_url(), PHP_URL_HOST );
+	$probe_local  = in_array( $probe_host, array( 'localhost', '127.0.0.1', '::1' ), true )
+		|| substr( $probe_host, -6 ) === '.local' || substr( $probe_host, -5 ) === '.test';
+	$ssl_verify   = (bool) apply_filters( 'https_local_ssl_verify', ! $probe_local );
 	$results    = array();
 
 	foreach ( $targets as $key => $t ) {

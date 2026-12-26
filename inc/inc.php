@@ -32,11 +32,17 @@ require BLOGPRO_DIR . '/inc/content-blocks.php'; // Key Takeaways + Sources meta
 require BLOGPRO_DIR . '/inc/entity-links.php'; // social profile URLs (sameAs) + author identity fields
 require BLOGPRO_DIR . '/inc/faq-optimisation.php'; // avoids duplicate FAQ output
 require BLOGPRO_DIR . '/inc/analytics.php';    // visitor analytics engine (storage, REST beacon, geo)
-require BLOGPRO_DIR . '/inc/seo-checker.php';    // automated on-page SEO auditor (Blog Pro → SEO Checker)
+// SEO checker hooks are admin + REST only (save_post refresh, editor
+// sidebar, admin columns, its REST route) — skip its ~70 KB parse on
+// plain front-end/cron requests. REST_REQUEST covers its route and
+// REST-driven saves; wp_doing_cron() covers scheduled refreshes.
+if ( is_admin() || wp_doing_cron() || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) ) {
+	require BLOGPRO_DIR . '/inc/seo-checker.php';    // automated on-page SEO auditor (Blog Pro → SEO Checker)
+}
 if ( is_admin() ) require BLOGPRO_DIR . '/inc/index-tracker.php';  // Search, GEO, AI & Citation indexing tracker (admin/AJAX only)
-require BLOGPRO_DIR . '/inc/indexing-request.php'; // Search, GE & AI indexing notifications
-require BLOGPRO_DIR . '/inc/analytics-dashboard.php'; // Blog Pro → Analytics dashboard
-require BLOGPRO_DIR . '/admin/class-blogpro-admin-menu.php'; // branded dashboard sidebar
+require BLOGPRO_DIR . '/inc/indexing-request.php'; // Search, GE & AI indexing notifications (front-end key endpoint too)
+if ( is_admin() ) require BLOGPRO_DIR . '/inc/analytics-dashboard.php'; // Blog Pro → Analytics dashboard
+if ( is_admin() ) require BLOGPRO_DIR . '/admin/class-blogpro-admin-menu.php'; // branded dashboard sidebar
 require BLOGPRO_DIR . '/inc/adsterra.php'; // Adsterra ads management & section placements
 if ( is_admin() ) require BLOGPRO_DIR . '/inc/link-checker.php'; // internal & external link checker + dashboard page (admin/AJAX only)
 

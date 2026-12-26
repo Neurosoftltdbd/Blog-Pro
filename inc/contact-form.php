@@ -80,14 +80,13 @@ function blogpro_handle_contact_form() {
 	if ( '' === $rate_ip && ! empty( $_SERVER['REMOTE_ADDR'] ) ) {
 		$rate_ip = filter_var( (string) wp_unslash( $_SERVER['REMOTE_ADDR'] ), FILTER_VALIDATE_IP ) ? (string) $_SERVER['REMOTE_ADDR'] : '';
 	}
-	$rate_key   = 'blogpro_contact_rl_' . md5( $rate_ip ?: 'anon' );
 	$rate_limit = (int) apply_filters( 'blogpro_contact_rate_limit', 5 );
-	$sent       = (int) get_transient( $rate_key );
-	if ( $sent >= max( 1, $rate_limit ) ) {
+	// Atomic check-and-increment (flock) — a get/set transient pair let
+	// concurrent bursts all pass before any of them wrote.
+	if ( ! blogpro_rate_limit_allow( 'contact:' . ( $rate_ip ?: 'anon' ), max( 1, $rate_limit ), HOUR_IN_SECONDS ) ) {
 		set_transient( 'blogpro_contact_status_' . blogpro_visitor_key(), 'error', 60 );
 		return;
 	}
-	set_transient( $rate_key, $sent + 1, HOUR_IN_SECONDS );
 
 	$is_quote   = ( ! empty( $service ) || ! empty( $budget ) || ! empty( $_POST['is_quotation'] ) );
 	$lead_type  = $is_quote ? 'Quotation Request' : 'Contact Message';
@@ -149,6 +148,49 @@ add_action( 'init', 'blogpro_handle_contact_form' );
 function blogpro_visitor_key() {
 	return md5( ( isset( $_SERVER['REMOTE_ADDR'] ) ? $_SERVER['REMOTE_ADDR'] : 'anon' ) . ( isset( $_SERVER['HTTP_USER_AGENT'] ) ? $_SERVER['HTTP_USER_AGENT'] : '' ) );
 }
+
+/**
+ * Register the contact submission CPT.
+ * Called on init (theme load) and on-demand in the contact page.
+ * Lives here (always loaded) rather than in the admin-menu file so the
+ * front-end form handler can rely on it; see inc/inc.php gating.
+ */
+function blogpro_contact_register_cpt() {
+	register_post_type( 'blogpro_contact', array(
+		'labels' => array(
+			'name'          => __( 'Contact Messages', 'blog-pro' ),
+			'singular_name' => __( 'Contact Message', 'blog-pro' ),
+		),
+		'public'       => false,
+		'show_ui'      => false,
+		'show_in_menu' => false,
+		'supports'     => array( 'title' ),
+		'capability_type' => 'post',
+		'map_meta_cap' => true,
+	) );
+}
+// Priority 5: must exist before blogpro_handle_contact_form() (priority 10)
+// inserts a submission via wp_insert_post().
+add_action( 'init', 'blogpro_contact_register_cpt', 5 );
+
+/**
+ * Contact submissions hold visitor PII (name/email/phone). The menus and
+ * handlers already require manage_options, but the CPT's generic 'post'
+ * capability_type would otherwise grant read/edit/delete meta caps to
+ * Editors via their private-post caps (visible through any future
+ * REST/XML-RPC exposure). Map the meta caps for this type to
+ * manage_options at the core level so every path agrees.
+ */
+add_filter( 'map_meta_cap', function ( $caps, $cap, $user_id, $args ) {
+	if ( ! in_array( $cap, array( 'read_post', 'edit_post', 'delete_post' ), true ) || empty( $args[0] ) ) {
+		return $caps;
+	}
+	$post = get_post( $args[0] );
+	if ( $post && 'blogpro_contact' === $post->post_type ) {
+		return array( 'manage_options' );
+	}
+	return $caps;
+}, 10, 4 );
 
 function blogpro_contact_form_status() {
 	$key    = blogpro_visitor_key();

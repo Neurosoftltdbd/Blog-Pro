@@ -29,7 +29,7 @@ function blogpro_register_sitemap_rewrite() {
 add_action( 'init', 'blogpro_register_sitemap_rewrite' );
 
 function blogpro_sitemap_maybe_flush() {
-	$rules = get_option( 'rewrite_rules' );
+	$rules = blogpro_rewrite_rules_cached();
 	if ( ! is_array( $rules )
 		|| ! isset( $rules['^sitemap-posts(?:-([0-9]+))?\.xml$'] )
 		|| ! isset( $rules['^sitemap-pages(?:-([0-9]+))?\.xml$'] )

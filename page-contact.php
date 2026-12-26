@@ -23,16 +23,16 @@ while ( have_posts() ) : the_post();
 		<?php wp_nonce_field( 'blogpro_contact', 'blogpro_contact_nonce' ); ?>
 		<div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
 			<p>
-				<label for="contact_name" class="block text-sm font-semibold text-gray-700 mb-1"><?php esc_html_e( 'Name', 'blog-pro' ); ?> <span aria-hidden="true" class="text-red-600">*</span></label>
+				<label for="contact_name" class="block text-sm font-semibold text-gray-700 mb-1"><?php esc_html_e( 'Name', 'blog-pro' ); ?> <span aria-hidden="true" class="text-red-600">*</span><span class="sr-only"> <?php esc_html_e( '(required)', 'blog-pro' ); ?></span></label>
 				<input type="text" id="contact_name" name="contact_name" autocomplete="name" required class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all">
 			</p>
 			<p>
-				<label for="contact_email" class="block text-sm font-semibold text-gray-700 mb-1"><?php esc_html_e( 'Email', 'blog-pro' ); ?> <span aria-hidden="true" class="text-red-600">*</span></label>
+				<label for="contact_email" class="block text-sm font-semibold text-gray-700 mb-1"><?php esc_html_e( 'Email', 'blog-pro' ); ?> <span aria-hidden="true" class="text-red-600">*</span><span class="sr-only"> <?php esc_html_e( '(required)', 'blog-pro' ); ?></span></label>
 				<input type="email" id="contact_email" name="contact_email" autocomplete="email" required class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all">
 			</p>
 		</div>
 		<p>
-			<label for="contact_message" class="block text-sm font-semibold text-gray-700 mb-1"><?php esc_html_e( 'Message', 'blog-pro' ); ?> <span aria-hidden="true" class="text-red-600">*</span></label>
+			<label for="contact_message" class="block text-sm font-semibold text-gray-700 mb-1"><?php esc_html_e( 'Message', 'blog-pro' ); ?> <span aria-hidden="true" class="text-red-600">*</span><span class="sr-only"> <?php esc_html_e( '(required)', 'blog-pro' ); ?></span></label>
 			<textarea id="contact_message" name="contact_message" required class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all min-h-35"></textarea>
 		</p>
 		<p class="hidden" aria-hidden="true">

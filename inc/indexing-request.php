@@ -47,25 +47,39 @@ function blogpro_ir_defaults() {
 }
 
 function blogpro_ir_get_settings() {
+	static $cache = null;
+	if ( null !== $cache ) {
+		return $cache;
+	}
 	$saved = get_option( BLOGPRO_IR_SETTINGS_OPTION, array() );
 	if ( ! is_array( $saved ) ) {
 		$saved = array();
 	}
-	return wp_parse_args( $saved, blogpro_ir_defaults() );
+	$cache = wp_parse_args( $saved, blogpro_ir_defaults() );
+	return $cache;
 }
 
 function blogpro_ir_get_indexnow_key() {
+	static $cache = null;
+	if ( null !== $cache ) {
+		return $cache;
+	}
 	$key = (string) get_option( BLOGPRO_IR_KEY_OPTION, '' );
 	if ( ! preg_match( '/^[a-f0-9]{32}$/', $key ) ) {
 		$key = strtolower( md5( wp_generate_password( 32, true, true ) . home_url() . microtime( true ) ) );
 		update_option( BLOGPRO_IR_KEY_OPTION, $key, false );
 	}
-	return $key;
+	$cache = $key;
+	return $cache;
 }
 
 function blogpro_ir_regenerate_key() {
 	$key = strtolower( md5( wp_generate_password( 32, true, true ) . home_url() . microtime( true ) ) );
 	update_option( BLOGPRO_IR_KEY_OPTION, $key, false );
+	// Note: the memoized key in blogpro_ir_get_indexnow_key() still holds
+	// the pre-regeneration value for the rest of this request; the
+	// settings-save flow redirects right after, so the next request
+	// picks up the new key. Acceptable and intentional.
 	blogpro_ir_register_key_rewrite();
 	flush_rewrite_rules( false );
 	return $key;
@@ -109,7 +123,7 @@ add_filter( 'query_vars', function ( $vars ) {
 function blogpro_ir_maybe_flush_key_rewrite() {
 	$key     = blogpro_ir_get_indexnow_key();
 	$pattern = '^' . preg_quote( $key, '/' ) . '\.txt$';
-	$rules   = get_option( 'rewrite_rules' );
+	$rules   = blogpro_rewrite_rules_cached();
 	if ( ! is_array( $rules ) || ! isset( $rules[ $pattern ] ) ) {
 		flush_rewrite_rules( false );
 	}
@@ -319,12 +333,17 @@ function blogpro_ir_notify_webhooks( $urls, $post_id = 0 ) {
 		if ( '' === $hook || ! preg_match( '#^https?://#i', $hook ) ) {
 			continue;
 		}
-		$res = wp_remote_post( $hook, array(
+		$args = array(
 			'timeout'   => 6,
 			'sslverify' => ! blogpro_ir_is_local_environment(),
 			'headers'   => array( 'Content-Type' => 'application/json; charset=utf-8' ),
 			'body'      => wp_json_encode( $payload, JSON_UNESCAPED_SLASHES ),
-		) );
+		);
+		// Non-local: wp_safe_remote_post rejects private/link-local hosts,
+		// so a saved webhook URL can't be used to probe internal services.
+		$res = blogpro_ir_is_local_environment()
+			? wp_remote_post( $hook, $args )
+			: wp_safe_remote_post( $hook, $args );
 		if ( is_wp_error( $res ) ) {
 			blogpro_ir_add_log( 'Webhook', array( $hook ), 'error', 0, $res->get_error_message() );
 		} else {

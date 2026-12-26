@@ -53,7 +53,7 @@ function blogpro_admin_menu_brand() {
 		'blogpro-dashboard',
 		__( 'Optimize Images', 'blog-pro' ),
 		__( 'Optimize Images', 'blog-pro' ),
-		'upload_files',
+		'manage_options', // bulk mutation across the whole library — admins only (see admin-tools.php)
 		'blogpro-optimize-images',
 		'blogpro_render_optimize_images_page'
 	);
@@ -176,10 +176,12 @@ function blogpro_render_dashboard_page() {
 				<div class="v"><?php echo (int) $img_unopt; ?> <?php esc_html_e( '/', 'blog-pro' ); ?> <?php echo (int) $img_total; ?></div>
 				<div class="k"><?php esc_html_e( 'Images unoptimized / total', 'blog-pro' ); ?></div>
 			</div>
+			<?php if ( current_user_can( 'manage_options' ) ) : // inbox is admin-only; don't leak its volume to Authors ?>
 			<div class="bp-dash-stat">
 				<div class="v"><?php echo (int) $contact_n; ?></div>
 				<div class="k"><?php esc_html_e( 'Contact messages', 'blog-pro' ); ?></div>
 			</div>
+			<?php endif; ?>
 			<?php if ( null !== $perf_score ) : ?>
 			<div class="bp-dash-stat">
 				<div class="v"><?php echo (int) $perf_score; ?></div>
@@ -209,7 +211,9 @@ function blogpro_render_dashboard_page() {
 			<a class="button" href="<?php echo esc_url( admin_url( 'admin.php?page=blogpro-optimize-images' ) ); ?>"><?php esc_html_e( 'Optimize images', 'blog-pro' ); ?></a>
 			<a class="button" href="<?php echo esc_url( admin_url( 'admin.php?page=blogpro-seo-checker' ) ); ?>"><?php esc_html_e( 'SEO check', 'blog-pro' ); ?></a>
 			<a class="button" href="<?php echo esc_url( admin_url( 'admin.php?page=blogpro-analytics' ) ); ?>"><?php esc_html_e( 'Analytics', 'blog-pro' ); ?></a>
+			<?php if ( current_user_can( 'manage_options' ) ) : ?>
 			<a class="button" href="<?php echo esc_url( admin_url( 'admin.php?page=blogpro-contact' ) ); ?>"><?php esc_html_e( 'Contact inbox', 'blog-pro' ); ?></a>
+			<?php endif; ?>
 			<a class="button" href="<?php echo esc_url( admin_url( 'admin.php?page=blogpro-about' ) ); ?>"><?php esc_html_e( 'About theme', 'blog-pro' ); ?></a>
 		</div>
 
@@ -322,7 +326,8 @@ function blogpro_contact_handle_save( $id ) {
 function blogpro_contact_handle_delete( $id ) {
 	check_admin_referer( 'blogpro_contact_delete_' . $id );
 
-	if ( ! current_user_can( 'delete_post', $id ) ) {
+	$post = get_post( $id );
+	if ( ! $post || 'blogpro_contact' !== $post->post_type || ! current_user_can( 'delete_post', $id ) ) {
 		wp_die( esc_html__( 'You are not allowed to delete this message.', 'blog-pro' ) );
 	}
 
@@ -579,6 +584,7 @@ function blogpro_render_about_page() {
 				?></p>
 			</div>
 
+			<?php if ( current_user_can( 'manage_options' ) ) : // server/version fingerprinting: admins only ?>
 			<div class="bp-about-card">
 				<h2><?php esc_html_e( 'Server', 'blog-pro' ); ?></h2>
 				<p class="bp-big"><?php echo esc_html( $server ?: __( 'Unknown', 'blog-pro' ) ); ?></p>
@@ -588,6 +594,7 @@ function blogpro_render_about_page() {
 					esc_html( get_bloginfo( 'version' ) )
 				); ?></p>
 			</div>
+			<?php endif; ?>
 		</div>
 
 		<h2><?php esc_html_e( 'What is built in', 'blog-pro' ); ?></h2>
@@ -632,24 +639,5 @@ function blogpro_render_about_page() {
 	<?php
 }
 
-/**
- * Register the contact submission CPT.
- * Called on init (theme load) and on-demand in the contact page.
- */
-function blogpro_contact_register_cpt() {
-	register_post_type( 'blogpro_contact', array(
-		'labels' => array(
-			'name'          => __( 'Contact Messages', 'blog-pro' ),
-			'singular_name' => __( 'Contact Message', 'blog-pro' ),
-		),
-		'public'       => false,
-		'show_ui'      => false,
-		'show_in_menu' => false,
-		'supports'     => array( 'title' ),
-		'capability_type' => 'post',
-		'map_meta_cap' => true,
-	) );
-}
-// Priority 5: must exist before blogpro_handle_contact_form() (priority 10)
-// inserts a submission via wp_insert_post().
-add_action( 'init', 'blogpro_contact_register_cpt', 5 );
+// blogpro_contact_register_cpt() + the map_meta_cap PII guard live in
+// inc/contact-form.php (always loaded) so this file can be is_admin()-gated.

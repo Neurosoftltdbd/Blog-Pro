@@ -26,17 +26,17 @@ if ( $status === 'success' ) {
     </div>
 
     <div>
-        <label for="<?php echo esc_attr( $fid . 'name' ); ?>" style="display:block;font-weight:600;margin-bottom:4px;"><?php esc_html_e( 'Your Name', 'blog-pro' ); ?> <span aria-hidden="true" style="color:#dc2626;">*</span></label>
+        <label for="<?php echo esc_attr( $fid . 'name' ); ?>" style="display:block;font-weight:600;margin-bottom:4px;"><?php esc_html_e( 'Your Name', 'blog-pro' ); ?> <span aria-hidden="true" style="color:#dc2626;">*</span><span class="sr-only"> <?php esc_html_e( '(required)', 'blog-pro' ); ?></span></label>
         <input type="text" name="contact_name" id="<?php echo esc_attr( $fid . 'name' ); ?>" autocomplete="name" required style="width:100%;padding:10px 12px;border:1px solid #d1d5db;border-radius:6px;">
     </div>
 
     <div>
-        <label for="<?php echo esc_attr( $fid . 'email' ); ?>" style="display:block;font-weight:600;margin-bottom:4px;"><?php esc_html_e( 'Email Address', 'blog-pro' ); ?> <span aria-hidden="true" style="color:#dc2626;">*</span></label>
+        <label for="<?php echo esc_attr( $fid . 'email' ); ?>" style="display:block;font-weight:600;margin-bottom:4px;"><?php esc_html_e( 'Email Address', 'blog-pro' ); ?> <span aria-hidden="true" style="color:#dc2626;">*</span><span class="sr-only"> <?php esc_html_e( '(required)', 'blog-pro' ); ?></span></label>
         <input type="email" name="contact_email" id="<?php echo esc_attr( $fid . 'email' ); ?>" autocomplete="email" required style="width:100%;padding:10px 12px;border:1px solid #d1d5db;border-radius:6px;">
     </div>
 
     <div>
-        <label for="<?php echo esc_attr( $fid . 'message' ); ?>" style="display:block;font-weight:600;margin-bottom:4px;"><?php esc_html_e( 'Message', 'blog-pro' ); ?> <span aria-hidden="true" style="color:#dc2626;">*</span></label>
+        <label for="<?php echo esc_attr( $fid . 'message' ); ?>" style="display:block;font-weight:600;margin-bottom:4px;"><?php esc_html_e( 'Message', 'blog-pro' ); ?> <span aria-hidden="true" style="color:#dc2626;">*</span><span class="sr-only"> <?php esc_html_e( '(required)', 'blog-pro' ); ?></span></label>
         <textarea name="contact_message" id="<?php echo esc_attr( $fid . 'message' ); ?>" rows="4" required style="width:100%;padding:10px 12px;border:1px solid #d1d5db;border-radius:6px;"></textarea>
     </div>
 

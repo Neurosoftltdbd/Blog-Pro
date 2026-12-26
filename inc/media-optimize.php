@@ -58,6 +58,12 @@ function blogpro_convert_attachment_to_webp( $attachment_id, $metadata = null ) 
 	}
 
 	$count += blogpro_generate_responsive_webp( $file, $mime );
+
+	// Invalidate the on-disk variant manifest (see blogpro_webp_sources):
+	// files were just (re)written, so the next read must re-probe.
+	if ( $count > 0 ) {
+		delete_post_meta( $attachment_id, '_blogpro_webp_manifest' );
+	}
 	return $count;
 }
 add_filter( 'wp_generate_attachment_metadata', function ( $metadata, $attachment_id ) {
@@ -154,6 +160,7 @@ function blogpro_convert_original_to_webp( $attachment_id ) {
 	update_attached_file( $attachment_id, $new_file );
 	$wpdb->update( $wpdb->posts, array( 'post_mime_type' => 'image/webp' ), array( 'ID' => $attachment_id ) );
 	clean_attachment_cache( $attachment_id );
+	delete_post_meta( $attachment_id, '_blogpro_webp_manifest' );
 	$new_url = wp_get_attachment_url( $attachment_id );
 	$wpdb->update( $wpdb->posts, array( 'guid' => $new_url ), array( 'ID' => $attachment_id ) );
 
@@ -420,17 +427,6 @@ add_action( 'delete_attachment', 'blogpro_delete_webp_on_attachment_removal' );
 
 
 
-/* Serve the .webp version automatically in front-end markup when present. */
-// function blogpro_maybe_use_webp( $html ) {
-// 	return preg_replace_callback( '/(src|srcset)="([^"]+\.(jpe?g|png))"/i', function ( $m ) {
-// 		$webp = preg_replace( '/\.(jpe?g|png)$/i', '.webp', $m[2] );
-// 		$path = str_replace( content_url(), WP_CONTENT_DIR, $webp );
-// 		return file_exists( $path ) ? $m[1] . '="' . $webp . '"' : $m[0];
-// 	}, $html );
-// }
-// add_filter( 'the_content', 'blogpro_maybe_use_webp', 20 );
-// add_filter( 'post_thumbnail_html', 'blogpro_maybe_use_webp', 20 );
-
 /* 2. Lazy-load + async decode all content/thumbnail images (WP 5.5+
       already lazy-loads by default; this reinforces decoding + explicit
       dimensions, which core doesn't always add). */
@@ -440,11 +436,6 @@ function blogpro_add_img_attributes( $attr, $attachment = null, $size = null ) {
 	return $attr;
 }
 add_filter( 'wp_get_attachment_image_attributes', 'blogpro_add_img_attributes', 10, 3 );
-
-/** Widths of the responsive WebP variants. The full-size file is always written too. */
-function blogpro_responsive_widths() {
-	return array( 160, 320, 640, 768, 1024 );
-}
 
 /** Public URL for a file inside wp-content/uploads. */
 function blogpro_upload_url( $path ) {
@@ -474,26 +465,56 @@ function blogpro_webp_sources( $attachment_id ) {
 	$cache[ $attachment_id ] = array();
 
 	$file = get_attached_file( $attachment_id );
-	$orig = $file ? wp_getimagesize( $file ) : false;
-	if ( ! $orig ) return $cache[ $attachment_id ];
+	if ( ! $file ) return $cache[ $attachment_id ];
 
-	$info   = pathinfo( $file );
-	$dir    = $info['dirname'];
-	$base   = sanitize_file_name( $info['filename'] );
-	$orig_w = (int) $orig[0];
-
+	$info = pathinfo( $file );
+	$dir  = $info['dirname'];
+	$base = sanitize_file_name( $info['filename'] );
 	$full = $dir . '/' . $base . '.webp';
-	if ( ! blogpro_webp_ready( $full ) ) return $cache[ $attachment_id ];
+
+	// Variant manifest (attachment meta, primed with the postmeta cache):
+	// which -W.webp files exist + original dims, recorded at first probe
+	// and invalidated by blogpro_convert_attachment_to_webp(). Steady-state
+	// renders then do zero disk stats / wp_getimagesize() per image —
+	// previously ~60+ stats on a 9-card archive miss.
+	$manifest = get_post_meta( $attachment_id, '_blogpro_webp_manifest', true );
+	if ( is_array( $manifest ) && isset( $manifest['w'] ) ) {
+		$orig_w = (int) $manifest['w'];
+		$orig_h = (int) $manifest['h'];
+		if ( empty( $manifest['full'] ) ) return $cache[ $attachment_id ];
+		$existing_widths = array_map( 'intval', (array) $manifest['widths'] );
+	} else {
+		$orig     = wp_getimagesize( $file );
+		$orig_w   = $orig ? (int) $orig[0] : 0;
+		$orig_h   = $orig ? (int) $orig[1] : 0;
+		$has_full = blogpro_webp_ready( $full );
+		$existing_widths = array();
+		if ( $has_full ) {
+			foreach ( BLOGPRO_WEBP_WIDTHS as $w ) {
+				if ( $w < $orig_w && blogpro_webp_ready( $dir . '/' . $base . '-' . $w . '.webp' ) ) {
+					$existing_widths[] = $w;
+				}
+			}
+		}
+		if ( $orig_w > 0 ) {
+			update_post_meta( $attachment_id, '_blogpro_webp_manifest', array(
+				'full'   => $has_full,
+				'widths' => $existing_widths,
+				'w'      => $orig_w,
+				'h'      => $orig_h,
+			) );
+		}
+		if ( ! $has_full ) return $cache[ $attachment_id ];
+		$manifest = array( 'full' => true ); // fall through to common build
+	}
 
 	$entries  = array();
 	$src_path = $full; // Fallback src: largest variant <= 1024px if present.
-	foreach ( blogpro_responsive_widths() as $w ) {
-		$path = $dir . '/' . $base . '-' . $w . '.webp';
-		if ( $w < $orig_w && blogpro_webp_ready( $path ) ) {
-			$entries[] = esc_url( blogpro_upload_url( $path ) ) . ' ' . $w . 'w';
-			if ( $w <= 1024 ) {
-				$src_path = $path;
-			}
+	foreach ( $existing_widths as $w ) {
+		$path      = $dir . '/' . $base . '-' . $w . '.webp';
+		$entries[] = esc_url( blogpro_upload_url( $path ) ) . ' ' . $w . 'w';
+		if ( $w <= 1024 ) {
+			$src_path = $path;
 		}
 	}
 	// Cap the srcset at 2x the largest responsive variant (1024w). The
@@ -501,8 +522,7 @@ function blogpro_webp_sources( $attachment_id ) {
 	// retina phone rendering a 665px image fetched the ~4000px original.
 	// Keep the master as the src only when nothing larger than 1024w exists
 	// on disk (small/portrait images have no intermediate that fits).
-	$largest = blogpro_responsive_widths();
-	$max_w   = max( $largest );
+	$max_w   = max( BLOGPRO_WEBP_WIDTHS );
 	if ( $orig_w <= $max_w || count( $entries ) === 0 ) {
 		$entries[] = esc_url( blogpro_upload_url( $full ) ) . ' ' . $orig_w . 'w';
 		$src_path  = $full;
@@ -512,7 +532,7 @@ function blogpro_webp_sources( $attachment_id ) {
 		'src'    => esc_url( blogpro_upload_url( $src_path ) ),
 		'srcset' => implode( ', ', $entries ),
 		'width'  => $orig_w,
-		'height' => (int) $orig[1],
+		'height' => $orig_h,
 	);
 	return $cache[ $attachment_id ];
 }
@@ -565,12 +585,6 @@ function blogpro_lcp_image_attributes( $attr, $attachment = null ) {
 	return $attr;
 }
 add_filter( 'wp_get_attachment_image_attributes', 'blogpro_lcp_image_attributes', 9, 2 );
-// add_filter( 'post_thumbnail_html', function ( $html ) {
-// 	if ( is_singular() ) {
-// 		$html = str_replace( ' loading="lazy"', ' loading="eager" fetchpriority="high"', $html );
-// 	}
-// 	return $html;
-// } );
 add_filter( 'post_thumbnail_html', function ( $html, $post_id ) {
 	if ( is_singular() && $post_id === get_queried_object_id() && in_the_loop() && is_main_query() ) {
 		$html = str_replace( ' loading="lazy"', ' loading="eager" fetchpriority="high"', $html );
@@ -652,30 +666,6 @@ function blogpro_auto_image_fields( $attachment_id ) {
 }
 add_action( 'add_attachment', 'blogpro_auto_image_fields', 99, 1 );
 
-/**
- * Backfill alt/title/caption/description for images already in the library
- * whose fields are still empty. Idempotent — filled fields are skipped.
- *
- * @return array stats: 'updated' => attachment count.
- */
-function blogpro_backfill_image_fields() {
-	global $wpdb;
-	$stats   = array( 'updated' => 0 );
-	$att_ids = $wpdb->get_col(
-		"SELECT ID FROM {$wpdb->posts} WHERE post_type = 'attachment' AND post_mime_type LIKE 'image/%'"
-	);
-	foreach ( $att_ids as $att_id ) {
-		$att_id = (int) $att_id;
-		$post   = get_post( $att_id );
-		if ( ! $post ) continue;
-		$has_alt = '' !== trim( (string) get_post_meta( $att_id, '_wp_attachment_image_alt', true ) );
-		if ( $has_alt && $post->post_content && $post->post_excerpt ) continue;
-		blogpro_auto_image_fields( $att_id );
-		$stats['updated']++;
-	}
-	return $stats;
-}
-
 add_filter( 'big_image_size_threshold', function () { return 1600; } );
 
 /* Theme image size. REST `featured_image` requests blogpro-card. Nothing else needs a custom size. */
@@ -707,11 +697,6 @@ add_filter( 'intermediate_image_sizes', function ( $sizes ) {
 	// Keep the sizes the theme requests (see blogpro_keep_image_sizes()). Drop the rest.
 	return array_diff( $sizes, array( '1536x1536', '2048x2048' ) );
 } );
-
-add_filter( 'image_size_names_choose', function( $sizes ) {
-	return $sizes;
-} );
-
 
 /**
  * Responsive <img> with WebP srcset (160w–1024w + full).

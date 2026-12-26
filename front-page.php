@@ -64,22 +64,24 @@ get_header();
 				$hero_ids = $hero_q->posts;
 				set_transient( 'blogpro_home_hero_ids', $hero_ids, HOUR_IN_SECONDS );
 			}
-			$slider_ids = array_slice( $hero_ids, 0, 5 );
-			$slider_query = new WP_Query( array(
-				'post__in'           => $slider_ids,
-				'posts_per_page'     => count( $slider_ids ),
-				'orderby'            => 'post__in',
+			// ONE query serves hero slider (first 5) + Must Read (next 5):
+			// previously two post__in queries ran per homepage render.
+			$hero_query = new WP_Query( array(
+				'post__in'            => $hero_ids,
+				'posts_per_page'      => count( $hero_ids ),
+				'orderby'             => 'post__in',
 				'ignore_sticky_posts' => true,
-				'no_found_rows'      => true,
+				'no_found_rows'       => true,
 			) );
-			if ( $slider_query->have_posts() ) :
+			$hero_posts = $hero_query->posts;
+			if ( $hero_posts ) :
 			?>
-			<div class="relative w-full h-60 md:h-125 overflow-hidden rounded-lg bg-gray-100" id="heroSlider">
-				<?php $slide_idx = 0; while ( $slider_query->have_posts() ) : $slider_query->the_post(); $is_active = $slide_idx === 0; ?>
-				<div class="slide absolute inset-0 w-full h-full opacity-0 z-1 transition-opacity duration-500 " style="opacity: <?php echo $is_active ? 1 : 0; ?>; z-index: <?php echo $is_active ? 2 : 1; ?>;"<?php echo $is_active ? '' : ' inert aria-hidden="true"'; ?>>
+			<div class="relative w-full h-60 md:h-125 overflow-hidden rounded-lg bg-gray-100" id="heroSlider" role="region" aria-roledescription="carousel" aria-label="<?php esc_attr_e( 'Featured posts', 'blog-pro' ); ?>">
+				<?php $slide_idx = 0; $slide_total = min( 5, count( $hero_posts ) ); foreach ( array_slice( $hero_posts, 0, 5 ) as $hero_post ) : setup_postdata( $hero_post ); $is_active = $slide_idx === 0; ?>
+				<div class="slide absolute inset-0 w-full h-full opacity-0 z-1 transition-opacity duration-500" role="group" aria-roledescription="slide" aria-label="<?php printf( esc_attr__( '%1$d of %2$d', 'blog-pro' ), $slide_idx + 1, $slide_total ); ?>" style="opacity: <?php echo $is_active ? 1 : 0; ?>; z-index: <?php echo $is_active ? 2 : 1; ?>;"<?php echo $is_active ? '' : ' inert aria-hidden="true"'; ?>>
 					<?php if ( has_post_thumbnail() ) : ?>
 						<?php
-$img_attrs = array( 'class' => 'w-full h-full object-cover', 'sizes' => '(max-width: 1024px) 100vw, 66vw' );
+$img_attrs = array( 'alt' => '', 'class' => 'w-full h-full object-cover', 'sizes' => '(max-width: 1024px) 100vw, 66vw' ); // alt="": adjacent heading link already names the slide
 if ( $slide_idx == 0 ) {
     $img_attrs['fetchpriority'] = 'high';
     $img_attrs['loading'] = 'eager';
@@ -101,7 +103,7 @@ echo $slide_img_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotE
 						<div class="text-sm text-white/90 mt-2"><?php echo esc_html( get_the_date() ); ?></div>
 					</div>
 				</div>
-				<?php $slide_idx++; endwhile; wp_reset_postdata(); ?>
+				<?php $slide_idx++; endforeach; wp_reset_postdata(); ?>
 			</div>
 			<div class="flex gap-3 mt-5 justify-center">
 				<button id="prevSlide" aria-label="<?php esc_attr_e( 'Previous Slide', 'blog-pro' ); ?>" class="w-11 h-11 rounded-full bg-white border border-gray-200 text-gray-700 hover:bg-indigo-600 hover:text-white hover:border-indigo-600 transition-all flex items-center justify-center shadow-sm cursor-pointer"><span aria-hidden="true">&larr;</span></button>
@@ -115,32 +117,25 @@ echo $slide_img_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotE
 		<div class="lg:col-span-1">
 			<h2 class="text-xl font-bold text-gray-900 mb-6"><?php esc_html_e('Must Read', 'blog-pro'); ?></h2>
 			<?php
-			$list_ids = array_slice( $hero_ids, 5, 5 );
-			$list_query = new WP_Query( array(
-				'post__in'           => $list_ids,
-				'posts_per_page'     => count( $list_ids ),
-				'orderby'            => 'post__in',
-				'ignore_sticky_posts' => true,
-				'no_found_rows'      => true,
-			) );
-			if ( $list_query->have_posts() ) :
+			$list_posts = array_slice( $hero_posts, 5, 5 ); // same single query as the slider
+			if ( $list_posts ) :
 			?>
 			<ul class="space-y-5 list-none p-0 m-0">
-				<?php while ( $list_query->have_posts() ) : $list_query->the_post(); ?>
+				<?php foreach ( $list_posts as $list_post ) : setup_postdata( $list_post ); ?>
 				<li class="flex gap-4 items-start">
-					<a href="<?php the_permalink(); ?>" class="shrink-0 w-20 h-20 rounded-xl overflow-hidden bg-gray-100 block">
+					<a href="<?php the_permalink(); ?>" class="shrink-0 w-20 h-20 rounded-xl overflow-hidden bg-gray-100 block" aria-hidden="true" tabindex="-1">
 						<?php if ( has_post_thumbnail() ) : ?>
-							<?php echo blogpro_responsive_img( get_post_thumbnail_id(), array( 'class' => 'w-full h-full object-cover hover:scale-105 transition-all ease-in-out duration-300', 'sizes' => '80px' ) ); ?>
+							<?php echo blogpro_responsive_img( get_post_thumbnail_id(), array( 'alt' => '', 'class' => 'w-full h-full object-cover hover:scale-105 transition-all ease-in-out duration-300', 'sizes' => '80px' ) ); ?>
 						<?php else : ?>
 							<div class="w-full h-full bg-gray-200"></div>
 						<?php endif; ?>
 					</a>
 					<div class="flex-1 min-w-0">
-						<h4 class="text-sm font-semibold text-gray-900 leading-snug mb-1 line-clamp-2"><a href="<?php the_permalink(); ?>" class="text-gray-900 hover:text-indigo-600 transition-colors no-underline"><?php the_title(); ?></a></h4>
+						<h3 class="text-sm font-semibold text-gray-900 leading-snug mb-1 line-clamp-2"><a href="<?php the_permalink(); ?>" class="text-gray-900 hover:text-indigo-600 transition-colors no-underline"><?php the_title(); ?></a></h3>
 						<span class="text-xs text-gray-800"><?php echo esc_html( get_the_date() ); ?></span>
 					</div>
 				</li>
-				<?php endwhile; wp_reset_postdata(); ?>
+				<?php endforeach; wp_reset_postdata(); ?>
 			</ul>
 			<?php endif; ?>
 		</div>

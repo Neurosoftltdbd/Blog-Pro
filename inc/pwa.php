@@ -160,7 +160,7 @@ add_action( 'wp_footer', 'blogpro_pwa_register_sw', 50 );
 
 /** Self-repair rewrite rules after upgrades (same pattern as sitemap). */
 function blogpro_pwa_maybe_flush() {
-	$rules = get_option( 'rewrite_rules' );
+	$rules = blogpro_rewrite_rules_cached();
 	if ( ! is_array( $rules )
 		|| ! isset( $rules['^manifest\.json$'] )
 		|| ! isset( $rules['^sw\.js$'] )

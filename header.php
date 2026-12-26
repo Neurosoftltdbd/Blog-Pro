@@ -3,8 +3,6 @@
 <head>
 <meta charset="<?php bloginfo( 'charset' ); ?>">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<?php
-?>
 <link rel="manifest" href="<?php echo esc_url( home_url( '/manifest.json' ) ); ?>">
 <?php wp_head(); ?>
 </head>
@@ -24,7 +22,10 @@
 						'class'   => 'w-full h-15 object-contain',
 						'alt'     => '',
 						'sizes'   => '(max-width: 200px) 100vw, 200px',
-						'loading' => 'eager',
+						// Eager (=fetchpriority high in the img builder) only
+						// where the logo can be the LCP; on singulars the hero
+						// image is LCP and must not share top priority.
+						'loading' => is_singular() ? 'lazy' : 'eager',
 					) ); ?>
 				</a>
 			<?php else : ?>

@@ -66,7 +66,22 @@ function blogpro_trim_description( $text, $max_words = 25, $max_chars = 160 ) {
     return $trimmed;
 }
 
+/**
+ * Memoized front door: schema.php and the meta tags both need the
+ * description, and computing it strips shortcodes/tags over the full
+ * post content. One computation per queried object per request.
+ */
 function blogpro_get_meta_description() {
+	static $cache = array();
+	$key = ( is_singular() || is_home() ) ? (string) get_queried_object_id() : '';
+	if ( isset( $cache[ $key ] ) ) {
+		return $cache[ $key ];
+	}
+	$cache[ $key ] = blogpro_get_meta_description_uncached();
+	return $cache[ $key ];
+}
+
+function blogpro_get_meta_description_uncached() {
 	if ( is_singular() ) {
 		global $post;
 		// Never summarize protected content into public meta.
@@ -235,14 +250,6 @@ function blogpro_get_canonical_url() {
 	// Match scheme: use HTTPS if SSL or site configured with HTTPS
 	$scheme = ( is_ssl() || 0 === strpos( home_url(), 'https://' ) ) ? 'https' : 'http';
 	return set_url_scheme( $url, $scheme );
-}
-
-/**
- * Back-compat URL-only accessor — the fallback chain now lives in
- * blogpro_social_image_data() (URL + real pixel dims in one pass).
- */
-function blogpro_get_social_image() {
-	return blogpro_social_image_data()['url'];
 }
 
 /**
@@ -625,7 +632,7 @@ add_action( 'template_redirect', 'blogpro_serve_opensearch', 1 );
 
 /** Self-repair the opensearch rewrite rule after upgrades. */
 function blogpro_opensearch_maybe_flush() {
-	$rules = get_option( 'rewrite_rules' );
+	$rules = blogpro_rewrite_rules_cached();
 	if ( ! is_array( $rules ) || ! isset( $rules['^opensearch\.xml$'] ) ) {
 		flush_rewrite_rules( false );
 	}
@@ -827,27 +834,34 @@ function blogpro_fix_buffer_attributes( $buffer ) {
 		$buffer    = substr( $buffer, $body_pos + 7 );
 	}
 
-	// Images.
-	$buffer = preg_replace_callback(
-		'/<img\b[^>]*>/i',
-		function ( $matches ) {
-			$img = $matches[0];
-			if ( ! preg_match( '/\bsrc=(["\'])(.*?)\1/i', $img, $m ) || empty( $m[2] ) ) {
+	// Images. Cheap pre-scan first: preg_match stops at the first hit,
+	// so pages where every <img> already has alt (the norm — templates
+	// and WP both emit it) skip the full callback pass entirely.
+	if ( preg_match( '/<img\b(?![^>]*\balt\s*=)[^>]*>/i', $buffer ) ) {
+		$buffer = preg_replace_callback(
+			'/<img\b[^>]*>/i',
+			function ( $matches ) {
+				$img = $matches[0];
+				if ( ! preg_match( '/\bsrc=(["\'])(.*?)\1/i', $img, $m ) || empty( $m[2] ) ) {
+					return $img;
+				}
+				$label = blogpro_filename_to_label( basename( parse_url( $m[2], PHP_URL_PATH ) ) );
+				if ( ! preg_match( '/\balt=/i', $img ) ) {
+					$img = preg_replace( '/<img/i', '<img alt="' . esc_attr( $label ) . '"', $img, 1 );
+				}
+				// No title attribute is fabricated (see content filter).
 				return $img;
-			}
-			$label = blogpro_filename_to_label( basename( parse_url( $m[2], PHP_URL_PATH ) ) );
-			if ( ! preg_match( '/\balt=/i', $img ) ) {
-				$img = preg_replace( '/<img/i', '<img alt="' . esc_attr( $label ) . '"', $img, 1 );
-			}
-			// No title attribute is fabricated (see content filter).
-			return $img;
-		},
-		$buffer
-	);
+			},
+			$buffer
+		);
+	}
 
 	// Links and buttons with no discernible text. Note: a `title` attribute
 	// alone does NOT satisfy "discernible text" (PageSpeed/Lighthouse flags
 	// it) — only aria-label / aria-labelledby do.
+	// Cheap pre-scan: only run the callback pass when a tag-only link/
+	// button (no text node at all inside) actually exists.
+	if ( preg_match( '/<(?:a|button)\b[^>]*>(?:\s*<[^>]+>\s*)*<\/(?:a|button)>/i', $buffer ) ) {
 	$buffer = preg_replace_callback(
 		'/<(a|button)\b[^>]*>(.*?)<\/(a|button)>/is',
 		function ( $matches ) {
@@ -886,6 +900,7 @@ function blogpro_fix_buffer_attributes( $buffer ) {
 		},
 		$buffer
 	);
+	} // end tag-only link/button pre-scan
 
 	// Ensure a <main> landmark exists. Elementor header/footer theme
 	// builders replace header.php/footer.php — which is where this theme's

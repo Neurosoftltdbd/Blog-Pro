@@ -129,12 +129,25 @@ function blogpro_toc_headings( $post_id = 0 ) {
  * @param string $content
  * @return string
  */
-function blogpro_toc_annotate_headings( $content ) {
-	if ( '' === trim( (string) $content ) || ! is_singular( array( 'post', 'page' ) ) || ! in_the_loop() ) {
+/**
+ * Shared heading annotator: injects the anchor IDs from
+ * blogpro_toc_headings() into rendered HTML, skipping <details>/<nav>.
+ * Used by the the_content filter (below) and by the REST API renderer
+ * (inc/rest-api.php) — previously two diverged copies of this algorithm.
+ *
+ * @param string      $content Rendered HTML to annotate.
+ * @param array|null  $heads   Precomputed headings, or null to compute for $post_id.
+ * @param int         $post_id Post to compute headings for when $heads is null.
+ * @return string
+ */
+function blogpro_annotate_headings_html( $content, $heads = null, $post_id = 0 ) {
+	if ( '' === trim( (string) $content ) ) {
 		return $content;
 	}
 
-	$heads = blogpro_toc_headings();
+	if ( null === $heads ) {
+		$heads = blogpro_toc_headings( $post_id );
+	}
 	if ( ! $heads ) {
 		return $content;
 	}
@@ -202,6 +215,14 @@ function blogpro_toc_annotate_headings( $content ) {
 	}
 	return $content;
 }
+
+/** the_content wrapper: singular main-loop views only. */
+function blogpro_toc_annotate_headings( $content ) {
+	if ( '' === trim( (string) $content ) || ! is_singular( array( 'post', 'page' ) ) || ! in_the_loop() ) {
+		return $content;
+	}
+	return blogpro_annotate_headings_html( $content );
+}
 add_filter( 'the_content', 'blogpro_toc_annotate_headings', 12 );
 
 /* ---------------------------------------------------------------------
@@ -234,33 +255,6 @@ function blogpro_faq_parse( $raw ) {
  */
 function blogpro_faq_for_post( $post_id ) {
 	return blogpro_faq_parse( (string) get_post_meta( $post_id, '_blogpro_faq', true ) );
-}
-
-/**
- * Render the FAQ block for a post (legacy single.php caller).
- *
- * @param int $post_id
- */
-function blogpro_faq_block( $post_id = null ) {
-	if ( null === $post_id ) {
-		$post_id = get_the_ID();
-	}
-	if ( ! $post_id ) {
-		return;
-	}
-
-	// If the post content already has a blog-pro/faq block, it wins —
-	// don't render the legacy metabox FAQ on top of it (no duplicates).
-	// Filterable so themes/plugins can override the decision.
-	if ( ! apply_filters( 'blogpro_faq_auto_append', true, $post_id ) ) {
-		return;
-	}
-
-	$items = blogpro_faq_for_post( $post_id );
-	if ( ! $items ) {
-		return;
-	}
-	echo do_blocks( '<!-- wp:blog-pro/faq {"title":"' . esc_attr__( 'Frequently Asked Questions', 'blog-pro' ) . '","items":' . wp_json_encode( $items ) . '} /-->' );
 }
 
 function blogpro_faq_add_metabox() {
@@ -301,9 +295,9 @@ function blogpro_faq_save( $post_id ) {
 	}
 	update_post_meta( $post_id, '_blogpro_faq', $raw );
 
-	// If the post content has no FAQ block yet, append one with these items.
+	// If the post content has no FAQ yet (any format), append one with these items.
 	$content = get_post_field( 'post_content', $post_id );
-	if ( false === strpos( (string) $content, '<!-- wp:blog-pro/faq' ) ) {
+	if ( ! blogpro_faq_block_in_content( $post_id, (string) $content ) ) {
 		$items  = blogpro_faq_parse( $raw );
 		$block  = '<!-- wp:blog-pro/faq {"title":"' . esc_attr__( 'Frequently Asked Questions', 'blog-pro' ) . '","items":' . wp_json_encode( $items ) . '} /-->';
 		wp_update_post( array(

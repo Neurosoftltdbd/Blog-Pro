@@ -1,25 +1,74 @@
 <?php
 if ( ! defined( 'ABSPATH' ) ) exit;
 
+/** Word count over stripped content, memoized per post (schema + reading time share it). */
+function blogpro_post_word_count( $post_id ) {
+	static $cache = array();
+	$post_id = (int) $post_id;
+	if ( ! isset( $cache[ $post_id ] ) ) {
+		$cache[ $post_id ] = str_word_count( wp_strip_all_tags( (string) get_post_field( 'post_content', $post_id ) ) );
+	}
+	return $cache[ $post_id ];
+}
+
 function blogpro_reading_time( $post_id = null ) {
 	static $cache = array();
 	$post_id = $post_id ?: get_the_ID();
 	if ( ! isset( $cache[ $post_id ] ) ) {
-		$content = get_post_field( 'post_content', $post_id );
-		$words   = str_word_count( wp_strip_all_tags( $content ) );
+		$words   = blogpro_post_word_count( $post_id );
 		$minutes = max( 1, (int) ceil( $words / 200 ) );
 		$cache[ $post_id ] = sprintf( _n( '%d min read', '%d min read', $minutes, 'blog-pro' ), $minutes );
 	}
 	return $cache[ $post_id ];
 }
 
+/**
+ * Archive-grid post card — single source for archive/category/tag/
+ * author/search/index templates (previously copy-pasted in all six).
+ * Assumes the loop's the_post() has already run.
+ *
+ * @param int  $idx             Card index on the page (0 = eager LCP image).
+ * @param bool $show_categories Category chips row (search/author omit it).
+ */
+function blogpro_post_card( $idx = 0, $show_categories = true ) {
+	?>
+	<article <?php post_class( 'flex flex-col bg-white border border-gray-200 rounded-2xl overflow-hidden shadow-sm hover:shadow-lg transition-all duration-300 hover:-translate-y-1' ); ?>>
+		<a class="aspect-video bg-gray-100 block overflow-hidden shrink-0" href="<?php the_permalink(); ?>" aria-hidden="true" tabindex="-1">
+			<?php if ( has_post_thumbnail() ) : $blogpro_img_args = array( 'alt' => '', 'class' => 'w-full h-full object-cover transform hover:scale-105 transition-transform duration-500', 'sizes' => '(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw' ); if ( 0 === $idx ) { $blogpro_img_args['loading'] = 'eager'; } echo blogpro_responsive_img( get_post_thumbnail_id(), $blogpro_img_args ); else : ?>
+				<div class="w-full h-full bg-linear-to-br from-indigo-100 to-purple-100"></div>
+			<?php endif; ?>
+		</a>
+		<div class="flex flex-col flex-1 p-6">
+			<?php if ( $show_categories ) : ?>
+			<?php
+			$categories = get_the_category();
+			if ( ! empty( $categories ) ) :
+			?>
+			<div class="flex flex-wrap gap-2 mb-3">
+				<?php foreach ( $categories as $cat ) : ?>
+					<a href="<?php echo esc_url( get_category_link( $cat->term_id ) ); ?>" class="text-xs font-semibold text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-full hover:bg-indigo-100 transition-colors no-underline"><?php echo esc_html( $cat->name ); ?></a>
+				<?php endforeach; ?>
+			</div>
+			<?php endif; ?>
+			<?php endif; ?>
+			<div class="text-sm text-gray-700 mb-3"><?php blogpro_posted_on(); ?></div>
+			<h2 class="text-lg font-bold text-gray-900 leading-snug mb-2 line-clamp-2"><a href="<?php the_permalink(); ?>" class="hover:text-indigo-600 transition-colors no-underline"><?php the_title(); ?></a></h2>
+			<p class="text-gray-700 leading-relaxed text-sm line-clamp-3"><?php echo esc_html( wp_trim_words( get_the_excerpt(), 20 ) ); ?></p>
+
+			<div class="mt-auto pt-4">
+				<a href="<?php the_permalink(); ?>" class="inline-flex items-center gap-1.5 text-sm font-semibold text-indigo-600 hover:text-indigo-800 transition-colors no-underline">
+					<?php esc_html_e( 'Read more', 'blog-pro' ); ?> <span class="sr-only"><?php printf( esc_html__( 'about “%s”', 'blog-pro' ), esc_html( get_the_title() ) ); ?></span>
+					<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
+				</a>
+			</div>
+		</div>
+	</article>
+	<?php
+}
+
 function blogpro_posted_on() {
-	$published = get_the_date( 'c' );
 	$modified  = get_the_modified_date( 'c' );
 	echo '<span class="text-gray-500 text-sm"><time datetime="' . esc_attr( $modified ) . '">' . esc_html( get_the_modified_date() ) . '</time></span>';
-	// if ( $modified !== $published ) {
-	// 	echo ' &#10625; <span class="text-gray-500 text-sm">' . esc_html__( 'Updated', 'blog-pro' ) . ' <time datetime="' . esc_attr( $modified ) . '">' . esc_html( get_the_modified_date() ) . '</time></span>';
-	// }
 	echo ' &#10625; <span class="text-gray-500 text-sm">' . esc_html( blogpro_reading_time() ) . '</span>';
 	echo ' &#10625; <span class="text-gray-500 text-sm">' . esc_html__( 'By', 'blog-pro' ) . ' <a href="' . esc_url( get_author_posts_url( get_the_author_meta( 'ID' ) ) ) . '" class="text-indigo-600 hover:text-indigo-800 font-medium no-underline">' . esc_html( get_the_author() ) . '</a></span>';
 	$categories = get_the_category();
@@ -231,7 +280,7 @@ if ( ! function_exists( 'blogpro_comment_markup' ) ) {
 					<div class="flex flex-wrap items-center gap-x-3 gap-y-1">
 						<span class="font-bold text-gray-900 text-[15px]"><?php comment_author(); ?></span>
 						<span class="text-sm text-gray-700"><?php comment_date(); ?></span>
-						<?php edit_comment_link( __( 'Edit', 'blog-pro' ), '<span class="text-xs text-indigo-500">', '</span>' ); ?>
+						<?php edit_comment_link( __( 'Edit', 'blog-pro' ), '<span class="text-xs text-indigo-600">', '</span>' ); ?>
 					</div>
 					<?php if ( '0' === $comment->comment_approved ) : ?>
 						<p class="mt-2 text-sm text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2"><?php esc_html_e( 'Your comment is awaiting moderation.', 'blog-pro' ); ?></p>

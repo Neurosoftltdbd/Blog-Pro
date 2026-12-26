@@ -42,7 +42,11 @@ function blogpro_optimize_images_enqueue( $hook ) {
 add_action( 'admin_enqueue_scripts', 'blogpro_optimize_images_enqueue' );
 
 function blogpro_render_optimize_images_page() {
-	if ( ! current_user_can( 'upload_files' ) ) return;
+	// Bulk tool mutates every attachment (metadata regenerating + field
+	// filling is sitewide), so it requires manage_options like the
+	// cleanup/convert actions below — upload_files alone let Authors
+	// rewrite other users' media.
+	if ( ! current_user_can( 'manage_options' ) ) return;
 	$webp_supported = function_exists( 'imagewebp' );
 	?>
 	<div class="wrap">
@@ -177,7 +181,7 @@ function blogpro_optimize_fill_fields( $id ) {
 /* Total JPEG/PNG attachments, used to size the progress bar. */
 function blogpro_ajax_optimize_count() {
 	check_ajax_referer( 'blogpro_optimize_images', 'nonce' );
-	if ( ! current_user_can( 'upload_files' ) ) wp_send_json_error( 'forbidden', 403 );
+	if ( ! current_user_can( 'manage_options' ) ) wp_send_json_error( 'forbidden', 403 );
 
 	// found_posts from the same query args as blogpro_optimize_query_ids(), without loading IDs.
 	$total = ( new WP_Query( blogpro_optimize_query_args( 1 ) ) )->found_posts;
@@ -189,7 +193,7 @@ add_action( 'wp_ajax_blogpro_optimize_count', 'blogpro_ajax_optimize_count' );
 /* Process one batch. JS calls this repeatedly, advancing offset. */
 function blogpro_ajax_optimize_batch() {
 	check_ajax_referer( 'blogpro_optimize_images', 'nonce' );
-	if ( ! current_user_can( 'upload_files' ) ) wp_send_json_error( 'forbidden', 403 );
+	if ( ! current_user_can( 'manage_options' ) ) wp_send_json_error( 'forbidden', 403 );
 
 	$offset = isset( $_POST['offset'] ) ? absint( $_POST['offset'] ) : 0;
 	$batch  = isset( $_POST['batch'] ) ? max( 1, min( 10, absint( $_POST['batch'] ) ) ) : 4;

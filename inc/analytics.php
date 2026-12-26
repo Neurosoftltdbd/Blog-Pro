@@ -442,10 +442,12 @@ function blogpro_analytics_country_name( $code ) {
  * lookup. The result is cached per IP for 30 days, so a returning visitor
  * costs nothing.
  *
- * @param string $ip Validated client IP.
+ * @param string $ip      Validated client IP.
+ * @param string $visitor Visitor hash, so the deferred cron lookup can
+ *                        backfill this visitor's just-inserted row.
  * @return array array( 'country' => 'BD', 'city' => 'Dhaka' )
  */
-function blogpro_analytics_geo( $ip ) {
+function blogpro_analytics_geo( $ip, $visitor = '' ) {
 	$out = array( 'country' => '', 'city' => '' );
 
 	// Edge/CDN geolocation — free and instant when present, but the
@@ -481,6 +483,18 @@ function blogpro_analytics_geo( $ip ) {
 		return $cached;
 	}
 
+	// Cache miss: do NOT block this PHP worker on a synchronous geo API
+	// call (up to 2s held per new-IP hit). Queue the IP for the cron
+	// drain below, which resolves it, caches it for 30 days, and
+	// backfills the row inserted moments ago. This hit reports no
+	// country; subsequent hits from the same IP are fully resolved.
+	blogpro_analytics_geo_queue( $ip, $visitor );
+	return $out;
+}
+
+/** One ip-api lookup. Split out so the cron drain can reuse it. */
+function blogpro_analytics_geo_lookup_ip( $ip ) {
+	$out = array( 'country' => '', 'city' => '' );
 	$response = wp_remote_get(
 		'https://ip-api.com/json/' . rawurlencode( $ip ) . '?fields=status,countryCode,city',
 		array( 'timeout' => 2, 'redirection' => 1, 'user-agent' => 'BlogPro-Analytics/1.0' )
@@ -494,10 +508,55 @@ function blogpro_analytics_geo( $ip ) {
 		}
 	}
 
-	// Cache misses (including failures) too — one lookup per IP per month.
-	set_transient( $cache_key, $out, 30 * DAY_IN_SECONDS );
 	return $out;
 }
+
+/** Queue an unresolved IP for cron resolution (capped, non-autoloaded). */
+function blogpro_analytics_geo_queue( $ip, $visitor = '' ) {
+	$queue = get_option( 'blogpro_analytics_geo_queue', array() );
+	if ( ! is_array( $queue ) ) $queue = array();
+	$key = md5( $ip );
+	if ( ! isset( $queue[ $key ] ) ) {
+		if ( count( $queue ) >= 500 ) {
+			array_shift( $queue ); // bound the queue; oldest unresolved wins a slot
+		}
+		$queue[ $key ] = array( 'ip' => $ip, 'visitor' => (string) $visitor );
+		update_option( 'blogpro_analytics_geo_queue', $queue, false );
+	}
+	if ( ! wp_next_scheduled( 'blogpro_analytics_geo_drain' ) ) {
+		wp_schedule_single_event( time() + MINUTE_IN_SECONDS, 'blogpro_analytics_geo_drain' );
+	}
+}
+
+/** Cron: resolve queued IPs (≤10/run), cache 30d, backfill visitor rows. */
+function blogpro_analytics_geo_drain() {
+	$queue = get_option( 'blogpro_analytics_geo_queue', array() );
+	if ( ! is_array( $queue ) || ! $queue ) return;
+
+	$batch = array_slice( $queue, 0, 10, true );
+	foreach ( $batch as $key => $entry ) {
+		unset( $queue[ $key ] );
+		$ip = isset( $entry['ip'] ) ? (string) $entry['ip'] : '';
+		if ( '' === $ip ) continue;
+		$geo = blogpro_analytics_geo_lookup_ip( $ip );
+		// Cache hits and failures alike — one lookup per IP per month.
+		set_transient( 'bp_an_geo_' . md5( $ip ), $geo, 30 * DAY_IN_SECONDS );
+		if ( '' !== $geo['country'] && ! empty( $entry['visitor'] ) && blogpro_analytics_table_exists() ) {
+			global $wpdb;
+			$wpdb->update( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+				blogpro_analytics_table(),
+				array( 'country' => $geo['country'], 'city' => substr( $geo['city'], 0, 64 ) ),
+				array( 'visitor_hash' => (string) $entry['visitor'], 'country' => '' )
+			);
+		}
+	}
+
+	update_option( 'blogpro_analytics_geo_queue', $queue, false );
+	if ( $queue && ! wp_next_scheduled( 'blogpro_analytics_geo_drain' ) ) {
+		wp_schedule_single_event( time() + MINUTE_IN_SECONDS, 'blogpro_analytics_geo_drain' );
+	}
+}
+add_action( 'blogpro_analytics_geo_drain', 'blogpro_analytics_geo_drain' );
 
 /* ---------------------------------------------------------------------
  * 6. Recording
@@ -624,15 +683,12 @@ function blogpro_analytics_handle_hit( $request ) {
 	$visitor = blogpro_analytics_visitor_hash( $ip, $ua );
 
 	// Flood guard: 240 hits/hour per connection IP (keyed on IP, not
-	// the visitor hash — UA rotation must not reset the limit). The
-	// counter persists on every hit so the effective ceiling matches
-	// the configured threshold (no ~19-hit persistence lag).
-	$rate_key = 'bp_an_rl_' . md5( $ip );
-	$hits     = (int) get_transient( $rate_key );
-	if ( $hits > 240 ) {
+	// the visitor hash — UA rotation must not reset the limit). Atomic
+	// flock counter — also replaces the previous 2 option-table writes
+	// per hit with one small file write.
+	if ( ! blogpro_rate_limit_allow( 'analytics:' . $ip, 240, HOUR_IN_SECONDS ) ) {
 		return new WP_REST_Response( array( 'tracked' => false, 'reason' => 'rate_limited' ), 429 );
 	}
-	set_transient( $rate_key, $hits + 1, HOUR_IN_SECONDS );
 
 	$post_id   = (int) $request->get_param( 'postId' );
 	$post_type = '';
@@ -644,7 +700,7 @@ function blogpro_analytics_handle_hit( $request ) {
 		$post_id = 0;
 	}
 
-	$geo = blogpro_analytics_geo( $ip );
+	$geo = blogpro_analytics_geo( $ip, $visitor );
 	$ref = strtok( substr( (string) $request->get_param( 'referrer' ), 0, 255 ), '?' ) ?: '';
 
 	$inserted = blogpro_analytics_insert( array(

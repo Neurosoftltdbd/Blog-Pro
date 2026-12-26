@@ -145,7 +145,7 @@ function blogpro_takeaways_card( $post_id ) {
 			. '</li>';
 	}
 
-	return '<aside class="bp-takeaways6 prose-h2:my-0! prose-h3:my-0! prose-p:my-0! rounded-2xl border border-emerald-200 bg-emerald-50/60 p-4" aria-label="' . esc_attr__( 'Key takeaways', 'blog-pro' ) . '">'
+	return '<aside class="bp-takeaways prose-h2:my-0! prose-h3:my-0! prose-p:my-0! rounded-2xl border border-emerald-200 bg-emerald-50/60 p-4" aria-label="' . esc_attr__( 'Key takeaways', 'blog-pro' ) . '">'
 		. '<h2 id="key-takeaways" class="text-lg md:text-xl font-extrabold text-gray-900 flex items-center gap-2 prose-h2:my-0!">'
 		. '<span class="w-7 h-7 rounded-lg bg-emerald-600 text-white flex items-center justify-center shrink-0" aria-hidden="true">'
 		. '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><path d="M9 18h6M10 22h4M12 2a7 7 0 00-4 12.7c.6.5 1 1.4 1 2.3h6c0-.9.4-1.8 1-2.3A7 7 0 0012 2z"/></svg>'

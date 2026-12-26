@@ -26,18 +26,6 @@ function blogpro_faq_block_in_content( $post_id, $content = null ) {
 	return false;
 }
 
-// $content = strtolower( (string) get_post_field( 'post_content', $post_id ) );
-// 	return false !== strpos( $content, '<!-- wp:blog-pro/faq' ) ||
-// 	       false !== strpos( $content, '<!-- wp:rank-math/faq' ) ||
-// 	       false !== strpos( $content, '<!-- wp:yoast/faq' ) ||
-// 	       false !== strpos( $content, 'faq-group' ) ||
-// 	       false !== strpos( $content, 'faq-accordion-group' ) ||
-// 	       false !== strpos( $content, 'accordion-group' ) ||
-// 	       false !== strpos( $content, 'faq-accordion' ) ||
-// 	       false !== strpos( $content, 'faq' );
-
-
-
 /**
  * the_content filter — append the metabox FAQ when appropriate.
  *
@@ -129,20 +117,8 @@ function blogpro_faq_legacy_schema_filter( $content ) {
 add_filter( 'the_content', 'blogpro_faq_legacy_schema_filter', 25 );
 
 /**
- * Keep the metabox save handler in sync: never auto-append a block when
- * the content already has one. (Used as a shared helper; the save handler
- * in blocks/class-blogpro-block.php applies the same inline check.)
- *
- * @param string $content
- * @return bool
- */
-function blogpro_faq_content_has_block( $content ) {
-	return false !== strpos( (string) $content, '<!-- wp:blog-pro/faq' );
-}
-
-/**
- * Gate the legacy blogpro_faq_block() render helper: false when the post
- * content already has a blog-pro/faq block.
+ * Gate the auto-append (content filter + metabox save): false when the
+ * post already has FAQ markup in any supported format.
  *
  * @param bool $render
  * @param int  $post_id

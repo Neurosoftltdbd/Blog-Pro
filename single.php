@@ -25,7 +25,7 @@ while ( have_posts() ) : the_post();
 			<?php the_content(); wp_link_pages( array( 'before' => '<nav class="wp-link-pages my-6 flex flex-wrap gap-2" aria-label="' . esc_attr__( 'Page navigation', 'blog-pro' ) . '">', 'after' => '</nav>', 'link_before' => '<span class="px-3 py-1.5 rounded-lg border border-gray-200 text-indigo-600 font-semibold">', 'link_after' => '</span>' ) ); ?>
 		</div>
 		<?php if ( $blogpro_toc_on ) : ?>
-			<aside class="hidden lg:block sticky top-20 max-h-[calc(100vh-6rem)] overflow-y-auto pb-2 scrollbar-none z-30" aria-label="<?php esc_attr_e( 'Table of contents', 'blog-pro' ); ?>">
+			<aside class="hidden lg:block sticky top-20 max-h-[calc(100vh-6rem)] overflow-y-auto pb-2 scrollbar-none z-30">
 				<?php echo blogpro_toc_nav( array( 'post_id' => get_the_ID(), 'compact' => true, 'progress' => true, 'class' => 'lg:block' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in helper. ?>
 				<?php if ( function_exists( 'blogpro_ad' ) ) : blogpro_ad( 'sidebar' ); endif; ?>
 			</aside>
@@ -95,7 +95,7 @@ while ( have_posts() ) : the_post();
 					<article class="flex flex-col bg-white border border-gray-200 rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-shadow duration-300">
 						<a href="<?php the_permalink(); ?>" class="aspect-video bg-gray-100 block overflow-hidden" aria-hidden="true" tabindex="-1">
 							<?php if ( has_post_thumbnail() ) : ?>
-								<?php echo blogpro_responsive_img( get_post_thumbnail_id(), array( 'alt' => esc_attr( get_the_title() ), 'class' => 'w-full h-full object-cover transform hover:scale-105 transition-transform duration-500', 'sizes' => '(max-width: 768px) 100vw, 33vw' ) ); ?>
+								<?php echo blogpro_responsive_img( get_post_thumbnail_id(), array( 'alt' => '', 'class' => 'w-full h-full object-cover transform hover:scale-105 transition-transform duration-500', 'sizes' => '(max-width: 768px) 100vw, 33vw' ) ); ?>
 							<?php else : ?>
 								<div class="w-full h-full bg-linear-to-br from-indigo-100 to-purple-100"></div>
 							<?php endif; ?>

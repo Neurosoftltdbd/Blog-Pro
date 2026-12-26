@@ -139,7 +139,7 @@ function blogpro_schema_blogposting() {
 		}
 	}
 
-	$word_count      = $password_protected ? 0 : str_word_count( wp_strip_all_tags( $post->post_content ) );
+	$word_count      = $password_protected ? 0 : blogpro_post_word_count( $post->ID );
 	$reading_minutes = max( 1, (int) ceil( $word_count / 200 ) );
 
 	$headline = wp_strip_all_tags( get_the_title( $post ) );
@@ -447,6 +447,19 @@ function blogpro_output_schema() {
 	echo '<script type="application/ld+json">' . wp_json_encode( $output, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ) . '</script>' . "\n";
 }
 add_action( 'wp_head', 'blogpro_output_schema', 3 );
+
+/** Bust an author's knowsAbout transient when their posts change. */
+function blogpro_knows_about_bust( $post_id = 0 ) {
+	if ( $post_id && ( wp_is_post_revision( $post_id ) || wp_is_post_autosave( $post_id ) ) ) {
+		return;
+	}
+	$author_id = $post_id ? (int) get_post_field( 'post_author', $post_id ) : 0;
+	if ( $author_id ) {
+		delete_transient( 'blogpro_knows_about_' . $author_id );
+	}
+}
+add_action( 'save_post_post', 'blogpro_knows_about_bust' );
+add_action( 'deleted_post', 'blogpro_knows_about_bust' );
 
 /**
  * Register Customizer settings for Organization entity enrichment.

@@ -10,24 +10,8 @@
  */
 if ( ! defined( 'ABSPATH' ) ) exit;
 
-if ( ! function_exists( 'blogpro_howto_human_duration' ) ) {
-	/**
-	 * ISO-8601 duration → readable ("PT1H30M" → "1 hr 30 min").
-	 *
-	 * @param string $iso
-	 * @return string
-	 */
-	function blogpro_howto_human_duration( $iso ) {
-		if ( ! preg_match( '/^P(?:T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?)?$/', (string) $iso, $m ) ) {
-			return '';
-		}
-		$parts = array();
-		if ( ! empty( $m[1] ) ) $parts[] = $m[1] . ' hr';
-		if ( ! empty( $m[2] ) ) $parts[] = $m[2] . ' min';
-		if ( ! empty( $m[3] ) ) $parts[] = $m[3] . ' sec';
-		return $parts ? implode( ' ', $parts ) : '';
-	}
-}
+// blogpro_howto_human_duration() lives in inc/video-optimisation.php
+// (always loaded) — single definition, no guarded copy here.
 
 $title     = isset( $attributes['title'] ) ? trim( (string) $attributes['title'] ) : '';
 $total     = isset( $attributes['totalTime'] ) ? trim( (string) $attributes['totalTime'] ) : '';
