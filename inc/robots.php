@@ -83,6 +83,23 @@ function blogpro_robots_txt( $output, $public ) {
 add_filter( 'robots_txt', 'blogpro_robots_txt', 10, 2 );
 
 /**
+ * Canonical robots.txt body (single source of truth).
+ *
+ * @return string
+ */
+function blogpro_robots_build() {
+	try {
+		$output = (string) apply_filters( 'robots_txt', "User-agent: *\nDisallow: /", (bool) get_option( 'blog_public' ) );
+	} catch ( \Throwable $e ) {
+		$output = '';
+	}
+	if ( '' === trim( $output ) ) {
+		$output = "User-agent: *\nDisallow: /wp-admin/\n";
+	}
+	return $output;
+}
+
+/**
  * Serve robots.txt for subdirectory installs.
  *
  * WP core only registers the /robots.txt rewrite rule when the site is
@@ -105,20 +122,24 @@ function blogpro_serve_robots( $wp ) {
 	if ( empty( $wp->query_vars['blogpro_robots'] ) ) {
 		return;
 	}
-	// A physical robots.txt in the site root wins (user-authored content).
-	if ( file_exists( ABSPATH . 'robots.txt' ) ) {
-		return;
-	}
+	$physical = ABSPATH . 'robots.txt';
+	$output   = blogpro_robots_build();
 
-	// Build defensively: a fatal inside any plugin's robots_txt filter would
-	// 500 the request for crawlers. Fall back to a minimal valid file.
-	try {
-		$output = (string) apply_filters( 'robots_txt', "User-agent: *\nDisallow: /", (bool) get_option( 'blog_public' ) );
-	} catch ( \Throwable $e ) {
-		$output = '';
-	}
-	if ( '' === trim( $output ) ) {
-		$output = "User-agent: *\nDisallow: /wp-admin/\n";
+	// A physical robots.txt in the site root wins when it has real content.
+	// If it exists but is empty/whitespace, self-heal it with the canonical
+	// content (best-effort write) then serve it.
+	if ( file_exists( $physical ) ) {
+		$existing = (string) @file_get_contents( $physical ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
+		if ( '' !== trim( $existing ) ) {
+			// Non-empty user-authored file: let the web server/static file win.
+			return;
+		}
+		blogpro_robots_write_file( $physical, $output );
+		status_header( 200 );
+		header( 'Content-Type: text/plain; charset=utf-8' );
+		header( 'Cache-Control: public, max-age=3600' );
+		echo $output; // phpcs:ignore WordPress.Security.EscapeOutput -- robots.txt output, escaped by design.
+		exit;
 	}
 
 	status_header( 200 );
@@ -127,6 +148,50 @@ function blogpro_serve_robots( $wp ) {
 	echo $output; // phpcs:ignore WordPress.Security.EscapeOutput -- robots.txt output, escaped by design.
 	exit;
 }
+
+/**
+ * Best-effort write of robots.txt content to a physical file.
+ *
+ * @param string $path   Target path (ABSPATH . 'robots.txt').
+ * @param string $output Canonical robots.txt content.
+ * @return bool
+ */
+function blogpro_robots_write_file( $path, $output ) {
+	if ( '' === trim( (string) $output ) ) {
+		return false;
+	}
+	if ( file_exists( $path ) && ! is_writable( $path ) ) {
+		return false;
+	}
+	if ( ! file_exists( $path ) && ! is_writable( dirname( $path ) ) ) {
+		return false;
+	}
+	return false !== @file_put_contents( $path, $output, LOCK_EX ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
+}
+
+/**
+ * Create the physical robots.txt when missing or empty, using the canonical
+ * content (single source of truth). Keeps it fresh on admin_init, theme
+ * switch, and when home/blog_public options change.
+ */
+function blogpro_robots_sync_file() {
+	$physical = ABSPATH . 'robots.txt';
+	if ( file_exists( $physical ) ) {
+		$existing = (string) @file_get_contents( $physical ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
+		if ( '' !== trim( $existing ) ) {
+			return; // Non-empty: respect user-authored content.
+		}
+	}
+	blogpro_robots_write_file( $physical, blogpro_robots_build() );
+}
+function blogpro_robots_option_changed( $option, $old_value, $value ) {
+	if ( in_array( $option, array( 'home', 'blog_public' ), true ) ) {
+		blogpro_robots_sync_file();
+	}
+}
+add_action( 'admin_init', 'blogpro_robots_sync_file' );
+add_action( 'after_switch_theme', 'blogpro_robots_sync_file' );
+add_action( 'updated_option', 'blogpro_robots_option_changed', 10, 3 );
 add_action( 'parse_request', 'blogpro_serve_robots' );
 
 /**
