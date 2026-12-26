@@ -43,6 +43,12 @@ if ( is_admin() ) require BLOGPRO_DIR . '/inc/index-tracker.php';  // Search, GE
 require BLOGPRO_DIR . '/inc/indexing-request.php'; // Search, GE & AI indexing notifications (front-end key endpoint too)
 if ( is_admin() ) require BLOGPRO_DIR . '/inc/analytics-dashboard.php'; // Blog Pro → Analytics dashboard
 if ( is_admin() ) require BLOGPRO_DIR . '/admin/class-blogpro-admin-menu.php'; // branded dashboard sidebar
+require BLOGPRO_DIR . '/inc/license.php'; // pro license activation (License admin screen + missing-license notice)
+
+// Pro-only features: load only when the pro license is active.
+if ( blogpro_license_is_active() ) {
+	require BLOGPRO_DIR . '/inc/pro-features.php';
+}
 require BLOGPRO_DIR . '/inc/adsterra.php'; // Adsterra ads management & section placements
 if ( is_admin() ) require BLOGPRO_DIR . '/inc/link-checker.php'; // internal & external link checker + dashboard page (admin/AJAX only)
 

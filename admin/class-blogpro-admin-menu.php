@@ -94,6 +94,16 @@ function blogpro_admin_menu_brand() {
 		'blogpro_render_about_page'
 	);
 
+	// License activation (pro-only theme).
+	add_submenu_page(
+		'blogpro-dashboard',
+		__( 'License', 'blog-pro' ),
+		__( 'License', 'blog-pro' ),
+		'manage_options',
+		'blogpro-license',
+		'blogpro_render_license_page'
+	);
+
 	// Remove the standalone Media → Optimize Images page; it lives here now.
 	remove_submenu_page( 'upload.php', 'blogpro-optimize-images' );
 }

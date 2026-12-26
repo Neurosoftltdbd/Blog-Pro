@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "keys": [
+    {
+      "key": "BP-PRO-ABCD-1234",
+      "user": "Jane Doe",
+      "siteUrl": "https://example.com"
+    },
+    {
+      "key": "BP-PRO-XYZ-5678",
+      "user": "John Smith",
+      "siteUrl": "https://example.org"
+    }
+  ]
+}
