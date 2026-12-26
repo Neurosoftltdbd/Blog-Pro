@@ -77,7 +77,7 @@ get_header();
 			if ( $hero_posts ) :
 			?>
 			<div class="relative w-full h-60 md:h-125 overflow-hidden rounded-lg bg-gray-100" id="heroSlider" role="region" aria-roledescription="carousel" aria-label="<?php esc_attr_e( 'Featured posts', 'blog-pro' ); ?>">
-				<?php $slide_idx = 0; $slide_total = min( 5, count( $hero_posts ) ); foreach ( array_slice( $hero_posts, 0, 5 ) as $hero_post ) : setup_postdata( $hero_post ); $is_active = $slide_idx === 0; ?>
+				<?php $slide_idx = 0; $slide_total = min( 5, count( $hero_posts ) ); foreach ( array_slice( $hero_posts, 0, 5 ) as $hero_post ) : $GLOBALS['post'] = $hero_post; setup_postdata( $hero_post ); $is_active = $slide_idx === 0; ?>
 				<div class="slide absolute inset-0 w-full h-full opacity-0 z-1 transition-opacity duration-500" role="group" aria-roledescription="slide" aria-label="<?php printf( esc_attr__( '%1$d of %2$d', 'blog-pro' ), $slide_idx + 1, $slide_total ); ?>" style="opacity: <?php echo $is_active ? 1 : 0; ?>; z-index: <?php echo $is_active ? 2 : 1; ?>;"<?php echo $is_active ? '' : ' inert aria-hidden="true"'; ?>>
 					<?php if ( has_post_thumbnail() ) : ?>
 						<?php
@@ -121,7 +121,7 @@ echo $slide_img_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotE
 			if ( $list_posts ) :
 			?>
 			<ul class="space-y-5 list-none p-0 m-0">
-				<?php foreach ( $list_posts as $list_post ) : setup_postdata( $list_post ); ?>
+				<?php foreach ( $list_posts as $list_post ) : $GLOBALS['post'] = $list_post; setup_postdata( $list_post ); ?>
 				<li class="flex gap-4 items-start">
 					<a href="<?php the_permalink(); ?>" class="shrink-0 w-20 h-20 rounded-xl overflow-hidden bg-gray-100 block" aria-hidden="true" tabindex="-1">
 						<?php if ( has_post_thumbnail() ) : ?>

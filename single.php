@@ -4,7 +4,7 @@ get_header();
 while ( have_posts() ) : the_post();
 ?>
 <article <?php post_class( 'w-full flex flex-col items-center px-4 md:px-0 pt-2 pb-8 overflow-x-clip' ); ?>>
-	<div class="w-full max-w-7xl">
+	<div class="w-full max-w-7xl ">
 		<?php blogpro_breadcrumbs(); ?>
 	</div>
 	<?php $blogpro_toc_on = function_exists( 'blogpro_toc_auto_enabled' ) && blogpro_toc_auto_enabled( get_the_ID() ); ?>
@@ -45,7 +45,7 @@ while ( have_posts() ) : the_post();
 		</div>
 		<?php endif; ?>
 
-	<div class="flex flex-wrap items-center gap-4 my-16">
+	<div class="w-full max-w-7xl mx-auto flex flex-wrap items-center gap-4 my-16">
 			<?php
 			$share = blogpro_social_share();
 			if ( $share ) :
