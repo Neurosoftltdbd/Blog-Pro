@@ -1,0 +1,21 @@
+{
+  "name": "neurosoftltd/blog-pro",
+  "description": "Blog Pro — a plugin-free, speed-first WordPress blogging theme. Development/test dependencies only; the theme itself has no Composer runtime dependencies.",
+  "type": "wordpress-theme",
+  "license": "GPL-2.0-or-later",
+  "homepage": "https://smartlifehubs.com",
+  "require-dev": {
+    "phpunit/phpunit": "^10.5"
+  },
+  "scripts": {
+    "test:php": "phpunit",
+    "test:e2e": "playwright test",
+    "test:all": [
+      "@test:php",
+      "@test:e2e"
+    ]
+  },
+  "config": {
+    "sort-packages": true
+  }
+}

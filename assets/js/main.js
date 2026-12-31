@@ -212,4 +212,346 @@
       btn.disabled = true;
     });
   });
+
+  /* Header search panel toggle (site-wide search form). */
+  var searchToggle = document.querySelector(".header-search-toggle");
+  var headerSearch = document.getElementById("header-search");
+  var searchCfg = window.BlogPro || {};
+  if (searchToggle && headerSearch) {
+    searchToggle.addEventListener("click", function () {
+      var willOpen = headerSearch.classList.contains("hidden");
+      headerSearch.classList.toggle("hidden", !willOpen);
+      searchToggle.setAttribute("aria-expanded", String(willOpen));
+      searchToggle.setAttribute(
+        "aria-label",
+        willOpen ? searchCfg.searchClose || "Close search" : searchCfg.searchOpen || "Open search"
+      );
+      if (willOpen) {
+        var field = headerSearch.querySelector('input[type="search"]');
+        if (field) window.setTimeout(function () { field.focus(); }, 30);
+      }
+    });
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "Escape" && !headerSearch.classList.contains("hidden")) {
+        headerSearch.classList.add("hidden");
+        searchToggle.setAttribute("aria-expanded", "false");
+        searchToggle.focus();
+      }
+    });
+  }
+
+  /* ------------------------------------------------------------------
+   * Copy deep-link buttons on article headings.
+   * Headings already carry IDs from the PHP annotation pass; this only
+   * adds a small "copy link" control. No-JS: headings/anchors unaffected.
+   * ---------------------------------------------------------------- */
+  function bpCopyToClipboard(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+      return navigator.clipboard.writeText(text);
+    }
+    return new Promise(function (resolve, reject) {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        if (document.execCommand("copy")) {
+          resolve();
+        } else {
+          reject(new Error("copy failed"));
+        }
+      } catch (e) {
+        reject(e);
+      }
+      document.body.removeChild(ta);
+    });
+  }
+
+  (function initHeadingAnchorButtons() {
+    var content = document.querySelector(".entry-content");
+    if (!content) return;
+
+    var heads = content.querySelectorAll("h2[id], h3[id]");
+    if (!heads.length) return;
+
+    var cfg = window.BlogPro || {};
+    var label = cfg.copySection || "Copy link to this section";
+    var doneLabel = cfg.copied || "Section link copied";
+    var iconLink =
+      '<svg viewBox="0 0 24 24" width="0.82em" height="0.82em" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>';
+    var iconCheck =
+      '<svg viewBox="0 0 24 24" width="0.82em" height="0.82em" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg>';
+
+    Array.prototype.forEach.call(heads, function (heading) {
+      if (heading.querySelector(".bp-heading-anchor")) return;
+
+      var button = document.createElement("button");
+      button.type = "button";
+      button.className = "bp-heading-anchor";
+      button.innerHTML = iconLink;
+      button.setAttribute("aria-label", label + ": " + (heading.textContent || "").trim());
+
+      button.addEventListener("click", function () {
+        var url = window.location.origin + window.location.pathname + "#" + heading.id;
+        bpCopyToClipboard(url)
+          .then(function () {
+            button.classList.add("is-copied");
+            button.innerHTML = iconCheck;
+            button.setAttribute("aria-label", doneLabel);
+            window.setTimeout(function () {
+              button.classList.remove("is-copied");
+              button.innerHTML = iconLink;
+              button.setAttribute("aria-label", label);
+            }, 1600);
+          })
+          .catch(function () {});
+      });
+
+      heading.appendChild(button);
+    });
+  })();
+
+  /* ------------------------------------------------------------------
+   * Live search suggestions (core REST search endpoint).
+   * Progressive enhancement: the form still does a full GET search with
+   * no JS. Implements a small accessible listbox with arrow-key support.
+   * ---------------------------------------------------------------- */
+  (function initLiveSearch() {
+    var cfg = window.BlogPro || {};
+    var endpoint = cfg.restSearch || "";
+    if (!endpoint) return;
+
+    var minChars = parseInt(cfg.searchMin, 10) || 2;
+
+    function decodeEntities(value) {
+      var ta = document.createElement("textarea");
+      ta.innerHTML = value || "";
+      return ta.value;
+    }
+
+    function typeLabel(subtype) {
+      var map = { post: "Post", page: "Page", product: "Product" };
+      return map[subtype] || (subtype ? subtype.charAt(0).toUpperCase() + subtype.slice(1) : "");
+    }
+
+    document.querySelectorAll('form[role="search"]').forEach(function (form) {
+      var input = form.querySelector('input[name="s"]');
+      if (!input || form.querySelector(".bp-search-panel")) return;
+
+      form.classList.add("bp-search-form");
+
+      var panel = document.createElement("div");
+      panel.className = "bp-search-panel";
+
+      var status = document.createElement("div");
+      status.className = "bp-search-status";
+      status.setAttribute("aria-live", "polite");
+      status.hidden = true;
+
+      var list = document.createElement("ul");
+      list.className = "bp-search-list";
+      list.setAttribute("role", "listbox");
+      list.id = "bp-search-list-" + Math.random().toString(36).slice(2, 9);
+
+      var allButton = document.createElement("button");
+      allButton.type = "submit";
+      allButton.className = "bp-search-all";
+      allButton.hidden = true;
+
+      panel.appendChild(status);
+      panel.appendChild(list);
+      panel.appendChild(allButton);
+      panel.hidden = true;
+      form.appendChild(panel);
+
+      input.setAttribute("aria-autocomplete", "list");
+      input.setAttribute("aria-controls", list.id);
+      input.setAttribute("aria-expanded", "false");
+
+      var rows = [];
+      var active = -1;
+      var debounceTimer = null;
+      var controller = null;
+      var requestId = 0;
+      var blurTimer = null;
+
+      function openPanel() {
+        panel.hidden = false;
+        input.setAttribute("aria-expanded", "true");
+      }
+
+      function closePanel() {
+        panel.hidden = true;
+        input.setAttribute("aria-expanded", "false");
+        input.removeAttribute("aria-activedescendant");
+        active = -1;
+        Array.prototype.forEach.call(list.children, function (el) {
+          el.setAttribute("aria-selected", "false");
+        });
+      }
+
+      function setActive(index) {
+        var options = list.querySelectorAll(".bp-search-option");
+        active = index;
+        Array.prototype.forEach.call(options, function (el, i) {
+          if (i === index) {
+            el.setAttribute("aria-selected", "true");
+            input.setAttribute("aria-activedescendant", el.id);
+            if (el.scrollIntoView) el.scrollIntoView({ block: "nearest" });
+          } else {
+            el.setAttribute("aria-selected", "false");
+          }
+        });
+      }
+
+      function showStatus(message) {
+        list.innerHTML = "";
+        list.hidden = true;
+        status.hidden = false;
+        status.textContent = message;
+        allButton.hidden = true;
+        openPanel();
+      }
+
+      function renderResults(data, query) {
+        rows = (data || []).map(function (item) {
+          return {
+            title: decodeEntities(item.title && item.title.rendered),
+            url: item.url,
+            subtype: item.subtype,
+          };
+        });
+
+        list.innerHTML = "";
+        status.hidden = true;
+        list.hidden = false;
+
+        if (!rows.length) {
+          status.hidden = false;
+          status.textContent = cfg.noSuggest || "No quick matches.";
+        } else {
+          rows.forEach(function (row, i) {
+            var li = document.createElement("li");
+            li.setAttribute("role", "option");
+            li.id = list.id + "-opt-" + i;
+            li.className = "bp-search-option";
+            li.setAttribute("aria-selected", "false");
+
+            var type = document.createElement("span");
+            type.className = "bp-search-option__type";
+            type.textContent = typeLabel(row.subtype);
+
+            var title = document.createElement("span");
+            title.className = "bp-search-option__title";
+            title.textContent = row.title || row.url;
+
+            li.appendChild(type);
+            li.appendChild(title);
+
+            // mousedown fires before the input blur that closes the panel.
+            li.addEventListener("mousedown", function (event) {
+              event.preventDefault();
+              window.location.href = row.url;
+            });
+            li.addEventListener("mouseenter", function () {
+              setActive(i);
+            });
+
+            list.appendChild(li);
+          });
+        }
+
+        allButton.textContent = (cfg.allResults || "See all results") + " \u2192";
+        allButton.hidden = false;
+        allButton.setAttribute("aria-label", (cfg.allResults || "See all results") + ": " + query);
+        openPanel();
+      }
+
+      function runSearch() {
+        var query = input.value.trim();
+        if (query.length < minChars) {
+          closePanel();
+          return;
+        }
+
+        if (controller && controller.abort) controller.abort();
+        if (window.AbortController) controller = new AbortController();
+        var myRequest = ++requestId;
+
+        showStatus(cfg.searching || "Searching…");
+
+        var url =
+          endpoint +
+          "?search=" +
+          encodeURIComponent(query) +
+          "&per_page=6&type=post&_fields=id,title,url,subtype";
+
+        fetch(url, {
+          method: "GET",
+          headers: { Accept: "application/json" },
+          signal: controller ? controller.signal : undefined,
+        })
+          .then(function (response) {
+            if (!response.ok) throw new Error("search failed");
+            return response.json();
+          })
+          .then(function (data) {
+            if (myRequest !== requestId) return;
+            renderResults(data, query);
+          })
+          .catch(function (error) {
+            if (error && error.name === "AbortError") return;
+            if (myRequest === requestId) closePanel();
+          });
+      }
+
+      input.addEventListener("input", function () {
+        window.clearTimeout(debounceTimer);
+        debounceTimer = window.setTimeout(runSearch, 180);
+      });
+
+      input.addEventListener("focus", function () {
+        window.clearTimeout(blurTimer);
+        if (input.value.trim().length >= minChars && (list.children.length || !status.hidden)) {
+          openPanel();
+        }
+      });
+
+      input.addEventListener("blur", function () {
+        blurTimer = window.setTimeout(closePanel, 160);
+      });
+
+      input.addEventListener("keydown", function (event) {
+        var optionCount = list.querySelectorAll(".bp-search-option").length;
+
+        if (event.key === "ArrowDown" && optionCount) {
+          event.preventDefault();
+          if (panel.hidden) openPanel();
+          setActive(active < optionCount - 1 ? active + 1 : 0);
+        } else if (event.key === "ArrowUp" && optionCount) {
+          event.preventDefault();
+          if (panel.hidden) openPanel();
+          setActive(active > 0 ? active - 1 : optionCount - 1);
+        } else if (event.key === "Enter" && active >= 0 && rows[active]) {
+          event.preventDefault();
+          window.location.href = rows[active].url;
+        } else if (event.key === "Escape") {
+          closePanel();
+        }
+      });
+
+      // Clicking the "all results" button submits the form natively.
+      allButton.addEventListener("click", function (event) {
+        event.preventDefault();
+        if (typeof form.requestSubmit === "function") {
+          form.requestSubmit();
+        } else {
+          form.submit();
+        }
+      });
+    });
+  })();
 })();

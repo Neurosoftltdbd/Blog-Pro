@@ -20,16 +20,15 @@ function blogpro_is_noindex_context() {
 	if ( is_search() || is_404() ) {
 		return true;
 	}
-	// Password-protected singulars: descriptions/schema are also
-	// suppressed, but noindex is the belt-and-braces guarantee that
-	// protected content cannot surface through this page at all.
-	if ( is_singular() && post_password_required() ) {
-		return true;
-	}
-	// Per-post opt-out from the SEO metabox: excluded from the
-	// sitemap AND noindexed, matching what the flag name promises.
-	if ( is_singular() && '1' === get_post_meta( get_the_ID(), '_blogpro_noindex', true ) ) {
-		return true;
+	// Singular indexing decisions (password protection, the per-post
+	// _blogpro_noindex flag, non-public status/types) are centralized in
+	// blogpro_post_is_indexable() so robots, the sitemap and the link
+	// graph can never disagree.
+	if ( is_singular() ) {
+		$blogpro_queried_post = get_queried_object();
+		if ( $blogpro_queried_post instanceof WP_Post && ! blogpro_post_is_indexable( $blogpro_queried_post ) ) {
+			return true;
+		}
 	}
 	// Thin archives (<=1 post) add no unique value over the posts
 	// themselves. Applies to paged views too — page 2 of a 1-post

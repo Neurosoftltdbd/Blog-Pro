@@ -1283,3 +1283,145 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* ------------------------------------------------------------------
+   Live search suggestions (assets/js/main.js). Plain CSS on purpose:
+   the panel markup is JS-generated, and input.css only scans PHP/HTML
+   for utility classes. These selectors do NOT contain .entry-content,
+   so the CSS splitter keeps them in the render-blocking core bundle
+   (the search form is in the site header on every page).
+   ------------------------------------------------------------------ */
+.bp-search-form {
+  position: relative;
+}
+
+.bp-search-panel {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  right: 0;
+  z-index: 70;
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  box-shadow: 0 24px 48px -20px rgba(15, 23, 42, 0.35);
+  overflow: hidden;
+  text-align: left;
+}
+
+.bp-search-panel[hidden] {
+  display: none;
+}
+
+.bp-search-status {
+  padding: 12px 16px;
+  font-size: 13.5px;
+  color: #64748b;
+}
+
+.bp-search-list {
+  list-style: none;
+  margin: 0;
+  padding: 6px;
+  max-height: 340px;
+  overflow-y: auto;
+}
+
+.bp-search-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 12px;
+  border-radius: 10px;
+  cursor: pointer;
+  color: #1e293b;
+  font-size: 14.5px;
+  line-height: 1.35;
+  text-decoration: none;
+}
+
+.bp-search-option:hover,
+.bp-search-option[aria-selected="true"] {
+  background: #eef2ff;
+}
+
+.bp-search-option__type {
+  flex: 0 0 auto;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #4f46e5;
+  background: #e0e7ff;
+  border-radius: 999px;
+  padding: 2px 8px;
+}
+
+.bp-search-option__title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bp-search-all {
+  display: block;
+  width: 100%;
+  border: 0;
+  border-top: 1px solid #eef2f7;
+  background: #f8fafc;
+  color: #4338ca;
+  font-weight: 700;
+  font-size: 13.5px;
+  padding: 11px 16px;
+  cursor: pointer;
+  text-align: center;
+}
+
+.bp-search-all:hover {
+  background: #eef2ff;
+}
+
+/* ------------------------------------------------------------------
+   Heading "copy section link" buttons. Scoped under .entry-content so
+   the CSS splitter moves these rules into the deferred content bundle
+   (headings with IDs only exist on singular article views).
+   ------------------------------------------------------------------ */
+.entry-content .bp-heading-anchor {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.35em;
+  height: 1.35em;
+  margin-left: 0.35em;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #818cf8;
+  cursor: pointer;
+  opacity: 0.55;
+  vertical-align: middle;
+  transition: opacity 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+}
+
+.entry-content .bp-heading-anchor:hover,
+.entry-content .bp-heading-anchor:focus-visible {
+  opacity: 1;
+  background: #eef2ff;
+  color: #4338ca;
+}
+
+.entry-content .bp-heading-anchor.is-copied {
+  opacity: 1;
+  color: #059669;
+  background: #d1fae5;
+}
+
+@media (hover: none) {
+  /* Touch devices have no hover: keep the control discoverable. */
+  .entry-content .bp-heading-anchor {
+    opacity: 0.8;
+  }
+}

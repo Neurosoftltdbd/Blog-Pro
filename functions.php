@@ -95,6 +95,24 @@ function blogpro_assets() {
     wp_enqueue_script( 'blogpro-main', BLOGPRO_URI . '/assets/js/main.js', array(), BLOGPRO_VERSION, true );
     wp_script_add_data( 'blogpro-main', 'defer', true );
 
+    // Front-end JS configuration (live search endpoint + translatable labels).
+    wp_localize_script(
+        'blogpro-main',
+        'BlogPro',
+        array(
+            'restSearch'  => esc_url_raw( rest_url( 'wp/v2/search' ) ),
+            'searchMin'   => 2,
+            'searching'   => __( 'Searching…', 'blog-pro' ),
+            'noSuggest'   => __( 'No quick matches. Press Enter for the full results page.', 'blog-pro' ),
+            'allResults'  => __( 'See all results', 'blog-pro' ),
+            'copySection' => __( 'Copy link to this section', 'blog-pro' ),
+            'copied'      => __( 'Section link copied', 'blog-pro' ),
+            'copyFailed'  => __( 'Could not copy link', 'blog-pro' ),
+            'searchOpen'  => __( 'Open search', 'blog-pro' ),
+            'searchClose' => __( 'Close search', 'blog-pro' ),
+        )
+    );
+
     if ( is_singular() && comments_open() && get_option( 'thread_comments' ) ) {
         wp_enqueue_script( 'comment-reply' );
     }

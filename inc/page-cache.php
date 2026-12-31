@@ -122,6 +122,7 @@ function blogpro_page_cache_release_lock() {
 
 /** Serve a cached page early and exit. Runs before WordPress queries anything. */
 function blogpro_page_cache_serve() {
+	if ( ! blogpro_page_cache_enabled() ) return;
 	if ( ! blogpro_page_cache_allowed() ) return;
 
 	$file = blogpro_page_cache_file();
@@ -156,6 +157,7 @@ add_action( 'init', 'blogpro_page_cache_serve', 0 );
 
 /** Start capturing output for cacheable pages. */
 function blogpro_page_cache_start() {
+	if ( ! blogpro_page_cache_enabled() ) return;
 	if ( ! blogpro_page_cache_allowed() ) return;
 	if ( ! ( is_singular() || is_front_page() || is_home() || ( is_archive() && ! is_search() ) ) ) return;
 	if ( 200 !== http_response_code() ) return;
@@ -283,3 +285,366 @@ function blogpro_page_cache_flush_on_option( $option ) {
 }
 add_action( 'updated_option', 'blogpro_page_cache_flush_on_option' );
 add_action( 'added_option', 'blogpro_page_cache_flush_on_option' );
+
+/**
+ * Flush once when the theme version changes (deploy/update).
+ *
+ * Content-event invalidation cannot know that template/CSS/JS markup
+ * changed in a new theme release, so without this a deployed update would
+ * keep serving pre-update HTML until the 12h TTL. Runs before
+ * blogpro_page_cache_serve() (init priority 0) by using priority -1; the
+ * dirty-marker touch then makes existing entries stale and single-flight
+ * rebuilds them.
+ */
+function blogpro_page_cache_flush_on_theme_version() {
+	if ( ! defined( 'BLOGPRO_VERSION' ) || '' === BLOGPRO_VERSION ) {
+		return;
+	}
+	$seen = (string) get_option( 'blogpro_page_cache_theme_version', '' );
+	if ( $seen === BLOGPRO_VERSION ) {
+		return;
+	}
+	blogpro_page_cache_flush();
+	update_option( 'blogpro_page_cache_theme_version', BLOGPRO_VERSION, false );
+}
+add_action( 'init', 'blogpro_page_cache_flush_on_theme_version', -1 );
+
+/* ---------------------------------------------------------------------
+ * Enable/disable control, external-cache detection and admin card.
+ *
+ * The cache is on by default. When a full-page cache plugin (LiteSpeed
+ * Cache, WP Rocket, W3TC, WP Super Cache, NitroPack) is active, the theme
+ * cache pauses automatically to avoid two HTML caches fighting over
+ * invalidation; the admin can force it back on with the dedicated option.
+ * ------------------------------------------------------------------- */
+
+/**
+ * Full-page cache plugins that already cache anonymous HTML.
+ *
+ * Detection is plugin-level (constants/classes), never the `Server`
+ * response header: LiteSpeed web server alone does not mean the LSCache
+ * WordPress plugin is serving pages.
+ *
+ * @return array<string,string> slug => human name.
+ */
+function blogpro_external_page_cache_detected() {
+	$detected = array();
+
+	if ( defined( 'LSCWP_V' ) || class_exists( 'LiteSpeed\\Core', false ) ) {
+		$detected['litespeed-cache'] = 'LiteSpeed Cache';
+	}
+	if ( defined( 'WP_ROCKET_VERSION' ) ) {
+		$detected['wp-rocket'] = 'WP Rocket';
+	}
+	if ( defined( 'W3TC_VERSION' ) || defined( 'W3TC' ) ) {
+		$detected['w3-total-cache'] = 'W3 Total Cache';
+	}
+	if ( defined( 'WPCACHEHOME' ) || function_exists( 'wpsc_init' ) ) {
+		$detected['wp-super-cache'] = 'WP Super Cache';
+	}
+	if ( defined( 'NITROPACK_VERSION' ) || class_exists( 'NitroPack\\WordPress\\Plugin', false ) ) {
+		$detected['nitropack'] = 'NitroPack';
+	}
+
+	/**
+	 * External full-page cache plugins detected on this install.
+	 *
+	 * @param array $detected slug => name.
+	 */
+	return (array) apply_filters( 'blogpro_external_page_caches', $detected );
+}
+
+/**
+ * Whether the theme page cache should read/write on this request.
+ *
+ * @return bool
+ */
+function blogpro_page_cache_enabled() {
+	$enabled  = (bool) get_option( 'blogpro_page_cache_enabled', 1 );
+	$external = blogpro_external_page_cache_detected();
+	$force    = (bool) get_option( 'blogpro_page_cache_force', 0 )
+		|| ( defined( 'BLOGPRO_PAGE_CACHE_FORCE' ) && BLOGPRO_PAGE_CACHE_FORCE );
+
+	// Another full-page cache owns anonymous HTML unless explicitly forced.
+	if ( $external && ! $force ) {
+		$enabled = false;
+	}
+
+	/**
+	 * Final page-cache switch.
+	 *
+	 * @param bool $enabled Current decision.
+	 */
+	return (bool) apply_filters( 'blogpro_page_cache_enabled', $enabled );
+}
+
+/**
+ * Delete every cached HTML/lock/tmp file (keeps the directory guards).
+ *
+ * Unlike blogpro_page_cache_flush(), which only touches the dirty marker
+ * and lets entries expire lazily, this frees the disk immediately and is
+ * used when the cache is switched off or the admin requests a full purge.
+ *
+ * @return int Number of files removed.
+ */
+function blogpro_page_cache_purge_all() {
+	$dir = blogpro_page_cache_dir();
+	if ( ! is_dir( $dir ) ) {
+		return 0;
+	}
+
+	$removed = 0;
+	$patterns = array( '/*.html', '/*.lock', '/*.tmp' );
+	foreach ( $patterns as $pattern ) {
+		foreach ( (array) glob( $dir . $pattern ) as $file ) {
+			if ( 'index.html' === basename( $file ) ) {
+				continue;
+			}
+			if ( @unlink( $file ) ) { // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
+				++$removed;
+			}
+		}
+	}
+
+	// Leave a fresh dirty marker so any in-flight stale entry is ignored.
+	@touch( blogpro_page_cache_dirty_file() ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
+	return $removed;
+}
+
+/**
+ * Cache directory statistics for the admin card.
+ *
+ * @return array
+ */
+function blogpro_page_cache_stats() {
+	$dir   = blogpro_page_cache_dir();
+	$stats = array(
+		'dir'      => $dir,
+		'exists'   => is_dir( $dir ),
+		'writable' => is_dir( $dir ) && wp_is_writable( $dir ),
+		'pages'    => 0,
+		'bytes'    => 0,
+		'oldest'   => 0,
+		'newest'   => 0,
+		'locks'    => 0,
+		'tmp'      => 0,
+		'dirty'    => 0,
+	);
+
+	if ( ! $stats['exists'] ) {
+		return $stats;
+	}
+
+	foreach ( (array) glob( $dir . '/*.html' ) as $file ) {
+		if ( 'index.html' === basename( $file ) ) {
+			continue;
+		}
+		++$stats['pages'];
+		$stats['bytes'] += (int) @filesize( $file ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
+		$mtime = (int) @filemtime( $file ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
+		if ( $mtime ) {
+			$stats['oldest'] = $stats['oldest'] ? min( $stats['oldest'], $mtime ) : $mtime;
+			$stats['newest'] = max( $stats['newest'], $mtime );
+		}
+	}
+
+	$stats['locks'] = count( (array) glob( $dir . '/*.lock' ) );
+	$stats['tmp']   = count( (array) glob( $dir . '/*.tmp' ) );
+	$dirty          = @filemtime( blogpro_page_cache_dirty_file() ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
+	$stats['dirty'] = $dirty ? (int) $dirty : 0;
+
+	return $stats;
+}
+
+/**
+ * Handle the cache settings form (Blog Pro → Cleanup).
+ */
+function blogpro_page_cache_save_settings() {
+	if ( ! isset( $_POST['blogpro_pc_nonce'] ) ) {
+		return;
+	}
+	if ( ! current_user_can( 'manage_options' ) ) {
+		wp_die( esc_html__( 'Sorry, you are not allowed to manage these settings.', 'blog-pro' ), 403 );
+	}
+	check_admin_referer( 'blogpro_page_cache_settings', 'blogpro_pc_nonce' );
+
+	$enabled = isset( $_POST['blogpro_page_cache_enabled'] ) ? 1 : 0;
+	$force   = isset( $_POST['blogpro_page_cache_force'] ) ? 1 : 0;
+
+	update_option( 'blogpro_page_cache_enabled', $enabled );
+	update_option( 'blogpro_page_cache_force', $force );
+
+	// Switching off removes stored HTML immediately so no stale copy can
+	// be served by anything that bypasses the enabled check.
+	if ( ! $enabled ) {
+		blogpro_page_cache_purge_all();
+	}
+
+	wp_safe_redirect(
+		add_query_arg(
+			array(
+				'page'           => 'blogpro-cleanup',
+				'blogpro_pc_saved' => $enabled ? 'on' : 'off',
+			),
+			admin_url( 'admin.php' )
+		)
+	);
+	exit;
+}
+add_action( 'admin_init', 'blogpro_page_cache_save_settings' );
+
+/**
+ * Handle the "delete all cached files" button.
+ */
+function blogpro_page_cache_handle_purge() {
+	if ( ! isset( $_GET['blogpro_pc_purge'] ) ) {
+		return;
+	}
+	if ( ! current_user_can( 'manage_options' ) ) {
+		wp_die( esc_html__( 'Sorry, you are not allowed to do this.', 'blog-pro' ), 403 );
+	}
+	check_admin_referer( 'blogpro_pc_purge' );
+
+	$removed = blogpro_page_cache_purge_all();
+
+	wp_safe_redirect(
+		add_query_arg(
+			array(
+				'page'             => 'blogpro-cleanup',
+				'blogpro_pc_purged' => (int) $removed,
+			),
+			admin_url( 'admin.php' )
+		)
+	);
+	exit;
+}
+add_action( 'admin_init', 'blogpro_page_cache_handle_purge' );
+
+/**
+ * Render the Page Cache settings card on the Cleanup screen.
+ *
+ * @return void
+ */
+function blogpro_page_cache_settings_card() {
+	if ( ! current_user_can( 'manage_options' ) ) {
+		return;
+	}
+
+	$enabled_option = (bool) get_option( 'blogpro_page_cache_enabled', 1 );
+	$force          = (bool) get_option( 'blogpro_page_cache_force', 0 );
+	$external       = blogpro_external_page_cache_detected();
+	$active         = blogpro_page_cache_enabled();
+	$stats          = blogpro_page_cache_stats();
+	$saved          = isset( $_GET['blogpro_pc_saved'] ) ? sanitize_key( wp_unslash( $_GET['blogpro_pc_saved'] ) ) : '';
+	$purged         = isset( $_GET['blogpro_pc_purged'] ) ? absint( $_GET['blogpro_pc_purged'] ) : null;
+	?>
+	<section class="blogpro-pc-card" style="border:1px solid #dcdcde;border-radius:12px;padding:20px 22px;margin:18px 0;background:#fff;max-width:900px;">
+		<h2 style="margin-top:0;display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+			<?php esc_html_e( 'Page Cache', 'blog-pro' ); ?>
+			<?php if ( $active ) : ?>
+				<span style="display:inline-block;padding:2px 10px;border-radius:999px;background:#d7f5e0;color:#0a6b2b;font-size:12px;font-weight:700;"><?php esc_html_e( 'Active', 'blog-pro' ); ?></span>
+			<?php else : ?>
+				<span style="display:inline-block;padding:2px 10px;border-radius:999px;background:#f0f0f1;color:#50575e;font-size:12px;font-weight:700;"><?php esc_html_e( 'Paused', 'blog-pro' ); ?></span>
+			<?php endif; ?>
+		</h2>
+
+		<?php if ( 'on' === $saved || 'off' === $saved ) : ?>
+			<div class="notice notice-success inline" style="margin:6px 0 14px;"><p>
+				<?php
+				echo 'on' === $saved
+					? esc_html__( 'Page cache settings saved. Caching is enabled.', 'blog-pro' )
+					: esc_html__( 'Page cache disabled and cached files deleted.', 'blog-pro' );
+				?>
+			</p></div>
+		<?php endif; ?>
+
+		<?php if ( null !== $purged ) : ?>
+			<div class="notice notice-success inline" style="margin:6px 0 14px;"><p>
+				<?php
+				printf(
+					/* translators: %d: number of files removed. */
+					esc_html( _n( 'Purged %d cached file.', 'Purged %d cached files.', $purged, 'blog-pro' ) ),
+					(int) $purged
+				);
+				?>
+			</p></div>
+		<?php endif; ?>
+
+		<?php if ( $external && ! $force ) : ?>
+			<div class="notice notice-warning" style="margin:8px 0 14px;"><p>
+				<strong><?php esc_html_e( 'External page cache detected:', 'blog-pro' ); ?></strong>
+				<?php echo esc_html( implode( ', ', $external ) ); ?><br>
+				<?php esc_html_e( 'Blog Pro’s own cache is paused so two full-page caches do not fight over invalidation. Enable “Keep Blog Pro cache active” below only if you know the external plugin is not caching HTML.', 'blog-pro' ); ?>
+			</p></div>
+		<?php elseif ( $external && $force ) : ?>
+			<div class="notice notice-info" style="margin:8px 0 14px;"><p>
+				<?php
+				printf(
+					/* translators: %s: cache plugin name(s). */
+					esc_html__( 'External cache plugin detected (%s), but Blog Pro cache is forced on. Make sure the external plugin’s full-page cache is off to avoid stale content.', 'blog-pro' ),
+					esc_html( implode( ', ', $external ) )
+				);
+				?>
+			</p></div>
+		<?php endif; ?>
+
+		<form method="post" action="<?php echo esc_url( admin_url( 'admin.php?page=blogpro-cleanup' ) ); ?>">
+			<?php wp_nonce_field( 'blogpro_page_cache_settings', 'blogpro_pc_nonce' ); ?>
+			<table class="form-table" role="presentation" style="margin-top:0;">
+				<tr>
+					<th scope="row"><?php esc_html_e( 'Enable page cache', 'blog-pro' ); ?></th>
+					<td>
+						<label for="blogpro_page_cache_enabled">
+							<input type="checkbox" id="blogpro_page_cache_enabled" name="blogpro_page_cache_enabled" value="1" <?php checked( $enabled_option ); ?>>
+							<?php esc_html_e( 'Cache anonymous GET pages as static HTML for faster TTFB.', 'blog-pro' ); ?>
+						</label>
+						<p class="description"><?php esc_html_e( 'Logged-in users, forms, carts, feeds and sitemaps are never cached. Content edits invalidate pages automatically.', 'blog-pro' ); ?></p>
+					</td>
+				</tr>
+				<tr>
+					<th scope="row"><?php esc_html_e( 'Override external cache', 'blog-pro' ); ?></th>
+					<td>
+						<label for="blogpro_page_cache_force">
+							<input type="checkbox" id="blogpro_page_cache_force" name="blogpro_page_cache_force" value="1" <?php checked( $force ); ?>>
+							<?php esc_html_e( 'Keep Blog Pro cache active even when another full-page cache plugin is detected.', 'blog-pro' ); ?>
+						</label>
+					</td>
+				</tr>
+			</table>
+			<p class="submit" style="margin:4px 0 0;">
+				<button type="submit" class="button button-primary"><?php esc_html_e( 'Save cache settings', 'blog-pro' ); ?></button>
+				<a class="button" href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin.php?page=blogpro-cleanup&blogpro_pc_purge=1' ), 'blogpro_pc_purge' ) ); ?>"
+					onclick="return confirm('<?php echo esc_js( __( 'Delete all cached HTML files now? Pages rebuild on the next visit.', 'blog-pro' ) ); ?>');">
+					<?php esc_html_e( 'Delete all cached files', 'blog-pro' ); ?>
+				</a>
+			</p>
+		</form>
+
+		<?php if ( $stats['exists'] ) : ?>
+			<hr style="margin:18px 0;">
+			<h3 style="margin:0 0 10px;"><?php esc_html_e( 'Cache contents', 'blog-pro' ); ?></h3>
+			<ul style="display:flex;flex-wrap:wrap;gap:10px 26px;margin:0;padding:0;list-style:none;">
+				<li><strong><?php echo (int) $stats['pages']; ?></strong> <?php esc_html_e( 'pages', 'blog-pro' ); ?></li>
+				<li><strong><?php echo esc_html( size_format( $stats['bytes'] ) ); ?></strong> <?php esc_html_e( 'on disk', 'blog-pro' ); ?></li>
+				<?php if ( $stats['newest'] ) : ?>
+					<li><?php esc_html_e( 'Newest:', 'blog-pro' ); ?> <?php echo esc_html( human_time_diff( $stats['newest'] ) ); ?> <?php esc_html_e( 'ago', 'blog-pro' ); ?></li>
+				<?php endif; ?>
+				<?php if ( $stats['oldest'] ) : ?>
+					<li><?php esc_html_e( 'Oldest:', 'blog-pro' ); ?> <?php echo esc_html( human_time_diff( $stats['oldest'] ) ); ?> <?php esc_html_e( 'ago', 'blog-pro' ); ?></li>
+				<?php endif; ?>
+				<?php if ( $stats['locks'] || $stats['tmp'] ) : ?>
+					<li><?php echo (int) $stats['locks']; ?> <?php esc_html_e( 'locks', 'blog-pro' ); ?> · <?php echo (int) $stats['tmp']; ?> <?php esc_html_e( 'temp files', 'blog-pro' ); ?></li>
+				<?php endif; ?>
+				<li>
+					<?php if ( $stats['writable'] ) : ?>
+						<span style="color:#0a6b2b;">●</span> <?php esc_html_e( 'Directory writable', 'blog-pro' ); ?>
+					<?php else : ?>
+						<span style="color:#b32d2e;">●</span> <?php esc_html_e( 'Directory not writable', 'blog-pro' ); ?>
+					<?php endif; ?>
+				</li>
+			</ul>
+			<p class="description" style="margin-top:8px;word-break:break-all;"><?php echo esc_html( $stats['dir'] ); ?></p>
+		<?php endif; ?>
+	</section>
+	<?php
+}

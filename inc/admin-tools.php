@@ -435,6 +435,13 @@ function blogpro_render_cleanup_page() {
 				<?php esc_html_e( 'Clear page cache', 'blog-pro' ); ?>
 			</a>
 		</p>
+		<?php
+		// Page-cache enable/disable, external-cache detection and stats.
+		if ( function_exists( 'blogpro_page_cache_settings_card' ) ) {
+			blogpro_page_cache_settings_card();
+		}
+		?>
+
 		<hr style="margin:24px 0">
 		<h2><?php esc_html_e( 'Orphaned .webp / .avif Files', 'blog-pro' ); ?></h2>
 		<p><?php esc_html_e( 'Scans the uploads folder and removes any image file (JPEG, PNG, GIF, WebP, AVIF) that no Media Library item still uses, including old sizes and responsive variants. Files used by a live attachment are kept.', 'blog-pro' ); ?></p>

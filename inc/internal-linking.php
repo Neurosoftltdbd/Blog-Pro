@@ -92,7 +92,7 @@ function blogpro_il_auto_rules( $post_id ) {
 	// loop; dedupe/sort already happens downstream in
 	// blogpro_internal_links()/blogpro_il_apply_links() (stable sort, so
 	// equal-length phrase priority = stored title order, as before).
-	$expanded = get_transient( 'blogpro_il_auto_rules_v2' );
+	$expanded = get_transient( 'blogpro_il_auto_rules_v3' );
 
 	if ( false === $expanded ) {
 		// get_posts + primed post/meta caches: get_permalink() and
@@ -104,6 +104,9 @@ function blogpro_il_auto_rules( $post_id ) {
 			'posts_per_page' => -1,
 			'fields'         => 'ids',
 			'no_found_rows'  => true,
+			// Never auto-link readers to a noindexed/password-protected post
+			// (the meta rule is shared with the sitemap and robots logic).
+			'meta_query'     => blogpro_indexable_meta_query(),
 		) );
 		if ( $post_ids ) {
 			_prime_post_caches( $post_ids );
@@ -138,7 +141,7 @@ function blogpro_il_auto_rules( $post_id ) {
 			}
 		}
 
-		set_transient( 'blogpro_il_auto_rules_v2', $expanded, 12 * HOUR_IN_SECONDS );
+		set_transient( 'blogpro_il_auto_rules_v3', $expanded, 12 * HOUR_IN_SECONDS );
 	}
 
 	$rules = array();
@@ -164,7 +167,7 @@ function blogpro_il_bust_auto_titles( $post_id = 0 ) {
 		return;
 	}
 	delete_transient( 'blogpro_il_auto_titles' ); // legacy v1 key
-	delete_transient( 'blogpro_il_auto_rules_v2' );
+	delete_transient( 'blogpro_il_auto_rules_v3' );
 }
 add_action( 'save_post', 'blogpro_il_bust_auto_titles' );
 add_action( 'delete_post', 'blogpro_il_bust_auto_titles' );

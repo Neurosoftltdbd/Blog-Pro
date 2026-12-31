@@ -1,5 +1,6 @@
 <?php
 if ( ! defined( 'ABSPATH' ) ) exit;
+require BLOGPRO_DIR . '/inc/indexability.php'; // shared index/noindex + link-graph eligibility rules
 require BLOGPRO_DIR . '/inc/performance.php';   // speed optimizations
 require BLOGPRO_DIR . '/inc/page-cache.php';     // full-page file cache (no plugin)
 require BLOGPRO_DIR . '/inc/seo-meta.php';       // dynamic meta tags
@@ -51,6 +52,7 @@ if ( blogpro_license_is_active() ) {
 }
 require BLOGPRO_DIR . '/inc/adsterra.php'; // Adsterra ads management & section placements
 if ( is_admin() ) require BLOGPRO_DIR . '/inc/link-checker.php'; // internal & external link checker + dashboard page (admin/AJAX only)
+if ( is_admin() ) require BLOGPRO_DIR . '/inc/link-report.php'; // site-wide orphan / weak-link / anchor report (admin/AJAX only)
 
 
 // WooCommerce integration if active

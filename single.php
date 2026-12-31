@@ -31,6 +31,26 @@ while ( have_posts() ) : the_post();
 			</aside>
 		<?php endif; ?>
 		</div>
+
+		<?php
+		// One related query for both the early mobile CTA and the full
+		// related grid below (the grid reuses this same object).
+		$related = post_password_required() ? null : blogpro_related_posts( get_the_ID(), 6 );
+		if ( $related && $related->have_posts() && ! empty( $related->posts[0] ) ) :
+			$blogpro_next_read = $related->posts[0];
+			?>
+			<a href="<?php echo esc_url( get_permalink( $blogpro_next_read ) ); ?>" class="md:hidden group flex items-center gap-4 p-4 mb-10 rounded-2xl border border-indigo-100 bg-indigo-50/70 no-underline">
+				<span class="min-w-0 flex-1">
+					<span class="block text-[11px] font-bold uppercase tracking-[0.14em] text-indigo-600 mb-1"><?php esc_html_e( 'Keep reading', 'blog-pro' ); ?></span>
+					<span class="block font-bold text-gray-900 leading-snug line-clamp-2 group-hover:text-indigo-700 transition-colors"><?php echo esc_html( get_the_title( $blogpro_next_read ) ); ?></span>
+					<span class="block text-xs text-gray-500 mt-1.5"><?php echo esc_html( get_the_date( '', $blogpro_next_read ) ); ?> &middot; <?php echo esc_html( blogpro_reading_time( $blogpro_next_read->ID ) ); ?></span>
+				</span>
+				<span class="shrink-0 w-10 h-10 rounded-full bg-indigo-600 text-white flex items-center justify-center group-hover:translate-x-0.5 transition-transform" aria-hidden="true">
+					<svg viewBox="0 0 24 24" class="w-5 h-5 fill-none stroke-current" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+				</span>
+			</a>
+		<?php endif; ?>
+
 		<?php if ( ! post_password_required() ) : ?>
 		<?php
 		$tags = get_the_tags();
@@ -84,10 +104,7 @@ while ( have_posts() ) : the_post();
 			</div>
 		</div>
 
-		<?php
-		$related = blogpro_related_posts( get_the_ID(), 6 );
-		if ( $related->have_posts() ) :
-		?>
+		<?php if ( $related && $related->have_posts() ) : ?>
 		<div class="mb-20">
 			<h2 class="text-3xl font-bold text-gray-900 mb-8 border-b-2 border-indigo-500 inline-block pb-2"><?php esc_html_e( 'Related Posts', 'blog-pro' ); ?></h2>
 			<div class="grid grid-cols-1 md:grid-cols-3 gap-8">

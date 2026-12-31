@@ -30,11 +30,8 @@ add_action('after_switch_theme', function () {
 });
 
 function blogpro_sitemap_exclude_meta_query() {
-    return array(
-        'relation' => 'OR',
-        array('key' => '_blogpro_noindex', 'compare' => 'NOT EXISTS'),
-        array('key' => '_blogpro_noindex', 'value' => '1', 'compare' => '!='),
-    );
+    // Single source of truth lives in inc/indexability.php.
+    return blogpro_indexable_meta_query();
 }
 
 function blogpro_sitemap_query_args($type, $limit = -1, $offset = 0, $fields = 'ids') {

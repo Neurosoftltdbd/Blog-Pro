@@ -4,7 +4,6 @@ A plugin-free, speed-first WordPress blogging theme. Built for sub-second loads:
 
 Requires at least: WordPress 6.0
 Requires PHP: 7.4
-Tested up to: 7.2
 License: GNU General Public License v2 or later (see `style.css`)
 
 ## Installation
@@ -37,6 +36,8 @@ License: GNU General Public License v2 or later (see `style.css`)
 - JSON-LD schema.org structured data: WebSite, Organization, BreadcrumbList, and BlogPosting on every post (`inc/schema.php`).
 - XML sitemap at `/sitemap.xml` — posts (chunks) + pages only (no category/tag/author sitemaps) (`inc/sitemap.php`).
 - `robots.txt` served at `/robots.txt` (dynamic; also auto-created as a physical file if missing/empty in the WP root).
+- One shared indexing rule in `inc/indexability.php` (`blogpro_post_is_indexable()`, `blogpro_indexable_meta_query()`), used by robots meta, the sitemap and the internal-link graph so they can never disagree about `_blogpro_noindex`, password-protected or non-public content.
+- **Blog Pro → Link Report** (`inc/link-report.php`): site-wide orphan posts, weak (<3) outlinks, old deep underlinked articles, broken internal links (reuses the Link Checker's HTTP-verified report) and repetitive anchor text. Scans in small AJAX batches (safe for 1,000+ posts), caches one report option, and offers client-side filtering and CSV export.
 - Per-post SEO override: set post meta `_blogpro_meta_title` and `_blogpro_meta_description` if you ever want manual control on a specific post.
 
 ### Images
@@ -53,7 +54,8 @@ License: GNU General Public License v2 or later (see `style.css`)
 - Internal linking auto rules cached in a transient.
 - `rewrite_rules` memoized.
 - SEO meta description/word count memoized; cheap pre-scan for regex work.
-- Page cache (dirty-marker based invalidation, rebuild on next visit, periodic eviction of stale files).
+- Page cache (dirty-marker based invalidation, single-flight rebuild, stale grace window, periodic eviction of stale files).
+- Cache controls on **Blog Pro → Cleanup**: enable/disable switch, "keep active with another cache plugin" override, live stats (pages, disk, age, writability) and an immediate full-file purge. The theme cache pauses automatically when a full-page cache plugin is detected (LiteSpeed Cache, WP Rocket, W3 Total Cache, WP Super Cache, NitroPack) — detection is plugin-level, never the `Server` header. It also flushes once when the theme version changes after an update/deploy.
 - Analytics geo lookup deferred to a cron drain.
 
 ### Security
@@ -70,10 +72,13 @@ License: GNU General Public License v2 or later (see `style.css`)
 
 ### UX / accessibility
 
-- Global `:focus-visible` ring.
+- Global `:focus-visible` ring and a site-wide `prefers-reduced-motion` rule.
 - Required-field indicators include screen-reader text; submit sets `aria-busy` and disables the button while posting.
 - Carousel semantics/labels on home hero.
-- Heading anchor IDs shared between TOC and REST.
+- Heading anchor IDs shared between TOC and REST; article headings get a JS "copy section link" button.
+- Header search with accessible live suggestions (core REST search, keyboard arrows/Enter/Escape, debounced, abortable); the no-results page adds topic chips, latest articles and a browse-all CTA.
+- Mobile article pages show an early "Keep reading" CTA; the related-posts grid reuses the same query.
+- TOC scrollspy + article-scoped reading progress already live in `blocks/toc/view.js`.
 - Shared post card renderers (no duplicated markup).
 - No redundant image alt text on linked thumbnails.
 
@@ -93,17 +98,19 @@ License: GNU General Public License v2 or later (see `style.css`)
 
 - `functions.php` — theme bootstrap.
 - `inc/inc.php` — module load graph (admin/cron/REST gating).
+- `inc/indexability.php` — shared index/noindex + link-graph eligibility rules.
 - `inc/seo-meta.php`, `inc/schema.php` — meta tags + JSON-LD.
 - `inc/sitemap.php` — `/sitemap.xml`.
 - `inc/robots.php` — `/robots.txt` (dynamic) + physical file sync.
 - `inc/rest-api.php` — custom REST API.
 - `inc/media-optimize.php` — WebP generation/serving, responsive img attrs.
-- `inc/admin-tools.php` — bulk image optimizer (admin-only).
+- `inc/admin-tools.php` — bulk image optimizer + Cleanup screen (cache card).
 - `inc/contact-form.php` — contact handler, rate limiting, CPT registration.
 - `inc/analytics.php` — analytics beacon + deferred geo.
 - `inc/internal-linking.php` — internal linking rules (cached).
-- `inc/link-checker.php` — internal link scan (uploads containment).
-- `inc/page-cache.php` — page cache.
+- `inc/link-checker.php` — internal/external link scan (uploads containment).
+- `inc/link-report.php` — site-wide orphan/weak-link/anchor report + batched AJAX scan.
+- `inc/page-cache.php` — page cache, settings card, external-cache detection.
 - `inc/faq-optimisation.php`, `inc/toc.php`, `inc/content-blocks.php`, etc. — content-related helpers.
 - `header.php`, `footer.php` — global chrome.
 - `front-page.php`, `index.php`, `category.php`, `tag.php`, `author.php`, `search.php`, `single.php`, `page.php`, `404.php` — templates.
@@ -118,6 +125,31 @@ From the theme root:
 
 - `npm run css` — rebuild Tailwind CSS (full build + split into core/deferred).
 - `npm run build` — `npm run css` + zip the theme (`node build.js`).
+- `npm run test:e2e` — run the Playwright smoke suite (uses system Chrome).
+
+`build.js` excludes development/test files (`tests/`, `phpunit.xml.dist`,
+`playwright.config.js`, `composer.*`, caches/reports) and the standalone
+license server files (`blogpro-license.php`, `blogpro-license-keys.json`)
+from the installable theme zip.
+
+### Tests
+
+Two local suites are included:
+
+- **PHP (PHPUnit 10)** — `tests/phpunit/*Test.php` runs against the local
+  WordPress + database via `tests/bootstrap.php` (set `WP_TEST_WP_ROOT` if
+  WordPress is not four levels above `tests/`). With Composer:
+  `composer install && vendor/bin/phpunit`. Without Composer, a
+  `phpunit-10.5.phar` works with the same `phpunit.xml.dist`.
+  Covers indexability rules, sitemap XML/queries, cache switching/purge,
+  the rate limiter, CSV/duration helpers, heading annotation and the link
+  report scanner.
+- **Browser (Playwright)** — `tests/e2e/smoke.spec.js` checks the homepage,
+  live search + keyboard selection, TOC/heading copy links, the mobile
+  "Keep reading" CTA and the 404 page. Defaults to
+  `https://localhost/wordpress`; override with
+  `BLOGPRO_E2E_ROOT=https://smartlifehubs.com npm run test:e2e`
+  (PowerShell: `$env:BLOGPRO_E2E_ROOT="https://smartlifehubs.com"`).
 
 The physical `robots.txt` in the WP root is auto-created/updated by the theme when missing or empty, using the canonical content. A non-empty physical `robots.txt` is treated as user-authored and is not overwritten.
 

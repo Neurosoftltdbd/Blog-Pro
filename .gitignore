@@ -5,3 +5,12 @@ node_modules
 .DS_Store
 .idea
 .git
+
+# Test / build artifacts
+vendor/
+.phpunit.cache/
+test-results/
+playwright-report/
+playwright/.cache/
+*.zip
+

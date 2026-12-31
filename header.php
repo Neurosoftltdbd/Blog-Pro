@@ -10,8 +10,8 @@
 <?php wp_body_open(); ?>
 <a class="fixed left-[-9999px] top-0 bg-gray-900 text-white px-4 py-2.5 z-999 focus:left-2.5 focus:top-2.5 no-underline" href="#main"><?php esc_html_e( 'Skip to content', 'blog-pro' ); ?></a>
 
-<header class="w-full h-15 bg-white/80 backdrop-blur-md border-b border-gray-100 sticky top-0 z-50">
-	<div class="w-full max-w-7xl h-full mx-auto flex justify-between items-center px-4">
+<header class="w-full bg-white/80 backdrop-blur-md border-b border-gray-100 sticky top-0 z-50">
+	<div class="w-full max-w-7xl h-15 mx-auto flex justify-between items-center px-4">
 		<div class="site-branding min-w-0 max-w-45">
 			<?php
 			$logo_id = get_theme_mod( 'custom_logo' );
@@ -56,9 +56,18 @@
 			?>
 		</nav>
 		<?php if ( function_exists( 'blogpro_wcom_cart_icon' ) ) blogpro_wcom_cart_icon(); ?>
+			<button type="button" class="header-search-toggle p-2.5 text-gray-600 hover:text-indigo-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 cursor-pointer" aria-label="<?php esc_attr_e( 'Open search', 'blog-pro' ); ?>" aria-expanded="false" aria-controls="header-search">
+				<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M17 10a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+			</button>
 			<button class="nav-toggle md:hidden p-2.5 text-gray-600 hover:text-indigo-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 cursor-pointer" aria-label="<?php esc_attr_e( 'Toggle menu', 'blog-pro' ); ?>" aria-expanded="false" aria-controls="mobile-menu">
 				<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
 			</button>
+	</div>
+	<!-- Header search (site-wide; live suggestions enhanced by main.js) -->
+	<div id="header-search" class="hidden border-t border-gray-100 bg-white/95 backdrop-blur-md">
+		<div class="max-w-xl mx-auto px-4 py-3">
+			<?php get_search_form(); ?>
+		</div>
 	</div>
 	<!-- Mobile menu -->
 		<nav class="mobile-nav w-full bg-blue-50 border-b border-gray-100 hidden p-0 max-h-[calc(100dvh-3.75rem)] overflow-y-auto" id="mobile-menu" aria-label="<?php esc_attr_e( 'Primary', 'blog-pro' ); ?>">

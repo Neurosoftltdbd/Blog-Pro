@@ -14,7 +14,7 @@ const zipName = `blog-pro.zip`;
 // Any leftover build-staging folder (.blogpro-build-*) inside the theme must
 // never be copied — if a previous run crashed before cleanup, copying it
 // nests it one level deeper on every subsequent build (infinite recursion).
-const excludePatterns = [/^\.blogpro-build-/];
+const excludePatterns = [/^\.blogpro-build-/, /\.log$/i];
 
 function rmDeep(p) {
   // Long-path (\\?\) form so Windows can delete trees deeper than MAX_PATH.
@@ -105,6 +105,7 @@ const excludeSet = new Set([
   "input.css",
   "tailwind.config.js",
   ".git",
+  ".github",
   ".vscode",
   ".claude",
   ".agents",
@@ -114,6 +115,21 @@ const excludeSet = new Set([
   "skills-lock.json",
   ".gitignore",
   ".htaccess-blogpro",
+  // Development/test tooling — never ship in the installable theme zip.
+  "tests",
+  "vendor",
+  "test-results",
+  "playwright-report",
+  ".phpunit.cache",
+  "composer.json",
+  "composer.lock",
+  "phpunit.xml.dist",
+  "playwright.config.js",
+  // Standalone license SERVER endpoint + its key store. These are hosted
+  // separately (outside the theme / web root where possible); the theme
+  // only needs inc/license.php. Never bundle the key file in the theme.
+  "blogpro-license.php",
+  "blogpro-license-keys.json",
 ]);
 
 function copyRecursive(src, dest) {
