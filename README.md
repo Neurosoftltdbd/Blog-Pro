@@ -131,29 +131,3 @@ GNU General Public License v2 or later. The full license text is in the
 The theme is pro-only: without a valid license key the site shows a
 "license key required" notice, and the "License" admin screen
 (Blog Pro → License) asks for the key.
-
-To activate:
-1. Host the standalone verification endpoint `blogpro-license.php` on
-   your site (e.g., https://nhrepon.com/blogpro-license.php).
-2. Create a keys file next to it: `blogpro-license-keys.json`, e.g.:
-   ```json
-   {
-     "version": 1,
-     "keys": [
-       { "key": "BP-PRO-ABCD-1234", "user": "Jane Doe", "siteUrl": "https://example.com" }
-     ]
-   }
-   ```
-   (A plain array of key strings is also accepted.)
-3. Set the option `blogpro_license_server` to the endpoint URL (or
-   enter it on the License screen).
-4. Enter a valid key on Blog Pro → License and submit. On success the
-   pro flag is stored and all features are enabled.
-
-The endpoint is a dependency-free PHP file; the theme verifies keys
-via `wp_safe_remote_post` (SSRF-safe) and stores only a SHA-256 hash
-of the key.
-
-Pro-only feature files (currently `inc/pro-features.php`) are loaded
-only when the license is active (see the conditional require in
-`inc/inc.php`).
